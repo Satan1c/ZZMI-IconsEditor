@@ -95,6 +95,7 @@ categoryUnavailable,このエージェントには{category}のテクスチャ�
 confirmReload,現在のアバターには未保存の変更があります。リストを更新しますか？
 notAMod,アプリのフォルダーに既定のポートレートが見つかりません。
 defaultSkin,デフォルト
+numberedSkin,スキン {number}
 sourceImage,元画像 —
 sourceImageWithSize,元画像 {width} × {height} · {name}
 cannotReadSlotImage,選択したアバター画像を読み込めませんでした
@@ -152,170 +153,73 @@ guideTroubleshooting,よくある問題
 guideOwnership,ゲームのキャラクターと関連素材はmiHoYoの財産です。
 guideDone,わかりました
 character.anby,アンビー・デマラ
-skin.anby.default,デフォルト
 character.anton,アンドー・イワノフ
-skin.anton.default,デフォルト
 character.ben,ベン・ビガー
-skin.ben.default,デフォルト
 character.billy,ビリー・キッド
-skin.billy.default,デフォルト
 character.burnice,バーニス
-skin.burnice.default,デフォルト
 character.caesar,キング・シーザー
-skin.caesar.default,デフォルト
 character.corin,カリン・ウィクス
-skin.corin.default,デフォルト
 character.ellen,エレン・ジョー
-skin.ellen.default,デフォルト
-skin.ellen.skin-1,スキン 1
 character.grace,グレース・ハワード
-skin.grace.default,デフォルト
 character.jane,ジェーン・ドゥ
-skin.jane.default,デフォルト
-skin.jane.skin-1,スキン 1
 character.koleda,クレタ・ベロボーグ
-skin.koleda.default,デフォルト
 character.lucy,ルーシー
-skin.lucy.default,デフォルト
-skin.lucy.skin-1,スキン 1
 character.lycaon,フォン・ライカン
-skin.lycaon.default,デフォルト
 character.nekomata,猫宮又奈
-skin.nekomata.default,デフォルト
 character.nicole,ニコ・デマラ
-skin.nicole.default,デフォルト
-skin.nicole.skin-1,スキン 1
 character.piper,パイパー・ウィール
-skin.piper.default,デフォルト
 character.qingyi,青衣
-skin.qingyi.default,デフォルト
 character.rina,アレクサンドリナ・セバスチャン
-skin.rina.default,デフォルト
 character.seth,セス・ローウェル
-skin.seth.default,デフォルト
 character.soldier11,「11号」
-skin.soldier11.default,デフォルト
 character.soukaku,蒼角
-skin.soukaku.default,デフォルト
 character.zhuyuan,朱鳶
-skin.zhuyuan.default,デフォルト
 character.yanagi,月城柳
-skin.yanagi.default,デフォルト
 character.lighter,ライト
-skin.lighter.default,デフォルト
 character.harumasa,浅羽悠真
-skin.harumasa.default,デフォルト
 character.miyabi,星見雅
-skin.miyabi.default,デフォルト
-skin.miyabi.skin-1,スキン 1
 character.astra,アストラ・ヤオ
-skin.astra.default,デフォルト
-skin.astra.skin-1,スキン 1
 character.evelyn,イヴリン・シェヴァリエ
-skin.evelyn.default,デフォルト
 character.silver-soldier-anby,0号・アンビー
-skin.silver-soldier-anby.default,デフォルト
 character.pulchra,プルクラ・フェリーニ
-skin.pulchra.default,デフォルト
 character.trigger,「トリガー」
-skin.trigger.default,デフォルト
 character.vivian,ビビアン
-skin.vivian.default,デフォルト
-skin.vivian.skin-1,スキン 1
 character.hugo,ヒューゴ
-skin.hugo.default,デフォルト
 character.panyinhu,潘引壺
-skin.panyinhu.default,デフォルト
-skin.panyinhu.skin-1,スキン 1
 character.yixuan,儀玄
-skin.yixuan.default,デフォルト
-skin.yixuan.skin-1,スキン 1
 character.jufufu,橘福福
-skin.jufufu.default,デフォルト
 character.yuzuha,浮波柚葉
-skin.yuzuha.default,デフォルト
-skin.yuzuha.skin-1,スキン 1
 character.alice,アリス・タイム・フィールド
-skin.alice.default,デフォルト
-skin.alice.skin-1,スキン 1
 character.seed,「シード」
-skin.seed.default,デフォルト
 character.orphie,オルペウス＆「鬼火」
-skin.orphie.default,デフォルト
 character.lucia,リュシア
-skin.lucia.default,デフォルト
 character.komanomanato,狛野真斗
-skin.komanomanato.default,デフォルト
-skin.komanomanato.skin-1,スキン 1
 character.yidhari,イドリー
-skin.yidhari.default,デフォルト
 character.dialyn,ダイアリン
-skin.dialyn.default,デフォルト
 character.banyue,盤岳
-skin.banyue.default,デフォルト
 character.yeshunguang,葉瞬光
-skin.yeshunguang.default,デフォルト
-skin.yeshunguang.skin-1,スキン 1
 character.zhao,照
-skin.zhao.default,デフォルト
 character.sunna,千夏
-skin.sunna.default,デフォルト
-skin.sunna.skin-1,スキン 1
-skin.sunna.skin-2,スキン 2
 character.aria,アリア
-skin.aria.default,デフォルト
-skin.aria.skin-1,スキン 1
-skin.aria.skin-2,スキン 2
 character.nangongyu,南宮羽
-skin.nangongyu.default,デフォルト
-skin.nangongyu.skin-1,スキン 1
-skin.nangongyu.skin-2,スキン 2
 character.cissia,シーシィア
-skin.cissia.default,デフォルト
 character.promeia,プロメイア
-skin.promeia.default,デフォルト
 character.starlightbilly,スターライト・ビリー
-skin.starlightbilly.default,デフォルト
 character.velinaairgid,ヴェリナ・エガード
-skin.velinaairgid.default,デフォルト
-skin.velinaairgid.skin-1,スキン 1
 character.pyrois-male,ピュロイス-男性主人公
-skin.pyrois-male.default,デフォルト
 character.pyrois-female,ピュロイス-女性主人公
-skin.pyrois-female.default,デフォルト
 character.normahollowell,ノルムー・ホローウェル
-skin.normahollowell.default,デフォルト
 character.remielle,レミエール・ダン
-skin.remielle.default,デフォルト
-skin.remielle.skin-1,スキン 1
-skin.remielle.skin-2,スキン 2
-skin.remielle.skin-3,スキン 3
 character.sigrid,シグリッド・ドゥ・ラズール
-skin.sigrid.default,デフォルト
-skin.sigrid.skin-1,スキン 1
 character.claret,クラレッタ・フリンツ
-skin.claret.default,デフォルト
 character.roxy,ロクシー・イフリタ・プライス
-skin.roxy.default,デフォルト
 character.phoenix,フィオニー・レファエラ
-skin.phoenix.default,デフォルト
-skin.phoenix.skin-1,その病名は、生
-skin.phoenix.skin-2,空想症候群
 character.severian,セヴェリアン・ローウェル
-skin.severian.default,デフォルト
-skin.severian.skin-1,威厳、侵すべからず
 character.sunbringer,サンブリンガー
-skin.sunbringer.default,デフォルト
-skin.sunbringer.skin-1,バージョン 01
 character.robin,ロビン
-skin.robin.default,デフォルト
-skin.robin.skin-1,バージョン 01
 character.belle,ベル
-skin.belle.default,デフォルト
 character.wise,ワイズ
-skin.wise.default,デフォルト
 character.aria-robot,アリアロボット
-skin.aria-robot.default,デフォルト
 allAgents,全エージェント
 multipleSkins,複数のスキン
 female,女性

@@ -28,7 +28,8 @@ internal static class CharacterFilter
     {
         bool Contains(string value) => value.Contains(query, StringComparison.CurrentCultureIgnoreCase);
 
-        return Contains(agent.Id) || namesOf($"character.{agent.Id}").Any(Contains) ||
-            agent.Skins.Any(skin => Contains(skin.Id) || namesOf($"skin.{agent.Id}.{skin.Id}").Any(Contains));
+        return Contains(agent.Id) || Contains(PortraitLabels.FromId(agent.Id)) ||
+            namesOf($"character.{agent.Id}").Any(Contains) ||
+            agent.Skins.Any(skin => Contains(skin.Id) || PortraitLabels.SkinNames(skin.Id, namesOf).Any(Contains));
     }
 }

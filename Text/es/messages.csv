@@ -95,6 +95,7 @@ categoryUnavailable,Este agente no tiene textura de {category}.
 confirmReload,El avatar actual tiene cambios sin guardar. ¿Volver a cargar la lista de todas formas?
 notAMod,No se encontraron retratos predeterminados en la carpeta de la aplicación.
 defaultSkin,Predeterminado
+numberedSkin,Aspecto {number}
 sourceImage,Fuente —
 sourceImageWithSize,Fuente {width} × {height} · {name}
 cannotReadSlotImage,No se pudo leer la imagen del avatar seleccionado
@@ -151,74 +152,6 @@ guideStepThree,Haz clic en Confirmar y reemplazar este avatar justo debajo del m
 guideTroubleshooting,Solución de problemas
 guideOwnership,Los personajes del juego y los recursos relacionados son propiedad de miHoYo.
 guideDone,Entendido
-skin.anby.default,Predeterminado
-skin.anton.default,Predeterminado
-skin.ben.default,Predeterminado
-skin.billy.default,Predeterminado
-skin.burnice.default,Predeterminado
-skin.caesar.default,Predeterminado
-skin.corin.default,Predeterminado
-skin.ellen.default,Predeterminado
-skin.grace.default,Predeterminado
-skin.jane.default,Predeterminado
-skin.koleda.default,Predeterminado
-skin.lucy.default,Predeterminado
-skin.lycaon.default,Predeterminado
-skin.nekomata.default,Predeterminado
-skin.nicole.default,Predeterminado
-skin.piper.default,Predeterminado
-skin.qingyi.default,Predeterminado
-skin.rina.default,Predeterminado
-skin.seth.default,Predeterminado
-skin.soldier11.default,Predeterminado
-skin.soukaku.default,Predeterminado
-skin.zhuyuan.default,Predeterminado
-skin.yanagi.default,Predeterminado
-skin.lighter.default,Predeterminado
-skin.harumasa.default,Predeterminado
-skin.miyabi.default,Predeterminado
-skin.astra.default,Predeterminado
-skin.evelyn.default,Predeterminado
-skin.silver-soldier-anby.default,Predeterminado
-skin.pulchra.default,Predeterminado
-skin.trigger.default,Predeterminado
-skin.vivian.default,Predeterminado
-skin.hugo.default,Predeterminado
-skin.panyinhu.default,Predeterminado
-skin.yixuan.default,Predeterminado
-skin.jufufu.default,Predeterminado
-skin.yuzuha.default,Predeterminado
-skin.alice.default,Predeterminado
-skin.seed.default,Predeterminado
-skin.orphie.default,Predeterminado
-skin.lucia.default,Predeterminado
-skin.komanomanato.default,Predeterminado
-skin.yidhari.default,Predeterminado
-skin.dialyn.default,Predeterminado
-skin.banyue.default,Predeterminado
-skin.yeshunguang.default,Predeterminado
-skin.zhao.default,Predeterminado
-skin.sunna.default,Predeterminado
-skin.aria.default,Predeterminado
-skin.nangongyu.default,Predeterminado
-skin.cissia.default,Predeterminado
-skin.promeia.default,Predeterminado
-skin.starlightbilly.default,Predeterminado
-skin.velinaairgid.default,Predeterminado
-skin.pyrois-male.default,Predeterminado
-skin.pyrois-female.default,Predeterminado
-skin.normahollowell.default,Predeterminado
-skin.remielle.default,Predeterminado
-skin.sigrid.default,Predeterminado
-skin.claret.default,Predeterminado
-skin.roxy.default,Predeterminado
-skin.phoenix.default,Predeterminado
-skin.severian.default,Predeterminado
-skin.sunbringer.default,Predeterminado
-skin.robin.default,Predeterminado
-skin.belle.default,Predeterminado
-skin.wise.default,Predeterminado
-skin.aria-robot.default,Predeterminado
 allAgents,Todos los agentes
 multipleSkins,Varias apariencias
 female,Femenino

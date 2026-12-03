@@ -169,7 +169,8 @@ internal sealed partial class Localizer
         var usable = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (key, value) in translations)
         {
-            if (key is "gameVersion" or "openMod" or "chooseMod" or "openModHelp")
+            if (key is "gameVersion" or "openMod" or "chooseMod" or "openModHelp" ||
+                key.StartsWith("skin.", StringComparison.Ordinal))
                 continue;
 
             if (!_english.Messages.TryGetValue(key, out var english))

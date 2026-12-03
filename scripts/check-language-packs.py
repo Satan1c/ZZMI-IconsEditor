@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TEXT_DIR = ROOT / "Text"
 REFERENCE = "en"
 PLACEHOLDER = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
-OPTIONAL_KEY = re.compile(r"^(character|skin)\.")
+OPTIONAL_KEY = re.compile(r"^character\.")
 
 
 def read_messages(path):
