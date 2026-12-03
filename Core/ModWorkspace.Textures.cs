@@ -7,7 +7,8 @@ internal sealed partial class ModWorkspace
 {
     private string TexturePath(Slot slot) => _files.PathInside(ModLayout.Texture(slot));
 
-    private string LegacyTexturePath(Slot slot) => _files.PathInside(LegacyLayout.Png(slot));
+    private string? LegacyTexturePath(Slot slot) =>
+        slot.LegacyName is { } alias ? _files.PathInside(LegacyLayout.Png(alias)) : null;
 
     // Creates missing DDS files and replaces the PNGs earlier editors left in the assets folder.
     // A slot that cannot be rebuilt is reported and keeps its files, so one bad texture never blocks the rest.
@@ -45,7 +46,7 @@ internal sealed partial class ModWorkspace
 
     private string ActiveTexturePath(Slot slot)
     {
-        var metadata = _files.PathInside([.. ModLayout.Variants(slot), ModLayout.CatalogFile]);
+        var metadata = _files.PathInside(ArtworkDirectory(slot), ModLayout.CatalogFile);
         if (File.Exists(metadata))
         {
             var edit = LoadArtwork(slot);
@@ -77,14 +78,15 @@ internal sealed partial class ModWorkspace
         var edit = LoadArtwork(slot);
         WriteCatalog(edit);
 
-        var legacy = ReadOptional(LegacyTexturePath(slot));
+        var legacyPath = LegacyTexturePath(slot);
+        var legacy = ReadOptional(legacyPath);
         var png = legacy ?? ReadArtwork(edit, edit.Catalog.Active);
         ValidateTexture(slot, png);
         edit.ActivePng = png;
         EncodeTexture(edit, format);
 
-        if (legacy is not null)
-            edit.Updates[LegacyTexturePath(slot)] = null;
+        if (legacy is not null && legacyPath is not null)
+            edit.Updates[legacyPath] = null;
 
         return edit;
     }

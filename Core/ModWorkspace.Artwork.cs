@@ -116,7 +116,7 @@ internal sealed partial class ModWorkspace
 
     private ArtworkEdit LoadArtwork(Slot slot)
     {
-        var directory = _files.PathInside(ModLayout.Variants(slot));
+        var directory = ArtworkDirectory(slot);
         var edit = new ArtworkEdit(slot, directory, new());
 
         var metadata = _files.PathInside(directory, ModLayout.CatalogFile);
@@ -132,6 +132,16 @@ internal sealed partial class ModWorkspace
         }
 
         return edit;
+    }
+
+    private string ArtworkDirectory(Slot slot)
+    {
+        var named = _files.PathInside(ModLayout.Variants(slot));
+        if (!slot.IsNamed || slot.LegacyName is not { } alias || File.Exists(_files.PathInside(named, ModLayout.CatalogFile)))
+            return named;
+
+        var numbered = _files.PathInside(ModLayout.PreviousVariants(alias));
+        return File.Exists(_files.PathInside(numbered, ModLayout.CatalogFile)) ? numbered : named;
     }
 
     private byte[] ReadArtwork(ArtworkEdit edit, string id)
@@ -200,7 +210,7 @@ internal sealed partial class ModWorkspace
             updates.Add(path, bytes);
     }
 
-    private static byte[]? ReadOptional(string path) => System.IO.File.Exists(path) ? System.IO.File.ReadAllBytes(path) : null;
+    private static byte[]? ReadOptional(string? path) => path is not null && File.Exists(path) ? File.ReadAllBytes(path) : null;
 
     private static void ValidateTexture(Slot slot, ReadOnlySpan<byte> png)
     {

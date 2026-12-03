@@ -27,22 +27,35 @@ internal static class ModLayout
 
     internal static string[] State => [EditorDirectory, StateFile];
 
-    internal static string[] Texture(Slot slot) => [IconsDirectory, slot.TextureFile];
+    internal static string[] Texture(Slot slot) => slot.IsNamed
+        ? [IconsDirectory, "default", .. SlotFolders(slot), slot.TextureFile]
+        : [IconsDirectory, slot.TextureFile];
 
     // 3DMigoto resolves this relative to the ini, which sits in the app folder.
-    internal static string IniFilename(Slot slot) => $"{IconsDirectory}/{slot.TextureFile}";
+    internal static string IniFilename(Slot slot) => string.Join('/', Texture(slot));
 
     internal static string[] Default(Slot slot) => [.. Defaults, slot.DefaultFile ?? $"{slot.Name}.png"];
 
-    internal static string[] FlatDefault(Slot slot) => [.. Defaults, $"{slot.Name}.png"];
+    internal static string[] FlatDefault(Slot slot) => [.. Defaults, $"{slot.LegacyName}.png"];
 
-    internal static string[] Variants(Slot slot) => [EditorDirectory, VariantsDirectory, slot.Name];
+    internal static string[] Variants(Slot slot) => [EditorDirectory, VariantsDirectory, .. SlotFolders(slot)];
+
+    internal static string[] PreviousVariants(string name) => [EditorDirectory, VariantsDirectory, name];
 
     internal static string[] Source(params string[] parts) => [EditorDirectory, SourcesDirectory, .. parts];
 
-    internal static string[] CustomSources(Slot slot) => Source(CustomDirectory, slot.Name);
+    internal static string[] CustomSources(Slot slot) => Source([CustomDirectory, .. SlotFolders(slot)]);
 
-    internal static string[] Parked(Slot slot) => [EditorDirectory, ParkedDirectory, $"{slot.Name}.png"];
+    internal static string[] PreviousCustomSources(string name) => Source(CustomDirectory, name);
+
+    internal static string[] Parked(Slot slot) => slot.IsNamed
+        ? [EditorDirectory, ParkedDirectory, .. SlotFolders(slot), $"{slot.SkinId}.png"]
+        : PreviousParked(slot.Name);
+
+    internal static string[] PreviousParked(string name) => [EditorDirectory, ParkedDirectory, $"{name}.png"];
+
+    private static string[] SlotFolders(Slot slot) =>
+        slot.IsNamed ? [slot.Gender!, slot.AgentId, slot.SkinId] : [slot.Name];
 
     internal static ModKind Detect(string root)
     {

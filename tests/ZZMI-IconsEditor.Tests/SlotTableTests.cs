@@ -1,6 +1,8 @@
 using SkiaSharp;
 using Xunit;
 using ZZMI.IconsEditor.Core;
+using ZZMI.IconsEditor.Import;
+using ZZMI.IconsEditor.Localization;
 
 namespace ZZMI.IconsEditor.Tests;
 
@@ -13,32 +15,36 @@ public sealed class SlotTableTests : IDisposable
     [Fact]
     public void A_fresh_app_folder_discovers_portraits_and_generates_the_ini()
     {
-        WriteDefault("female/new-agent/default/Custom_001.ABCDEF01.1_2_31_32.png", 32);
-        WriteDefault("female/new-agent/extra/Custom_002.ABCDEF02.png", 64);
+        WriteDefault("female/alice/default/default.7bf57b2b.1_2_31_32.png", 32);
+        WriteDefault("female/alice/skin1/skin1.be5c555f.png", 64);
 
         var workspace = ModWorkspace.Open(_directory);
 
         var agent = Assert.Single(workspace.Agents);
-        Assert.Equal("new-agent", agent.Id);
+        Assert.Equal("alice", agent.Id);
         Assert.Equal("female", agent.Gender);
-        Assert.Equal(new[] { "default", "extra" }, agent.Skins.Select(skin => skin.Id).Order());
+        Assert.Equal(new[] { "default", "skin1" }, agent.Skins.Select(skin => skin.Id).Order());
 
-        var first = Assert.Single(workspace.Slots, slot => slot.Name == "Custom_001");
-        Assert.Equal((32, 32, "ABCDEF01"), (first.Width, first.Height, first.Hash));
+        var first = Assert.Single(workspace.Slots, slot => slot.SkinId == "default");
+        Assert.Equal((32, 32), (first.Width, first.Height));
+        Assert.Equal("alice.default", first.Key);
         Assert.Equal(new[] { 1, 2, 31, 32 }, first.DefaultSourceCrop);
         var textures = ModFixture.IniFiles(_directory);
         Assert.Equal(2, textures.Length);
         Assert.All(textures, path => Assert.True(File.Exists(path), path));
 
         var ini = File.ReadAllText(Path.Combine(_directory, "Select.ini"));
-        Assert.Contains("hash = abcdef01\nthis = ResourceCustom_001\n", ini, StringComparison.Ordinal);
+        Assert.Contains("[TextureOverride.Alice.Default]\nhash = 7bf57b2b\nthis = Resource.Alice.Default\n", ini, StringComparison.Ordinal);
+        Assert.Contains("[TextureOverride.Alice.Skin1]\nhash = be5c555f\nthis = Resource.Alice.Skin1\n", ini, StringComparison.Ordinal);
+        Assert.Contains("[Resource.Alice.Default]\nfilename = icons/default/female/alice/default/default.dds", ini, StringComparison.Ordinal);
+        Assert.Contains("[Resource.Alice.Skin1]\nfilename = icons/default/female/alice/skin1/skin1.dds", ini, StringComparison.Ordinal);
 
         workspace.SetSlot(first, false);
         var reopened = ModWorkspace.Open(_directory);
 
         Assert.Equal(2, reopened.Slots.Count);
         Assert.False(reopened.GetSwitches().Slots[first.Key]);
-        Assert.DoesNotContain("abcdef01", File.ReadAllText(Path.Combine(_directory, "Select.ini")));
+        Assert.DoesNotContain("7bf57b2b", File.ReadAllText(Path.Combine(_directory, "Select.ini")));
     }
 
     [Fact]
@@ -51,37 +57,38 @@ public sealed class SlotTableTests : IDisposable
         var workspace = ModWorkspace.Open(_directory);
 
         var slot = Assert.Single(workspace.Slots);
-        Assert.Equal(("anby", "default", "EA820CF1"), (slot.AgentId, slot.SkinId, slot.Hash));
+        Assert.Equal(("anby", "default"), (slot.AgentId, slot.SkinId));
+        Assert.Equal("ea820cf1", slot.Hash, ignoreCase: true);
         Assert.False(workspace.GetSwitches().Slots[slot.Key]);
         Assert.False(File.Exists(oldDefault));
         Assert.True(File.Exists(workspace.GetDefaultTexture(slot)));
 
         var reopened = ModWorkspace.Open(_directory);
-        Assert.Contains(reopened.Slots, item => item.Name == slot.Name);
+        Assert.Contains(reopened.Slots, item => item.Key == slot.Key);
         Assert.False(reopened.GetSwitches().Slots[slot.Key]);
     }
 
     [Fact]
     public void Refresh_preserves_switches_for_removed_portraits_and_rebuilds_changed_defaults()
     {
-        const string first = "female/anby/default/CI_Select_001.EA820CF1.png";
-        const string second = "female/anby/extra/CI_Select_002.ABCDEF02.png";
+        const string first = "female/anby/default/default.ea820cf1.png";
+        const string second = "female/anby/extra/extra.abcdef02.png";
         var firstPath = WriteDefault(first, 32);
         var secondPath = WriteDefault(second, 32);
         var workspace = ModWorkspace.Open(_directory);
-        workspace.SetSlot(workspace.Slots.Single(slot => slot.Name == "CI_Select_002"), false);
+        workspace.SetSlot(workspace.Slots.Single(slot => slot.SkinId == "extra"), false);
 
         File.Delete(secondPath);
         Assert.Single(ModWorkspace.Open(_directory).Slots);
 
         WriteDefault(second, 32);
         var replacement = TestImages.SolidPng(32, SKColors.Red);
-        var dds = Path.Combine(_directory, "icons", "CI_Select_001.dds");
+        var dds = Path.Combine(_directory, "icons", "default", "female", "anby", "default", "default.dds");
         File.SetLastWriteTimeUtc(dds, new DateTime(2001, 1, 1, 0, 0, 0, DateTimeKind.Utc));
         File.WriteAllBytes(firstPath, replacement);
 
         var reopened = ModWorkspace.Open(_directory);
-        Assert.False(reopened.GetSwitches().Slots["CI_Select_002"]);
+        Assert.False(reopened.GetSwitches().Slots["anby.extra"]);
         Assert.Equal(
             DdsWriter.FromPng(replacement),
             File.ReadAllBytes(dds));
@@ -92,7 +99,7 @@ public sealed class SlotTableTests : IDisposable
     [InlineData(true)]
     public void Bundled_named_defaults_can_be_installed_over_numbered_defaults(bool legacy)
     {
-        var named = WriteDefault("female/anby/default/CI_Select_001.EA820CF1.png", 32);
+        var named = WriteDefault("female/anby/default/default.ea820cf1.png", 32);
         var oldDefault = legacy
             ? Path.Combine(_directory, "TextureEditor", "defaults", "1Select", "assets", "CI_Select_001.png")
             : Path.Combine(_directory, "editor", "defaults", "CI_Select_001.png");
@@ -114,10 +121,63 @@ public sealed class SlotTableTests : IDisposable
     }
 
     [Fact]
-    public void Duplicate_slot_files_leave_the_existing_ini_intact()
+    public void Named_output_keeps_switches_and_croppable_artwork_from_numbered_slots()
     {
         WriteDefault("female/anby/default/CI_Select_001.EA820CF1.png", 32);
-        WriteDefault("female/anby/extra/CI_Select_001.EA820CF2.png", 32);
+        var variantPath = Path.Combine(_directory, "editor", "variants", "CI_Select_001");
+        var sourceRelative = "editor/sources/custom/CI_Select_001/custom1.png";
+        var sourcePath = Path.Combine(_directory, sourceRelative.Replace('/', Path.DirectorySeparatorChar));
+        Directory.CreateDirectory(variantPath);
+        Directory.CreateDirectory(Path.GetDirectoryName(sourcePath)!);
+        var edit = TestImages.SolidPng(32, SKColors.Red);
+        File.WriteAllBytes(Path.Combine(variantPath, "custom1.png"), edit);
+        File.WriteAllBytes(sourcePath, edit);
+        File.WriteAllText(Path.Combine(variantPath, "catalog.json"),
+            $$$"""
+            {"active":"custom1","variants":[{"id":"custom1","name":"Custom","crop":{"source":"{{{sourceRelative}}}","zoom":1,"x":0,"y":0,"partial":false}}]}
+            """);
+        File.WriteAllText(Path.Combine(_directory, "editor", "state.json"),
+            """{"schema_version":11,"slots":{"CI_Select_001":false}}""");
+
+        var workspace = ModWorkspace.Open(_directory);
+        var slot = Assert.Single(workspace.Slots);
+
+        Assert.Equal("anby.default", slot.Key);
+        Assert.False(workspace.GetSwitches().Slots[slot.Key]);
+        var custom = Assert.Single(workspace.GetIconChoices(slot), choice => choice.IsActive);
+        Assert.Equal("custom1", custom.Id);
+        Assert.NotNull(custom.SourcePath);
+        Assert.Equal(edit, File.ReadAllBytes(custom.SourcePath));
+        Assert.NotNull(custom.Crop);
+
+        workspace.SetSlot(slot, true);
+        var dds = Path.Combine(_directory, "icons", "default", "female", "anby", "default", "default.dds");
+        Assert.Equal(DdsWriter.FromPng(edit), File.ReadAllBytes(dds));
+    }
+
+    [Theory]
+    [InlineData("ResourceCI_Select_055_Female", "portrait.dds")]
+    [InlineData("ResourceImported", "icons/default/female/pyrois-female/default/default.dds")]
+    public void Shared_hash_import_can_target_old_resources_or_named_dds_paths(string resource, string filename)
+    {
+        WriteDefault("male/pyrois-male/default/default.8108a7b1.png", 32);
+        WriteDefault("female/pyrois-female/default/default.8108a7b1.png", 32);
+        var workspace = ModWorkspace.Open(_directory);
+        var zip = Path.Combine(_directory, "import.zip");
+        var ini = $"[TextureOverride.Imported]\nhash = 8108a7b1\nthis = {resource}\n\n[{resource}]\nfilename = {filename}\n";
+        File.WriteAllBytes(zip, TestImages.Zip(("Select.ini", TestImages.Text(ini)), (filename, TestImages.Dds(8))));
+
+        var plan = ZipIconImport.Prepare(zip, workspace.Slots, new Localizer(_directory));
+
+        Assert.Empty(plan.Issues);
+        Assert.Equal(ModWorkspace.PyroisFemale, Assert.Single(plan.Matches).Slot.AgentId);
+    }
+
+    [Fact]
+    public void Duplicate_slot_files_leave_the_existing_ini_intact()
+    {
+        WriteDefault("female/anby/default/default.ea820cf1.png", 32);
+        WriteDefault("female/anby/default/default.ea820cf2.png", 32);
         var ini = Path.Combine(_directory, "Select.ini");
         File.WriteAllText(ini, "original");
 

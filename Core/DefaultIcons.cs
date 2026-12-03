@@ -69,12 +69,20 @@ internal static class DefaultIcons
 
     internal static bool IsPng(string path) => Path.GetExtension(path).Equals(".png", StringComparison.OrdinalIgnoreCase);
 
+    internal static string NormalizeSkinId(string skin)
+    {
+        var id = skin.ToLowerInvariant();
+        return id.StartsWith("skin-", StringComparison.Ordinal) && id.Length > 5 && id[5..].All(char.IsAsciiDigit)
+            ? $"skin{id[5..]}"
+            : id;
+    }
+
     private static bool TryParseSlot(string[] fields, string gender, string agent, string skin, out Slot slot)
     {
         slot = null!;
         if (fields.Length is < 2 or > 3 || gender is not ("female" or "male" or "unknown")
-            || !IsKey(agent, '-') || !IsKey(skin, '-')
-            || !IsKey(fields[0], '_') || fields[1].Length != 8 || !fields[1].All(Uri.IsHexDigit))
+            || !IsKey(agent) || !IsKey(skin) || !IsKey(fields[0])
+            || fields[1].Length != 8 || !fields[1].All(Uri.IsHexDigit))
         {
             return false;
         }
@@ -83,11 +91,15 @@ internal static class DefaultIcons
         if (fields.Length == 3 && crop is null)
             return false;
 
-        slot = new Slot(fields[0], fields[1].ToUpperInvariant(), agent, skin, 0, 0, crop);
+        var agentId = agent.ToLowerInvariant();
+        var skinId = NormalizeSkinId(skin);
+        var alias = fields[0].Equals(skinId, StringComparison.OrdinalIgnoreCase)
+            || fields[0].Equals(skin, StringComparison.OrdinalIgnoreCase) ? null : fields[0];
+        slot = new Slot(alias ?? $"{agentId}.{skinId}", fields[1].ToUpperInvariant(), agentId, skinId, 0, 0, crop, LegacyAlias: alias);
         return true;
     }
 
-    private static bool IsKey(string key, char separator) => key.Length > 0
+    private static bool IsKey(string key) => key.Length > 0
         && char.IsAsciiLetterOrDigit(key[0])
-        && key.All(character => char.IsAsciiLetterOrDigit(character) || character == separator);
+        && key.All(character => char.IsAsciiLetterOrDigit(character) || character is '-' or '_');
 }

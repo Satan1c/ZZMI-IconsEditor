@@ -96,17 +96,20 @@ The app takes `editor/.lock` while reading or writing app data, and reports the 
 The app folder contains the game files and editor data:
 
 - `Select.ini`, the only ini. The game reads it, and disabled slots are left out.
-- `icons/CI_Select_NNN.dds`, the generated live icons, for example `icons/CI_Select_001.dds`.
+- `icons/default/<gender>/<character>/<skin>/<skin>.dds`, the generated live icons. This path stays the same when you select a different image for a skin.
   The editor writes BC3 sRGB DDS by default. Use the **DDS** button to switch future saves to BC1 sRGB.
-- `editor/defaults/<gender>/<character>/<skin>/`, with a PNG for each available portrait.
-  The filename contains the texture slot and hash, with optional crop coordinates.
+- `editor/defaults/<gender>/<character>/<skin>/<skin>.<hash>.png`, with one PNG per portrait.
+  Use `female`, `male`, or `unknown` for gender. Use letters, digits, hyphens, or underscores in character and skin folders. The eight-digit hexadecimal hash identifies the game texture.
+  An optional crop suffix contains four coordinates, as in `default.7bf57b2b.478_63_1270_848.png`.
 - `editor/variants/`, `editor/sources/` (including uploaded image originals under `sources/custom/`) and `editor/state.json`, which store edits and preferences.
 
-The editor discovers characters, skins and texture hashes from the default portrait files. Release packages include 94 default portraits.
+Add a character or skin by creating its folders and placing a matching PNG inside. The editor gets the roster from those files.
+For example, `editor/defaults/female/alice/default/default.7bf57b2b.png` generates `[TextureOverride.Alice.Default]` and `icons/default/female/alice/default/default.dds`.
+Folder names such as `skin1` and `summer-outfit` display as **Skin 1** and **Summer Outfit**. Release packages include 94 default portraits.
 **Load full image** is available when a full source image is present under `editor/sources/`.
 
 At startup, the editor generates `Select.ini` and DDS files in `icons/` from the available portraits and saved switches.
-It migrates the previous flat portrait layout and the older Clean Icon Editor Lite layout into the current structure.
+It imports numbered portraits from previous layouts, including the older Clean Icon Editor Lite layout.
 The migration is one-way. Files it does not recognise are left untouched and listed in the status line.
 
 If a DDS conversion fails, the app reports it under **Conversion problems**.
