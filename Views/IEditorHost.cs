@@ -14,7 +14,6 @@ internal interface IEditorHost
 
     string L(string key);
     string AgentName(Agent agent);
-    string SkinName(Agent owner, Skin skin);
     string IconLabel(IconChoice choice);
 
     Task OpenCharacter(Agent agent);

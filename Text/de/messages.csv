@@ -95,6 +95,7 @@ categoryUnavailable,Dieser Agent hat keine {category}-Textur.
 confirmReload,Der aktuelle Avatar hat ungespeicherte Änderungen. Trotzdem die Liste neu laden?
 notAMod,Im App-Ordner wurden keine Standardporträts gefunden.
 defaultSkin,Standard
+numberedSkin,Skin {number}
 sourceImage,Quelle —
 sourceImageWithSize,Quelle {width} × {height} · {name}
 cannotReadSlotImage,Das gewählte Avatar-Bild konnte nicht gelesen werden
@@ -151,74 +152,6 @@ guideStepThree,Klicke unterhalb des Rahmens auf Diesen Avatar bestätigen und er
 guideTroubleshooting,Fehlerbehebung
 guideOwnership,Die Spielcharaktere und zugehörigen Assets sind Eigentum von miHoYo.
 guideDone,Verstanden
-skin.anby.default,Standard
-skin.anton.default,Standard
-skin.ben.default,Standard
-skin.billy.default,Standard
-skin.burnice.default,Standard
-skin.caesar.default,Standard
-skin.corin.default,Standard
-skin.ellen.default,Standard
-skin.grace.default,Standard
-skin.jane.default,Standard
-skin.koleda.default,Standard
-skin.lucy.default,Standard
-skin.lycaon.default,Standard
-skin.nekomata.default,Standard
-skin.nicole.default,Standard
-skin.piper.default,Standard
-skin.qingyi.default,Standard
-skin.rina.default,Standard
-skin.seth.default,Standard
-skin.soldier11.default,Standard
-skin.soukaku.default,Standard
-skin.zhuyuan.default,Standard
-skin.yanagi.default,Standard
-skin.lighter.default,Standard
-skin.harumasa.default,Standard
-skin.miyabi.default,Standard
-skin.astra.default,Standard
-skin.evelyn.default,Standard
-skin.silver-soldier-anby.default,Standard
-skin.pulchra.default,Standard
-skin.trigger.default,Standard
-skin.vivian.default,Standard
-skin.hugo.default,Standard
-skin.panyinhu.default,Standard
-skin.yixuan.default,Standard
-skin.jufufu.default,Standard
-skin.yuzuha.default,Standard
-skin.alice.default,Standard
-skin.seed.default,Standard
-skin.orphie.default,Standard
-skin.lucia.default,Standard
-skin.komanomanato.default,Standard
-skin.yidhari.default,Standard
-skin.dialyn.default,Standard
-skin.banyue.default,Standard
-skin.yeshunguang.default,Standard
-skin.zhao.default,Standard
-skin.sunna.default,Standard
-skin.aria.default,Standard
-skin.nangongyu.default,Standard
-skin.cissia.default,Standard
-skin.promeia.default,Standard
-skin.starlightbilly.default,Standard
-skin.velinaairgid.default,Standard
-skin.pyrois-male.default,Standard
-skin.pyrois-female.default,Standard
-skin.normahollowell.default,Standard
-skin.remielle.default,Standard
-skin.sigrid.default,Standard
-skin.claret.default,Standard
-skin.roxy.default,Standard
-skin.phoenix.default,Standard
-skin.severian.default,Standard
-skin.sunbringer.default,Standard
-skin.robin.default,Standard
-skin.belle.default,Standard
-skin.wise.default,Standard
-skin.aria-robot.default,Standard
 allAgents,Alle Agenten
 multipleSkins,Mehrere Skins
 female,Weiblich

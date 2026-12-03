@@ -136,7 +136,7 @@ Package names use the version from the release tag without the `v`.
 
 ## Languages
 
-English is built in and is used for any string a language pack does not translate, including character and skin names.
+English is built in and supplies any missing translations, including character names and generic labels such as **Default** and **Skin 1**.
 Other packs (Traditional Chinese `cht`, `de`, `es`, `fr`, `ja`, `ko`) are in this repository under [`Text`](https://github.com/Satan1c/ZZMI-IconsEditor/tree/main/Text), in `Text/<lang>/`.
 Download the desired language's `manifest.json` and `messages.csv`, keeping them in the same folder, then select **Install language pack…** and choose `manifest.json`.
 The pack is copied to `languages/<id>/` and becomes the current language.

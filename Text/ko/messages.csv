@@ -95,6 +95,7 @@ categoryUnavailable,이 요원에게 {category} 텍스처가 없습니다.
 confirmReload,현재 아바타에 저장하지 않은 변경 사항이 있습니다. 목록을 새로 고칠까요?
 notAMod,앱 폴더에 기본 초상화가 없습니다.
 defaultSkin,기본
+numberedSkin,스킨 {number}
 sourceImage,원본 —
 sourceImageWithSize,원본 {width} × {height} · {name}
 cannotReadSlotImage,선택한 아바타 이미지를 읽을 수 없습니다
@@ -152,170 +153,73 @@ guideTroubleshooting,문제 해결
 guideOwnership,게임 캐릭터 및 관련 자산은 miHoYo의 자산입니다.
 guideDone,알겠습니다
 character.anby,엔비 데마라
-skin.anby.default,기본
 character.anton,앤톤 이바노프
-skin.anton.default,기본
 character.ben,벤 비거
-skin.ben.default,기본
 character.billy,빌리 키드
-skin.billy.default,기본
 character.burnice,버니스
-skin.burnice.default,기본
 character.caesar,카이사르 킹
-skin.caesar.default,기본
 character.corin,코린 위크스
-skin.corin.default,기본
 character.ellen,엘렌 조
-skin.ellen.default,기본
-skin.ellen.skin-1,스킨 1
 character.grace,그레이스 하워드
-skin.grace.default,기본
 character.jane,제인 도
-skin.jane.default,기본
-skin.jane.skin-1,스킨 1
 character.koleda,콜레다 벨로보그
-skin.koleda.default,기본
 character.lucy,루시
-skin.lucy.default,기본
-skin.lucy.skin-1,스킨 1
 character.lycaon,본 리카온
-skin.lycaon.default,기본
 character.nekomata,네코미야 마나
-skin.nekomata.default,기본
 character.nicole,니콜 데마라
-skin.nicole.default,기본
-skin.nicole.skin-1,스킨 1
 character.piper,파이퍼 휠
-skin.piper.default,기본
 character.qingyi,청의
-skin.qingyi.default,기본
 character.rina,알렉산드리나 세바스티안
-skin.rina.default,기본
 character.seth,세스 로웰
-skin.seth.default,기본
 character.soldier11,11호
-skin.soldier11.default,기본
 character.soukaku,소우카쿠
-skin.soukaku.default,기본
 character.zhuyuan,주연
-skin.zhuyuan.default,기본
 character.yanagi,츠키시로 야나기
-skin.yanagi.default,기본
 character.lighter,라이터
-skin.lighter.default,기본
 character.harumasa,아사바 하루마사
-skin.harumasa.default,기본
 character.miyabi,호시미 미야비
-skin.miyabi.default,기본
-skin.miyabi.skin-1,스킨 1
 character.astra,아스트라 야오
-skin.astra.default,기본
-skin.astra.skin-1,스킨 1
 character.evelyn,이블린 슈발리에
-skin.evelyn.default,기본
 character.silver-soldier-anby,0호·엔비
-skin.silver-soldier-anby.default,기본
 character.pulchra,펄크라 페리니
-skin.pulchra.default,기본
 character.trigger,「트리거」
-skin.trigger.default,기본
 character.vivian,비비안
-skin.vivian.default,기본
-skin.vivian.skin-1,스킨 1
 character.hugo,휴고
-skin.hugo.default,기본
 character.panyinhu,반인호
-skin.panyinhu.default,기본
-skin.panyinhu.skin-1,스킨 1
 character.yixuan,의현
-skin.yixuan.default,기본
-skin.yixuan.skin-1,스킨 1
 character.jufufu,귤복복
-skin.jufufu.default,기본
 character.yuzuha,우키나미·유즈하
-skin.yuzuha.default,기본
-skin.yuzuha.skin-1,스킨 1
 character.alice,앨리스 타임필드
-skin.alice.default,기본
-skin.alice.skin-1,스킨 1
 character.seed,「시드」
-skin.seed.default,기본
 character.orphie,오피 & 「도깨비불」
-skin.orphie.default,기본
 character.lucia,루시아
-skin.lucia.default,기본
 character.komanomanato,코마노 마나토
-skin.komanomanato.default,기본
-skin.komanomanato.skin-1,스킨 1
 character.yidhari,이드하리
-skin.yidhari.default,기본
 character.dialyn,다이아린
-skin.dialyn.default,기본
 character.banyue,반악
-skin.banyue.default,기본
 character.yeshunguang,엽빛나
-skin.yeshunguang.default,기본
-skin.yeshunguang.skin-1,스킨 1
 character.zhao,자오
-skin.zhao.default,기본
 character.sunna,수나
-skin.sunna.default,기본
-skin.sunna.skin-1,스킨 1
-skin.sunna.skin-2,스킨 2
 character.aria,아리아
-skin.aria.default,기본
-skin.aria.skin-1,스킨 1
-skin.aria.skin-2,스킨 2
 character.nangongyu,남궁우
-skin.nangongyu.default,기본
-skin.nangongyu.skin-1,스킨 1
-skin.nangongyu.skin-2,스킨 2
 character.cissia,시시아
-skin.cissia.default,기본
 character.promeia,프로미아
-skin.promeia.default,기본
 character.starlightbilly,스타라이트·빌리
-skin.starlightbilly.default,기본
 character.velinaairgid,벨리나·에어기드
-skin.velinaairgid.default,기본
-skin.velinaairgid.skin-1,스킨 1
 character.pyrois-male,피로이스-남자 주인공
-skin.pyrois-male.default,기본
 character.pyrois-female,피로이스-여자 주인공
-skin.pyrois-female.default,기본
 character.normahollowell,노르마·할로웰
-skin.normahollowell.default,기본
 character.remielle,레미엘 댄
-skin.remielle.default,기본
-skin.remielle.skin-1,스킨 1
-skin.remielle.skin-2,스킨 2
-skin.remielle.skin-3,스킨 3
 character.sigrid,시그리드·드라주르
-skin.sigrid.default,기본
-skin.sigrid.skin-1,스킨 1
 character.claret,클라렛·플린트
-skin.claret.default,기본
 character.roxy,록시·이프리타·프라이스
-skin.roxy.default,기본
 character.phoenix,피닉스 레파엘라
-skin.phoenix.default,기본
-skin.phoenix.skin-1,삶이라는 병
-skin.phoenix.skin-2,공상 증후군
 character.severian,세베리안 로웰
-skin.severian.default,기본
-skin.severian.skin-1,범접할 수 없는 위엄
 character.sunbringer,선브링어
-skin.sunbringer.default,기본
-skin.sunbringer.skin-1,버전 01
 character.robin,로빈
-skin.robin.default,기본
-skin.robin.skin-1,버전 01
 character.belle,벨
-skin.belle.default,기본
 character.wise,와이즈
-skin.wise.default,기본
 character.aria-robot,아리아 로봇
-skin.aria-robot.default,기본
 allAgents,모든 에이전트
 multipleSkins,스킨 여러 개
 female,여성

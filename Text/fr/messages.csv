@@ -95,6 +95,7 @@ categoryUnavailable,Cet agent n'a pas de texture {category}.
 confirmReload,L'avatar actuel comporte des modifications non enregistrées. Recharger la liste quand même ?
 notAMod,Aucun portrait par défaut trouvé dans le dossier de l’application.
 defaultSkin,Par défaut
+numberedSkin,Tenue {number}
 sourceImage,Source —
 sourceImageWithSize,Source {width} × {height} · {name}
 cannotReadSlotImage,Impossible de lire l'image de l'avatar sélectionné
@@ -151,74 +152,6 @@ guideStepThree,Cliquez sur Confirmer et remplacer cet avatar juste sous le cadre
 guideTroubleshooting,Dépannage
 guideOwnership,Les personnages du jeu et les ressources associées sont la propriété de miHoYo.
 guideDone,Compris
-skin.anby.default,Par défaut
-skin.anton.default,Par défaut
-skin.ben.default,Par défaut
-skin.billy.default,Par défaut
-skin.burnice.default,Par défaut
-skin.caesar.default,Par défaut
-skin.corin.default,Par défaut
-skin.ellen.default,Par défaut
-skin.grace.default,Par défaut
-skin.jane.default,Par défaut
-skin.koleda.default,Par défaut
-skin.lucy.default,Par défaut
-skin.lycaon.default,Par défaut
-skin.nekomata.default,Par défaut
-skin.nicole.default,Par défaut
-skin.piper.default,Par défaut
-skin.qingyi.default,Par défaut
-skin.rina.default,Par défaut
-skin.seth.default,Par défaut
-skin.soldier11.default,Par défaut
-skin.soukaku.default,Par défaut
-skin.zhuyuan.default,Par défaut
-skin.yanagi.default,Par défaut
-skin.lighter.default,Par défaut
-skin.harumasa.default,Par défaut
-skin.miyabi.default,Par défaut
-skin.astra.default,Par défaut
-skin.evelyn.default,Par défaut
-skin.silver-soldier-anby.default,Par défaut
-skin.pulchra.default,Par défaut
-skin.trigger.default,Par défaut
-skin.vivian.default,Par défaut
-skin.hugo.default,Par défaut
-skin.panyinhu.default,Par défaut
-skin.yixuan.default,Par défaut
-skin.jufufu.default,Par défaut
-skin.yuzuha.default,Par défaut
-skin.alice.default,Par défaut
-skin.seed.default,Par défaut
-skin.orphie.default,Par défaut
-skin.lucia.default,Par défaut
-skin.komanomanato.default,Par défaut
-skin.yidhari.default,Par défaut
-skin.dialyn.default,Par défaut
-skin.banyue.default,Par défaut
-skin.yeshunguang.default,Par défaut
-skin.zhao.default,Par défaut
-skin.sunna.default,Par défaut
-skin.aria.default,Par défaut
-skin.nangongyu.default,Par défaut
-skin.cissia.default,Par défaut
-skin.promeia.default,Par défaut
-skin.starlightbilly.default,Par défaut
-skin.velinaairgid.default,Par défaut
-skin.pyrois-male.default,Par défaut
-skin.pyrois-female.default,Par défaut
-skin.normahollowell.default,Par défaut
-skin.remielle.default,Par défaut
-skin.sigrid.default,Par défaut
-skin.claret.default,Par défaut
-skin.roxy.default,Par défaut
-skin.phoenix.default,Par défaut
-skin.severian.default,Par défaut
-skin.sunbringer.default,Par défaut
-skin.robin.default,Par défaut
-skin.belle.default,Par défaut
-skin.wise.default,Par défaut
-skin.aria-robot.default,Par défaut
 allAgents,Tous les agents
 multipleSkins,Plusieurs tenues
 female,Femmes

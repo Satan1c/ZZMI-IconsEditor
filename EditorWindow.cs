@@ -68,16 +68,9 @@ internal sealed partial class EditorWindow : Window, IEditorHost
         return value == key ? fallback : value;
     }
 
-    public string AgentName(Agent item) => L($"character.{item.Id}", item.Id);
+    public string AgentName(Agent item) => L($"character.{item.Id}", PortraitLabels.FromId(item.Id));
 
-    public string SkinName(Agent owner, Skin item) => L($"skin.{owner.Id}.{item.Id}", item.Id);
-
-    private string SlotName(Slot item)
-    {
-        var owner = workspace!.Agents.FirstOrDefault(candidate => candidate.Id == item.AgentId);
-        var skin = owner?.Skins.FirstOrDefault(candidate => candidate.Id == item.SkinId);
-        return owner is not null && skin is not null ? SkinName(owner, skin) : item.Name;
-    }
+    private string SlotName(Slot item) => PortraitLabels.SkinNames(item.SkinId, key => [L(key)]).First();
 
     private IEnumerable<Slot> SlotsFor(Agent item) => workspace!.Slots.Where(candidate => candidate.AgentId == item.Id);
 

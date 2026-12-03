@@ -95,6 +95,7 @@ categoryUnavailable,This agent has no {category} texture.
 confirmReload,The current avatar has unsaved changes. Reload the list anyway?
 notAMod,No default portraits were found in the app folder.
 defaultSkin,Default
+numberedSkin,Skin {number}
 sourceImage,Source —
 sourceImageWithSize,Source {width} × {height} · {name}
 cannotReadSlotImage,Could not read the selected avatar image
@@ -152,170 +153,73 @@ guideTroubleshooting,Troubleshooting
 guideOwnership,Game characters and related assets are property of miHoYo.
 guideDone,Got it
 character.anby,Anby
-skin.anby.default,Default
 character.anton,Anton
-skin.anton.default,Default
 character.ben,Ben
-skin.ben.default,Default
 character.billy,Billy
-skin.billy.default,Default
 character.burnice,Burnice
-skin.burnice.default,Default
 character.caesar,Caesar
-skin.caesar.default,Default
 character.corin,Corin
-skin.corin.default,Default
 character.ellen,Ellen
-skin.ellen.default,Default
-skin.ellen.skin-1,Skin 1
 character.grace,Grace
-skin.grace.default,Default
 character.jane,Jane
-skin.jane.default,Default
-skin.jane.skin-1,Skin 1
 character.koleda,Koleda
-skin.koleda.default,Default
 character.lucy,Lucy
-skin.lucy.default,Default
-skin.lucy.skin-1,Skin 1
 character.lycaon,Lycaon
-skin.lycaon.default,Default
 character.nekomata,Nekomata
-skin.nekomata.default,Default
 character.nicole,Nicole
-skin.nicole.default,Default
-skin.nicole.skin-1,Skin 1
 character.piper,Piper
-skin.piper.default,Default
 character.qingyi,Qingyi
-skin.qingyi.default,Default
 character.rina,Rina
-skin.rina.default,Default
 character.seth,Seth
-skin.seth.default,Default
 character.soldier11,Soldier 11
-skin.soldier11.default,Default
 character.soukaku,Soukaku
-skin.soukaku.default,Default
 character.zhuyuan,Zhu Yuan
-skin.zhuyuan.default,Default
 character.yanagi,Yanagi
-skin.yanagi.default,Default
 character.lighter,Lighter
-skin.lighter.default,Default
 character.harumasa,Harumasa
-skin.harumasa.default,Default
 character.miyabi,Miyabi
-skin.miyabi.default,Default
-skin.miyabi.skin-1,Skin 1
 character.astra,Astra
-skin.astra.default,Default
-skin.astra.skin-1,Skin 1
 character.evelyn,Evelyn
-skin.evelyn.default,Default
 character.silver-soldier-anby,Silver Soldier - Anby
-skin.silver-soldier-anby.default,Default
 character.pulchra,Pulchra
-skin.pulchra.default,Default
 character.trigger,Trigger
-skin.trigger.default,Default
 character.vivian,Vivian
-skin.vivian.default,Default
-skin.vivian.skin-1,Skin 1
 character.hugo,Hugo
-skin.hugo.default,Default
 character.panyinhu,Pan Yinhu
-skin.panyinhu.default,Default
-skin.panyinhu.skin-1,Skin 1
 character.yixuan,Yixuan
-skin.yixuan.default,Default
-skin.yixuan.skin-1,Skin 1
 character.jufufu,Ju Fufu
-skin.jufufu.default,Default
 character.yuzuha,Yuzuha
-skin.yuzuha.default,Default
-skin.yuzuha.skin-1,Skin 1
 character.alice,Alice
-skin.alice.default,Default
-skin.alice.skin-1,Skin 1
 character.seed,Seed
-skin.seed.default,Default
 character.orphie,Orphie
-skin.orphie.default,Default
 character.lucia,Lucia
-skin.lucia.default,Default
 character.komanomanato,Komano Manato
-skin.komanomanato.default,Default
-skin.komanomanato.skin-1,Skin 1
 character.yidhari,Yidhari
-skin.yidhari.default,Default
 character.dialyn,Dialyn
-skin.dialyn.default,Default
 character.banyue,Banyue
-skin.banyue.default,Default
 character.yeshunguang,Ye Shunguang
-skin.yeshunguang.default,Default
-skin.yeshunguang.skin-1,Skin 1
 character.zhao,Zhao
-skin.zhao.default,Default
 character.sunna,Sunna
-skin.sunna.default,Default
-skin.sunna.skin-1,Skin 1
-skin.sunna.skin-2,Skin 2
 character.aria,Aria
-skin.aria.default,Default
-skin.aria.skin-1,Skin 1
-skin.aria.skin-2,Skin 2
 character.nangongyu,Nangong Yu
-skin.nangongyu.default,Default
-skin.nangongyu.skin-1,Skin 1
-skin.nangongyu.skin-2,Skin 2
 character.cissia,Cissia
-skin.cissia.default,Default
 character.promeia,Promeia
-skin.promeia.default,Default
 character.starlightbilly,Starlight - Billy
-skin.starlightbilly.default,Default
 character.velinaairgid,Velina
-skin.velinaairgid.default,Default
-skin.velinaairgid.skin-1,Skin 1
 character.pyrois-male,Pyrois - Male Lead
-skin.pyrois-male.default,Default
 character.pyrois-female,Pyrois - Female Lead
-skin.pyrois-female.default,Default
 character.normahollowell,Norma
-skin.normahollowell.default,Default
 character.remielle,Remielle
-skin.remielle.default,Default
-skin.remielle.skin-1,Skin 1
-skin.remielle.skin-2,Skin 2
-skin.remielle.skin-3,Skin 3
 character.sigrid,Sigrid
-skin.sigrid.default,Default
-skin.sigrid.skin-1,Skin 1
 character.claret,Claret
-skin.claret.default,Default
 character.roxy,Roxy
-skin.roxy.default,Default
 character.phoenix,Phoenix
-skin.phoenix.default,Default
-skin.phoenix.skin-1,The Illness Called Life
-skin.phoenix.skin-2,Daydream Complex
 character.severian,Severian
-skin.severian.default,Default
-skin.severian.skin-1,Solemnly Impeccable
 character.sunbringer,Sunbringer
-skin.sunbringer.default,Default
-skin.sunbringer.skin-1,Version 01
 character.robin,Robin
-skin.robin.default,Default
-skin.robin.skin-1,Version 01
 character.belle,Belle
-skin.belle.default,Default
 character.wise,Wise
-skin.wise.default,Default
 character.aria-robot,Aria Robot
-skin.aria-robot.default,Default
 allAgents,All agents
 multipleSkins,Multiple skins
 female,Female

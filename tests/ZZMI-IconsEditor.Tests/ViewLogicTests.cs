@@ -15,12 +15,12 @@ public sealed class ViewLogicTests : IDisposable
     private static readonly Dictionary<string, string[]> Names = new()
     {
         ["character.anby"] = ["Anby", "アンビー"],
-        ["skin.anby.s0"] = ["Skin0", "Haut0"],
-        ["skin.anby.s1"] = ["Skin1", "Haut1"]
+        ["defaultSkin"] = ["Default", "Par défaut"],
+        ["numberedSkin"] = ["Skin {number}", "Tenue {number}"]
     };
 
     private static Agent Anby(string gender = "female", int skins = 1) =>
-        new("anby", gender, [.. Enumerable.Range(0, skins).Select(i => new Skin("s" + i))]);
+        new("anby", gender, [new Skin("default"), .. Enumerable.Range(1, skins - 1).Select(i => new Skin("skin" + i))]);
 
     private static bool Matches(Agent agent, string query, int filter = CharacterFilter.All) =>
         CharacterFilter.Matches(agent, query, filter, key => Names.GetValueOrDefault(key, []));
@@ -30,9 +30,19 @@ public sealed class ViewLogicTests : IDisposable
     [InlineData("  ")]
     [InlineData("anb")]
     [InlineData("アンビー")]
-    [InlineData("haut1")]
+    [InlineData("par défaut")]
+    [InlineData("tenue 1")]
+    [InlineData("skin1")]
     public void Query_matches_names_and_skins_in_any_language(string query) =>
         Assert.True(Matches(Anby(skins: 2), query));
+
+    [Fact]
+    public void Search_matches_a_skin_name_derived_from_its_folder()
+    {
+        var agent = new Agent("new-agent", "unknown", [new Skin("summer-outfit")]);
+
+        Assert.True(Matches(agent, "summer outfit"));
+    }
 
     [Fact]
     public void Query_without_a_hit_does_not_match() => Assert.False(Matches(Anby(), "zzz"));
