@@ -1,0 +1,180 @@
+using SkiaSharp;
+
+namespace ZZMI.IconsEditor.Core;
+
+internal readonly record struct Framing(double Zoom, double X, double Y)
+{
+    public static Framing Centered => new(1, 0, 0);
+
+    private const double MaxFrameSize = 420;
+    private const double MarginCap = 24;
+    private const double MarginShare = 0.08;
+    internal const double MaxZoom = 8;
+
+    public Framing Fit(int sourceWidth, int sourceHeight, int width, int height, bool partial)
+    {
+        var scale = BaseScale(sourceWidth, sourceHeight, width, height, partial) * Zoom;
+
+        var imageX = sourceWidth * scale / width;
+        var imageY = sourceHeight * scale / height;
+
+        var limitX = partial ? PartialLimit(imageX, width, height) : Math.Max(0, (imageX - 1) / 2);
+        var limitY = partial ? PartialLimit(imageY, height, width) : Math.Max(0, (imageY - 1) / 2);
+
+        return this with { X = Math.Clamp(X, -limitX, limitX), Y = Math.Clamp(Y, -limitY, limitY) };
+    }
+
+    // Where the source lands in a width × height frame.
+    public SKRect Place(int sourceWidth, int sourceHeight, int width, int height, bool partial)
+    {
+        var scale = BaseScale(sourceWidth, sourceHeight, width, height, partial) * Zoom;
+        var w = (float)(sourceWidth * scale);
+        var h = (float)(sourceHeight * scale);
+        var left = (float)((0.5 + X) * width) - w / 2;
+        var top = (float)((0.5 + Y) * height) - h / 2;
+        return new SKRect(left, top, left + w, top + h);
+    }
+
+    // The original caps the outside margin in frame pixels (24 px or 8% of its on-screen frame, at most 420 px wide),
+    // so the ratio limit is derived from that reference frame.
+    private static double PartialLimit(double image, int side, int other)
+    {
+        var frame = MaxFrameSize * side / Math.Max(side, other);
+        return Math.Max(0, (image + 1) / 2 + Math.Min(MarginCap, frame * MarginShare) / frame);
+    }
+
+    public static double BaseScale(int sourceWidth, int sourceHeight, int width, int height, bool partial = false)
+    {
+        var horizontal = (double)width / sourceWidth;
+        var vertical = (double)height / sourceHeight;
+        return partial ? Math.Min(horizontal, vertical) : Math.Max(horizontal, vertical);
+    }
+
+    public static Framing FromCrop(SKBitmap source, Slot slot)
+    {
+        if (slot.DefaultSourceCrop is not { Length: 4 } crop || crop[2] <= crop[0] || crop[3] <= crop[1])
+            return Centered;
+
+        var scale = (double)slot.Width / (crop[2] - crop[0]);
+        return new Framing(
+            Math.Clamp(scale / BaseScale(source.Width, source.Height, slot.Width, slot.Height), 1, MaxZoom),
+            (source.Width / 2.0 - (crop[0] + crop[2]) / 2.0) * scale / slot.Width,
+            (source.Height / 2.0 - (crop[1] + crop[3]) / 2.0) * scale / slot.Height);
+    }
+}
+
+internal static class Crop
+{
+    private const long MaxImportBytes = 40 * 1024 * 1024;
+    private const long MillionPixels = 1_000_000;
+    private const long MaxPixels = 64 * MillionPixels;
+
+    internal static readonly SKSamplingOptions Sampling = new(SKFilterMode.Linear, SKMipmapMode.None);
+
+    // Thumbnails shrink the image by a large factor, which aliases without mipmaps.
+    private static readonly SKSamplingOptions Downscale = new(SKFilterMode.Linear, SKMipmapMode.Linear);
+
+    public static SKBitmap Load(string path, bool import = false)
+    {
+        using var stream = File.OpenRead(path);
+        if (import && stream.Length > MaxImportBytes)
+            throw new ModException("imageTooLarge", "Images cannot exceed 40 MB.");
+
+        using var codec = SKCodec.Create(stream);
+        if (codec is null ||
+            (import && codec.EncodedFormat is not (SKEncodedImageFormat.Png or SKEncodedImageFormat.Jpeg or SKEncodedImageFormat.Webp)))
+            throw new ModException("imageUnreadable", "Choose a readable PNG, JPEG or WebP image.");
+
+        if ((long)codec.Info.Width * codec.Info.Height > MaxPixels)
+            throw new ModException("imageTooManyPixels", "The image exceeds 64 million pixels.", ("limit", MaxPixels / MillionPixels));
+
+        var decoded = SKBitmap.Decode(codec) ?? throw new ModException("imageDecodeFailed", "Could not decode the image.");
+        return ApplyOrigin(decoded, codec.EncodedOrigin);
+    }
+
+    // SKBitmap.Decode ignores EXIF orientation, so phone photos would otherwise import rotated.
+    private static SKBitmap ApplyOrigin(SKBitmap source, SKEncodedOrigin origin)
+    {
+        if (origin is SKEncodedOrigin.TopLeft or SKEncodedOrigin.Default)
+            return source;
+
+        var transposed = origin is SKEncodedOrigin.LeftTop or SKEncodedOrigin.RightTop or
+            SKEncodedOrigin.RightBottom or SKEncodedOrigin.LeftBottom;
+        var info = source.Info.WithSize(transposed ? source.Height : source.Width, transposed ? source.Width : source.Height);
+        var oriented = new SKBitmap(info);
+
+        using (var canvas = new SKCanvas(oriented))
+        {
+            canvas.SetMatrix(OriginMatrix(origin, source.Width, source.Height));
+            canvas.DrawBitmap(source, 0, 0);
+        }
+
+        source.Dispose();
+        return oriented;
+    }
+
+    private static SKMatrix OriginMatrix(SKEncodedOrigin origin, int width, int height) => origin switch
+    {
+        SKEncodedOrigin.TopRight => new SKMatrix(-1, 0, width, 0, 1, 0, 0, 0, 1),
+        SKEncodedOrigin.BottomRight => new SKMatrix(-1, 0, width, 0, -1, height, 0, 0, 1),
+        SKEncodedOrigin.BottomLeft => new SKMatrix(1, 0, 0, 0, -1, height, 0, 0, 1),
+        SKEncodedOrigin.LeftTop => new SKMatrix(0, 1, 0, 1, 0, 0, 0, 0, 1),
+        SKEncodedOrigin.RightTop => new SKMatrix(0, -1, height, 1, 0, 0, 0, 0, 1),
+        SKEncodedOrigin.RightBottom => new SKMatrix(0, -1, height, -1, 0, width, 0, 0, 1),
+        SKEncodedOrigin.LeftBottom => new SKMatrix(0, 1, 0, -1, 0, width, 0, 0, 1),
+        _ => SKMatrix.Identity
+    };
+
+    // Also the thumbnail loader: it never upscales and is safe to call from any thread.
+    public static byte[] Upright(string path, int maxSize)
+    {
+        using var input = Load(path);
+        var scale = Math.Min(1, (double)maxSize / Math.Max(input.Width, input.Height));
+        using var output = new SKBitmap(Math.Max(1, (int)(input.Width * scale)), Math.Max(1, (int)(input.Height * scale)));
+        using var canvas = new SKCanvas(output);
+        using var image = SKImage.FromBitmap(input);
+
+        canvas.Scale(1, -1, 0, output.Height / 2f);
+        canvas.DrawImage(image, new SKRect(0, 0, output.Width, output.Height), Downscale);
+        return Encode(output);
+    }
+
+    public static byte[] Render(
+        SKBitmap source, SKBitmap mask, int width, int height, Framing framing, bool gameOrientation, bool partial = false)
+    {
+        using var output = new SKBitmap(width, height, SKColorType.Rgba8888, SKAlphaType.Premul);
+        using var canvas = new SKCanvas(output);
+        using var destinationIn = new SKPaint { BlendMode = SKBlendMode.DstIn };
+        using var sourceImage = SKImage.FromBitmap(source);
+        using var maskImage = SKImage.FromBitmap(mask);
+        canvas.Clear(SKColors.Transparent);
+
+        if (gameOrientation)
+            canvas.Scale(1, -1, 0, height / 2f);
+
+        canvas.DrawImage(sourceImage, framing.Place(source.Width, source.Height, width, height, partial), Sampling);
+        canvas.DrawImage(maskImage, new SKRect(0, 0, width, height), Sampling, destinationIn);
+
+        return Encode(output);
+    }
+
+    // Format by content, because an upload's file name can carry any extension.
+    public static string SourceExtension(byte[] original)
+    {
+        using var stream = new SKMemoryStream(original);
+        using var codec = SKCodec.Create(stream);
+        return codec?.EncodedFormat switch
+        {
+            SKEncodedImageFormat.Png => ".png",
+            SKEncodedImageFormat.Jpeg => ".jpg",
+            SKEncodedImageFormat.Webp => ".webp",
+            _ => throw new ModException("imageUnreadable", "Choose a readable PNG, JPEG or WebP image.")
+        };
+    }
+
+    internal static byte[] Encode(SKBitmap image)
+    {
+        using var encoded = image.Encode(SKEncodedImageFormat.Png, 100);
+        return PngChunks.Normalize(encoded.ToArray());
+    }
+}

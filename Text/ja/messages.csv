@@ -1,0 +1,434 @@
+key,text
+appTitle,Clean Icon エディター ライト版
+language,言語
+localOnly,このPCでのみ動作
+reloadSlots,更新
+ddsFormat,"DDS：{format}"
+ddsFormatHelp,"今後の DDS 保存に使う形式を変更します。"
+ddsBc1Title,"BC1 圧縮を有効にしますか？"
+ddsBc1Warning,"BC1 は保存が速くなる場合があり、DDS ファイルが小さくなります。ピクセルは完全に透明か不透明になり、色の品質も低下することがあります。既存の DDS は保持され、元の PNG から BC3 を再生成できます。"
+characterLibrary,エージェントライブラリ
+manageByCharacter,エージェントのアバターを選択
+overviewDescription,エージェントとスキンを選び、画像を固定フレーム内で拡大縮小・移動して、対応するアバターテクスチャを保存します。
+charactersGroups,エージェント
+skinForms,アバタースキン
+avatarSlots,アバタースロット
+searchCharacters,任意の言語で名前またはスキンを検索
+characterFilters,エージェントフィルター
+avatarNotice,一覧カードとサイドバーのプレビューは現在のMODの選択カテゴリの実際のテクスチャを表示します。既定画像は差し替え用の初期画像です。Zenless Zone Zeroのキャラクターと関連ゲームリソースは米哈游の財産です。
+skinFilters,スキンを選択
+selectionPortrait,選択画面ポートレート
+avatarLocation,アバターの表示場所
+noAvatarSelected,アバターが未選択です
+chooseCharacterToStart,ライブラリからエージェントを選んで開始
+importImage,画像をアップロード
+loadFullImage,未切り抜き画像を読み込む
+loadingFullImage,未切り抜き画像を読み込み中…
+fullImageFailed,未切り抜き画像を読み込めません
+avatarPreview,アバタープレビュー
+editorCanvas,アバターテクスチャキャンバス
+fixedOutput,固定サイズで書き出し
+selectAvatarToStart,アバターを選んで開始
+avatarHints,固定フレーム内で画像を調整します
+selectionAvatarHint,1024 × 1024 の正方形テクスチャ。斜めの外側は透明ピクセルとして保存されます
+outputSettings,出力設定
+exactSize,正確なサイズ
+width,幅
+height,高さ
+exactSizeHelp,アバタースロットと完全一致するRGBA PNGを自動生成するため、手動でサイズを変更する必要はありません。
+currentFile,現在のファイル
+exportReplace,確認してこのアバターを差し替え
+exportNotice,画像を調整し、切り抜きウィンドウで確認すると対応するアバターファイルを上書きします。確認の前に選択を確かめてください。
+resetCharacterDefaults,このエージェントの既定値に戻す
+resetAllDefaults,すべて既定値に戻す
+defaultNotice,復元すると1人のエージェントまたはMOD全体のスロットが内蔵の既定画像で上書きされます。
+confirmResetCharacter,"{name}のすべてのアバタースロットを内蔵の既定値に戻しますか？
+
+対応するテクスチャファイルを上書きします。"
+confirmResetAll,"すべての{count}アバタースロットを内蔵の既定値に戻しますか？
+
+このMODのすべてのアバターテクスチャを上書きします。"
+resettingCharacter,エージェントを復元中…
+resettingAll,すべて復元中…
+characterResetDone,{name}の{count}アバタースロットを復元しました。
+allResetDone,{count}アバタースロットを復元しました。
+resetFailed,復元に失敗しました
+resetPartial,{count}スロットを復元し、{failed}件失敗しました。
+cropAndFocus,切り抜きとフォーカス調整
+closeCrop,切り抜き画面を閉じる
+fixedCropArea,固定の黒枠切り抜きエリア
+imageToCrop,切り抜く画像
+cropHints,ドラッグで移動 · ホイールで拡大縮小 · ダブルクリックでフォーカス設定
+cropFrameLabel,クロップのフォーカス領域
+cropFrameHelp,矢印キーで移動、プラスまたはマイナスで拡大縮小、Enterで置換、Escで閉じます。
+outputSize,出力サイズ
+cropRatioNotice,固定枠の比率はアバタースロットと一致しています
+imageSize,画像サイズ
+zoomOut,縮小
+zoomIn,拡大
+focusHorizontal,フォーカスX
+focusVertical,フォーカスY
+centerFocus,フォーカスを中央に
+resetImage,画像をリセット
+framingPasteInvalid,フレーミング設定が無効または不完全です。
+cropTip,カテゴリ領域の外は出力されません。選択枠の斜めの外側は透明になります。
+allowPartialCrop,画像の部分入りを許可
+partialCropHelp,画像を枠の外へ自由に移動でき、完全に外へ出すこともできます。枠内に画像がない領域は透明で書き出されます。
+cancel,キャンセル
+confirmExport,"確認してこのアバターを差し替えますか？
+
+{file}
+{width} × {height} px"
+avatarBadge,アバター
+filters.all,すべてのエージェント
+filters.skins,複数スキン
+agentKind,エージェント
+noCharacters,一致するエージェントがありません
+editCharacter,{name}のアバターを編集
+skinCount,{count}スキン
+selectedMeta,{count}個のアバタースキン
+skinTitle,{name} · アバター
+confirmSwitchCharacter,現在のアバターには未保存の変更があります。エージェントを切り替えますか？
+confirmSwitchSkin,現在のアバターには未保存の変更があります。スキンを切り替えますか？
+confirmSwitchCategory,現在のアバターには未保存の変更があります。アバターカテゴリを切り替えますか？
+categoryUnavailable,このエージェントには{category}のテクスチャがありません。
+confirmReload,現在のアバターには未保存の変更があります。リストを更新しますか？
+notAMod,アプリのフォルダーに既定のポートレートが見つかりません。
+defaultSkin,デフォルト
+sourceImage,元画像 —
+sourceImageWithSize,元画像 {width} × {height} · {name}
+cannotReadSlotImage,選択したアバター画像を読み込めませんでした
+imageTooLarge,画像は40 MB以下にしてください
+cropFileHint,{name} · 枠内で画像をドラッグしてフォーカスを設定
+cropSourceSize,元画像 {width} × {height}
+processing,処理中…
+cannotGenerateCrop,切り抜き画像を生成できませんでした
+cropped,切り抜き済み
+exporting,書き出し中…
+exportFailed,書き出しに失敗しました
+saved,{width} × {height} RGBA PNGを保存しました
+currentImageReplacement,現在の画像差し替え
+offUsesOriginal,オフにするとゲームに元のテクスチャを表示します
+enableCharacter,{name} のMOD差し替えを有効化
+disableCharacter,{name} のMOD差し替えを無効化
+enableSlot,この画像の差し替えを有効化
+disableSlot,この画像の差し替えを無効化
+enableCategory,{category}のすべての差し替えを有効化
+disableCategory,{category}のすべての差し替えを無効化
+categoryEnabled,{category}のすべての差し替えを有効にしました。
+categoryDisabled,{category}のすべての差し替えを無効にしました。ゲームは元のテクスチャを表示します。
+characterEnabled,{name} のMOD差し替えを有効にしました。
+characterDisabled,{name} のMOD差し替えを無効にしました。ゲームは元のテクスチャを表示します。
+characterPartial,{name} の一部の画像差し替えが無効です。
+slotEnabled,この画像の差し替えを有効にしました。
+slotDisabled,この画像の差し替えを無効にしました。ゲームは元のテクスチャを表示します。
+toggleFailed,スイッチ状態を保存できませんでした
+modOff,MOD オフ
+partialOff,一部オフ
+savingSwitch,保存中…
+liteStartHint,同梱のイラストや自分の画像を切り抜けます
+addArtwork,画像を追加
+nameArtwork,新しい画像の名前
+renameArtwork,名前を変更
+deleteArtwork,削除
+renameArtworkLabel,{name} の名前を変更
+deleteArtworkLabel,{name} を削除
+confirmDeleteArtwork,このスキンから「{name}」を削除しますか？
+confirmDeleteActiveArtwork,このスキンから「{name}」を削除しますか？このスキンは同梱画像に戻ります。
+bundledArtwork,同梱画像
+editedArtwork,編集済み
+artworkFailed,画像の選択肢を読み込めませんでした
+cannotReadImport,読み込める PNG、JPEG、WebP 画像を選んでください。
+guideButton,使い方
+closeGuide,使い方を閉じる
+categorySelectHelp,斜めポートレート · 1024×1024
+guideStepOneTitle,1. エージェントとスキンを選ぶ
+guideStepOne,先にアイコンMODのフォルダー（Select.iniがあるフォルダー）を開き、その後エージェントとスキンを選びます。各スキンは画像1枚を使います。サイドバーのカテゴリ横にあるON/OFFスイッチでカテゴリ全体を切り替え、オフにするとゲームの元のテクスチャを表示します。
+guideStepTwoTitle,2. 画像を切り抜く
+guideStepTwo,「画像をアップロード」で PNG、JPEG、WebP を選ぶか、「完全な画像を読み込む」で同梱イラストを開きます。ドラッグで位置を調整し、ホイールや＋／−で拡大・縮小します。
+guideStepThreeTitle,3. 置き換えを確定
+guideStepThree,黒い枠のすぐ下の「この肖像を確定して置き換える」を押します。選択枠の斜めの外側は自動的に透明になります。
+guideTroubleshooting,よくある問題
+guideOwnership,ゲームのキャラクターと関連素材はmiHoYoの財産です。
+guideDone,わかりました
+character.anby,アンビー・デマラ
+skin.anby.default,デフォルト
+character.anton,アンドー・イワノフ
+skin.anton.default,デフォルト
+character.ben,ベン・ビガー
+skin.ben.default,デフォルト
+character.billy,ビリー・キッド
+skin.billy.default,デフォルト
+character.burnice,バーニス
+skin.burnice.default,デフォルト
+character.caesar,キング・シーザー
+skin.caesar.default,デフォルト
+character.corin,カリン・ウィクス
+skin.corin.default,デフォルト
+character.ellen,エレン・ジョー
+skin.ellen.default,デフォルト
+skin.ellen.skin-1,スキン 1
+character.grace,グレース・ハワード
+skin.grace.default,デフォルト
+character.jane,ジェーン・ドゥ
+skin.jane.default,デフォルト
+skin.jane.skin-1,スキン 1
+character.koleda,クレタ・ベロボーグ
+skin.koleda.default,デフォルト
+character.lucy,ルーシー
+skin.lucy.default,デフォルト
+skin.lucy.skin-1,スキン 1
+character.lycaon,フォン・ライカン
+skin.lycaon.default,デフォルト
+character.nekomata,猫宮又奈
+skin.nekomata.default,デフォルト
+character.nicole,ニコ・デマラ
+skin.nicole.default,デフォルト
+skin.nicole.skin-1,スキン 1
+character.piper,パイパー・ウィール
+skin.piper.default,デフォルト
+character.qingyi,青衣
+skin.qingyi.default,デフォルト
+character.rina,アレクサンドリナ・セバスチャン
+skin.rina.default,デフォルト
+character.seth,セス・ローウェル
+skin.seth.default,デフォルト
+character.soldier11,「11号」
+skin.soldier11.default,デフォルト
+character.soukaku,蒼角
+skin.soukaku.default,デフォルト
+character.zhuyuan,朱鳶
+skin.zhuyuan.default,デフォルト
+character.yanagi,月城柳
+skin.yanagi.default,デフォルト
+character.lighter,ライト
+skin.lighter.default,デフォルト
+character.harumasa,浅羽悠真
+skin.harumasa.default,デフォルト
+character.miyabi,星見雅
+skin.miyabi.default,デフォルト
+skin.miyabi.skin-1,スキン 1
+character.astra,アストラ・ヤオ
+skin.astra.default,デフォルト
+skin.astra.skin-1,スキン 1
+character.evelyn,イヴリン・シェヴァリエ
+skin.evelyn.default,デフォルト
+character.silver-soldier-anby,0号・アンビー
+skin.silver-soldier-anby.default,デフォルト
+character.pulchra,プルクラ・フェリーニ
+skin.pulchra.default,デフォルト
+character.trigger,「トリガー」
+skin.trigger.default,デフォルト
+character.vivian,ビビアン
+skin.vivian.default,デフォルト
+skin.vivian.skin-1,スキン 1
+character.hugo,ヒューゴ
+skin.hugo.default,デフォルト
+character.panyinhu,潘引壺
+skin.panyinhu.default,デフォルト
+skin.panyinhu.skin-1,スキン 1
+character.yixuan,儀玄
+skin.yixuan.default,デフォルト
+skin.yixuan.skin-1,スキン 1
+character.jufufu,橘福福
+skin.jufufu.default,デフォルト
+character.yuzuha,浮波柚葉
+skin.yuzuha.default,デフォルト
+skin.yuzuha.skin-1,スキン 1
+character.alice,アリス・タイム・フィールド
+skin.alice.default,デフォルト
+skin.alice.skin-1,スキン 1
+character.seed,「シード」
+skin.seed.default,デフォルト
+character.orphie,オルペウス＆「鬼火」
+skin.orphie.default,デフォルト
+character.lucia,リュシア
+skin.lucia.default,デフォルト
+character.komanomanato,狛野真斗
+skin.komanomanato.default,デフォルト
+skin.komanomanato.skin-1,スキン 1
+character.yidhari,イドリー
+skin.yidhari.default,デフォルト
+character.dialyn,ダイアリン
+skin.dialyn.default,デフォルト
+character.banyue,盤岳
+skin.banyue.default,デフォルト
+character.yeshunguang,葉瞬光
+skin.yeshunguang.default,デフォルト
+skin.yeshunguang.skin-1,スキン 1
+character.zhao,照
+skin.zhao.default,デフォルト
+character.sunna,千夏
+skin.sunna.default,デフォルト
+skin.sunna.skin-1,スキン 1
+skin.sunna.skin-2,スキン 2
+character.aria,アリア
+skin.aria.default,デフォルト
+skin.aria.skin-1,スキン 1
+skin.aria.skin-2,スキン 2
+character.nangongyu,南宮羽
+skin.nangongyu.default,デフォルト
+skin.nangongyu.skin-1,スキン 1
+skin.nangongyu.skin-2,スキン 2
+character.cissia,シーシィア
+skin.cissia.default,デフォルト
+character.promeia,プロメイア
+skin.promeia.default,デフォルト
+character.starlightbilly,スターライト・ビリー
+skin.starlightbilly.default,デフォルト
+character.velinaairgid,ヴェリナ・エガード
+skin.velinaairgid.default,デフォルト
+skin.velinaairgid.skin-1,スキン 1
+character.pyrois-male,ピュロイス-男性主人公
+skin.pyrois-male.default,デフォルト
+character.pyrois-female,ピュロイス-女性主人公
+skin.pyrois-female.default,デフォルト
+character.normahollowell,ノルムー・ホローウェル
+skin.normahollowell.default,デフォルト
+character.remielle,レミエール・ダン
+skin.remielle.default,デフォルト
+skin.remielle.skin-1,スキン 1
+skin.remielle.skin-2,スキン 2
+skin.remielle.skin-3,スキン 3
+character.sigrid,シグリッド・ドゥ・ラズール
+skin.sigrid.default,デフォルト
+skin.sigrid.skin-1,スキン 1
+character.claret,クラレッタ・フリンツ
+skin.claret.default,デフォルト
+character.roxy,ロクシー・イフリタ・プライス
+skin.roxy.default,デフォルト
+character.phoenix,フィオニー・レファエラ
+skin.phoenix.default,デフォルト
+skin.phoenix.skin-1,その病名は、生
+skin.phoenix.skin-2,空想症候群
+character.severian,セヴェリアン・ローウェル
+skin.severian.default,デフォルト
+skin.severian.skin-1,威厳、侵すべからず
+character.sunbringer,サンブリンガー
+skin.sunbringer.default,デフォルト
+skin.sunbringer.skin-1,バージョン 01
+character.robin,ロビン
+skin.robin.default,デフォルト
+skin.robin.skin-1,バージョン 01
+character.belle,ベル
+skin.belle.default,デフォルト
+character.wise,ワイズ
+skin.wise.default,デフォルト
+character.aria-robot,アリアロボット
+skin.aria-robot.default,デフォルト
+allAgents,全エージェント
+multipleSkins,複数のスキン
+female,女性
+male,男性
+enablePortraits,選択画面のポートレートを有効にする
+theme,テーマ
+installLanguage,言語パックをインストール…
+languageManifest,言語パックのマニフェスト
+languageInstalled,言語パックをインストールしました
+languagePacks,言語パック
+portraitFilesHelp,既定のポートレートをアプリと同じフォルダーの editor/defaults に置いてください。
+importZip,ZIP をインポート…
+reviewZip,ZIP のインポート内容を確認
+applyImport,一致するアイコンをインポート
+enableAgent,エージェントを有効にする
+enableImage,画像を有効にする
+saveCrop,トリミングを保存
+applyAllSkins,すべてのスキンに適用
+noMatchingIcons,対応するアイコンが見つかりません。
+restoreBundled,同梱画像に戻す
+currentTexture,現在のテクスチャ
+confirm,確認
+artwork,画像
+cropZoom,ズーム
+previousArtwork,既存の編集画像
+parkedArtwork,保存済みの編集画像
+zipSummary,一致 {count} 件 · 未一致のオーバーライド {unmatched} 件 · 無効な INI {disabled} 件
+zipImported,アイコンを {count} 個インポートしました。
+manageArtwork,画像を管理
+enabledPortraits,有効なポートレート {count} 件
+copyFraming,フレーミングをコピー
+pasteFraming,フレーミングを貼り付け
+framingCopied,フレーミングをコピーしました。
+framingPasteEmpty,先にフレーミングをコピーしてください。
+framingSourceMismatch,コピーしたフレーミングは寸法の異なる画像のものです。
+framingPasted,フレーミングを貼り付けました。
+windowTitle,ZZMI Icons Editor
+headerTitle,ZZMI ICONS EDITOR
+themeStreet,ストリート
+themePlain,プレーン
+operationFailed,操作に失敗しました：{message}
+themeReadFailed,保存されたテーマを読み込めませんでした：{message}
+issuesFound,問題が見つかりました（{count}件）：{details}
+languageRowUnknown,{key}：認識できないメッセージキーです。
+languagePlaceholders,{key}：プレースホルダーが英語のテキストと一致しません。
+languageNotInstalled,言語パック「{id}」はインストールされていません。
+languageFolderMismatch,フォルダー名は言語 ID と一致させる必要があります。
+languageManifestInvalid,マニフェストには有効な英語以外の ID、名前、バージョンが必要です。
+languageNoTranslations,言語パックに認識可能な翻訳が含まれていません。
+languageFileTooLarge,言語ファイルが大きすぎます：{path}
+csvHeader,"言語 CSV は key,text のヘッダーで始める必要があります。"
+csvRow,言語 CSV の各行にはキーとテキストが必要です。
+csvDuplicate,言語キーが重複しています：{key}
+csvQuote,言語 CSV のフィールドに予期しない引用符があります。
+csvQuoted,言語 CSV の引用符で囲まれたフィールドが無効です。
+imageFileType,PNG、JPEG、WebP
+zipFileType,ZIP
+manifestFileType,manifest.json
+zipTooLarge,ZIP が {limit} MB を超えています。
+zipTooManyEntries,ZIP に {limit} 件を超えるエントリがあります。
+zipTooManyInis,ZIP に {limit} 個を超える INI ファイルがあります。
+zipNoIni,ZIP にテクスチャの対応付けを含む INI ファイルがありません。
+zipHashInvalid,{path} [{section}]：8 桁のテクスチャハッシュが必要です。
+zipConflict,{hash}：リソースが競合しています（{paths}）。スキップしました。
+zipDuplicate,{hash}：{path} への参照が重複しています。1 回だけインポートしました。
+zipBatchTooLarge,バッチが {limit} MB のテクスチャ上限を超えています。
+zipInvalidPath,無効なアーカイブパスを無視しました：{path}
+zipDuplicatePath,アーカイブパスが重複しています：{path}
+zipMissingFile,アーカイブ内のファイルが見つからないか、曖昧か、無効です：{path}
+zipInvalidSize,無効なファイルサイズです：{path}
+zipTrailingData,{path} の後に予期しないデータがあります。
+zipResourceFilename,リソース {name} にはファイル名を 1 つだけ指定する必要があります。
+zipResourceBinding,静的リソースバインディングを通じて 1 つの画像が必要です。
+zipResourceMissing,リソースが見つからないか、曖昧です：{name}
+zipIniHeader,無効なセクションヘッダーです：{line}
+textureResize,置き換えるテクスチャのサイズを変更できませんでした。
+textureEncode,置き換えるテクスチャをエンコードできませんでした。
+textureUnsupported,対応していない画像データです。
+textureFormat,対応しているテクスチャは DDS、PNG、JPEG、WebP のみです。
+textureDecode,置き換える画像をデコードできませんでした。
+ddsHeader,無効な DDS ヘッダーです。
+ddsLayout,対応しているのは 2D のブロック圧縮 DDS テクスチャのみです。
+ddsIncomplete,DDS テクスチャが不完全です。
+ddsDx10,対応しているのは画像が 1 つの 2D DDS テクスチャのみです。
+ddsCompression,対応していない DDS 圧縮です。BC1、BC2、BC3 または BC7 を使用してください。
+textureDimensions,テクスチャの寸法は 1 から {limit} ピクセルの範囲で指定してください。
+dataFolderNotWritable,{folder} に設定を保存できません（{message}）。書き込み可能なフォルダーにアプリを移動してください。
+migrationIssues,{count} 件のアイコンを DDS に変換できず、当面はゲームのテクスチャを使用します。「変換の問題」をご確認ください。
+modConverted,MODを新しいフォルダー構成に変換しました。
+modConvertedLeftovers,MODを新しいフォルダー構成に変換しました。認識できない {count} 個のファイルはそのまま残しました：{files}
+migrationDetails,変換の問題
+imageUnreadable,読み取れる PNG、JPEG、WebP 画像を選んでください。
+cropSourceMissing,このアイコンには再トリミング用の元画像が保存されていません。
+imageTooManyPixels,画像が {limit} メガピクセルを超えています。
+imageDecodeFailed,画像をデコードできませんでした。
+artworkChanged,使用中のアートワークが変更されました。選択を更新してもう一度お試しください。
+artworkCatalogInvalid,アートワークのカタログに無効または重複したバリアント ID があります。
+artworkNameLength,アートワーク名は 1～{limit} 文字にしてください。
+textureSize,テクスチャ {slot} は {width} × {height} の PNG である必要があります。
+texturePngUnreadable,このテクスチャは読み取れる PNG ではありません。
+texturePngDecodeFailed,テクスチャの PNG をデコードできませんでした。
+customArtworkName,カスタム {number}
+switchOn,ON
+switchOff,OFF
+switchPartial,一部
+skinCountOne,{count}スキン
+back,戻る
+skinsHeading,スキン
+iconsHeading,アイコン
+editCrop,トリミングを編集
+editCropBundledTip,カスタムアイコンを選択すると、そのトリミングを編集できます。付属アートにはアップロード画像がありません。
+editCropNoSourceTip,このアイコンには元画像が保存されていないため、再トリミングできません。zip インポートや旧バージョンのアイコンには元画像がありません。
+zipSelectAll,すべて選択
+zipSelectNone,選択を解除
+zipSelectedCount,{total} 件中 {selected} 件を選択
+zipImportedPartly,{count} 個のアイコンをインポートしました。未選択: {deselected} 個。

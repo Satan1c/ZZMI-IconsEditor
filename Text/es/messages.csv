@@ -1,0 +1,337 @@
+key,text
+appTitle,Clean Icon Editor Lite
+language,Idioma
+localOnly,Ejecución local
+reloadSlots,Actualizar
+ddsFormat,"DDS: {format}"
+ddsFormatHelp,"Cambia el formato de los próximos archivos DDS."
+ddsBc1Title,"¿Activar la compresión BC1?"
+ddsBc1Warning,"BC1 puede guardar más rápido y genera archivos DDS más pequeños. Los píxeles quedan totalmente transparentes u opacos y el color puede perder calidad. Los DDS existentes se conservan. Puedes regenerar BC3 desde los PNG de origen."
+characterLibrary,Biblioteca de agentes
+manageByCharacter,Elegir un avatar de agente
+overviewDescription,"Elige un agente y un skin, recorta una imagen dentro del marco fijo y guarda la textura de avatar correspondiente."
+charactersGroups,Agentes
+skinForms,Skins de avatar
+avatarSlots,Ranuras de avatar
+searchCharacters,Buscar nombres o skins en cualquier idioma
+characterFilters,Filtros de agentes
+avatarNotice,Las tarjetas de vista general y la vista previa lateral muestran las texturas reales del MOD de la categoría seleccionada. Se incluyen imágenes predeterminadas para empezar. Los personajes de Zenless Zone Zero y los recursos del juego son propiedad de miHoYo.
+skinFilters,Elegir skin
+selectionPortrait,Retrato de selección
+avatarLocation,Ubicación del avatar
+noAvatarSelected,Ningún avatar seleccionado
+chooseCharacterToStart,Elige un agente de la biblioteca para comenzar
+importImage,Subir imagen
+loadFullImage,Cargar imagen completa
+loadingFullImage,Cargando imagen completa…
+fullImageFailed,No se pudo cargar la imagen completa
+avatarPreview,Vista previa del avatar
+editorCanvas,Lienzo de textura del avatar
+fixedOutput,Exportación de tamaño fijo
+selectAvatarToStart,Elige un avatar para empezar
+avatarHints,Ajusta la imagen predeterminada dentro del marco fijo
+selectionAvatarHint,Textura cuadrada de 1024 × 1024; la zona oblicua exterior se guarda como píxeles transparentes
+outputSettings,Ajustes de salida
+exactSize,Dimensiones exactas
+width,Ancho
+height,Alto
+exactSizeHelp,La exportación crea un PNG RGBA que coincide exactamente con la ranura del avatar; no hace falta redimensionar manualmente.
+currentFile,Archivo actual
+exportReplace,Confirmar y reemplazar este avatar
+exportNotice,Ajusta la imagen y confirma en la ventana de recorte para sobrescribir el archivo de avatar correspondiente. Revisa la selección antes de confirmar.
+resetCharacterDefaults,Restaurar los valores predeterminados de este agente
+resetAllDefaults,Restaurar todos los valores predeterminados
+defaultNotice,La restauración sobrescribe todas las ranuras de un agente o de todo el MOD con las imágenes predeterminadas incluidas.
+confirmResetCharacter,"¿Restaurar todas las ranuras de avatar de {name} a los valores predeterminados incluidos?
+
+Esto sobrescribe los archivos de textura correspondientes."
+confirmResetAll,"¿Restaurar las {count} ranuras de avatar a los valores predeterminados incluidos?
+
+Esto sobrescribe todas las texturas de avatar de este MOD."
+resettingCharacter,Restaurando agente…
+resettingAll,Restaurando todo…
+characterResetDone,Se restauraron {count} ranura(s) de avatar de {name}.
+allResetDone,Se restauraron {count} ranuras de avatar.
+resetFailed,Error al restaurar
+resetPartial,Se restauraron {count} ranura(s); {failed} con error.
+cropAndFocus,Recortar y ajustar el enfoque
+closeCrop,Cerrar ventana de recorte
+fixedCropArea,Zona de recorte de marco fijo
+imageToCrop,Imagen a recortar
+cropHints,Arrastra para mover · Rueda para zoom · Doble clic para fijar el enfoque
+cropFrameLabel,Zona de enfoque
+cropFrameHelp,"Flechas para mover, + o − para zoom, Intro para reemplazar, Escape para cerrar."
+outputSize,Dimensiones de salida
+cropRatioNotice,El marco fijo coincide con la proporción de la ranura del avatar
+imageSize,Tamaño de imagen
+zoomOut,Alejar
+zoomIn,Acercar
+focusHorizontal,Enfoque X
+focusVertical,Enfoque Y
+centerFocus,Centrar el enfoque
+resetImage,Restablecer imagen
+framingPasteInvalid,Estos ajustes de encuadre no son válidos o están incompletos.
+cropTip,El contenido fuera del área de la categoría no se exporta. La zona oblicua exterior del marco de selección se vuelve transparente.
+allowPartialCrop,Permitir superposición parcial
+partialCropHelp,"Mueve la imagen libremente más allá del marco, incluso completamente fuera. Las zonas no cubiertas dentro del marco se exportan como píxeles transparentes."
+cancel,Cancelar
+confirmExport,"¿Confirmar y reemplazar este avatar?
+
+{file}
+{width} × {height} px"
+avatarBadge,Agente
+filters.all,Todos los agentes
+filters.skins,Varios skins
+agentKind,Agente
+noCharacters,Ningún agente coincidente
+editCharacter,Editar el avatar de {name}
+skinCount,{count} skins
+selectedMeta,{count} skins de avatar
+skinTitle,{name} · avatar
+confirmSwitchCharacter,El avatar actual tiene cambios sin guardar. ¿Cambiar de agente de todas formas?
+confirmSwitchSkin,El avatar actual tiene cambios sin guardar. ¿Cambiar de skin de todas formas?
+confirmSwitchCategory,El avatar actual tiene cambios sin guardar. ¿Cambiar de categoría de avatar de todas formas?
+categoryUnavailable,Este agente no tiene textura de {category}.
+confirmReload,El avatar actual tiene cambios sin guardar. ¿Volver a cargar la lista de todas formas?
+notAMod,No se encontraron retratos predeterminados en la carpeta de la aplicación.
+defaultSkin,Predeterminado
+sourceImage,Fuente —
+sourceImageWithSize,Fuente {width} × {height} · {name}
+cannotReadSlotImage,No se pudo leer la imagen del avatar seleccionado
+imageTooLarge,Las imágenes no pueden superar los 40 MB
+cropFileHint,{name} · Arrastra la imagen dentro del marco para fijar el enfoque
+cropSourceSize,Fuente {width} × {height}
+processing,Procesando…
+cannotGenerateCrop,No se pudo generar la imagen recortada
+cropped,Recortada
+exporting,Exportando…
+exportFailed,Error al exportar
+saved,PNG RGBA de {width} × {height} guardado
+currentImageReplacement,Reemplazo de imagen actual
+offUsesOriginal,"Al desactivar, el juego muestra la textura original"
+enableCharacter,Activar los reemplazos del MOD para {name}
+disableCharacter,Desactivar los reemplazos del MOD para {name}
+enableSlot,Activar este reemplazo de imagen
+disableSlot,Desactivar este reemplazo de imagen
+enableCategory,Activar todos los reemplazos de {category}
+disableCategory,Desactivar todos los reemplazos de {category}
+categoryEnabled,Todos los reemplazos de {category} están activados.
+categoryDisabled,Todos los reemplazos de {category} están desactivados; el juego usará las texturas originales.
+characterEnabled,Reemplazos del MOD activados para {name}.
+characterDisabled,Reemplazos del MOD desactivados para {name}; el juego usará las texturas originales.
+characterPartial,{name} tiene algunos reemplazos de imagen desactivados.
+slotEnabled,Este reemplazo de imagen está activado.
+slotDisabled,Este reemplazo de imagen está desactivado; el juego usará la textura original.
+toggleFailed,No se pudo guardar el estado del interruptor
+modOff,MOD OFF
+partialOff,PART OFF
+savingSwitch,Guardando…
+liteStartHint,Recorta una imagen incluida o sube la tuya
+addArtwork,Añadir imagen
+nameArtwork,Nombre de la nueva imagen
+renameArtwork,Renombrar
+deleteArtwork,Eliminar
+renameArtworkLabel,Renombrar {name}
+deleteArtworkLabel,Eliminar {name}
+confirmDeleteArtwork,¿Eliminar «{name}» de este skin?
+confirmDeleteActiveArtwork,¿Eliminar «{name}» de este skin? Este skin volverá a la imagen incluida.
+bundledArtwork,Incluida
+editedArtwork,Editada
+artworkFailed,No se pudieron cargar las opciones de imagen
+cannotReadImport,"Elige una imagen PNG, JPEG o WebP que se pueda abrir."
+guideButton,Guía
+closeGuide,Cerrar guía
+categorySelectHelp,Retrato oblicuo · 1024×1024
+guideStepOneTitle,1. Elegir agente y skin
+guideStepOne,Abre la carpeta del mod de iconos (la que contiene Select.ini) y después elige un agente y un skin. Cada skin usa una sola imagen. El interruptor ON/OFF junto a la categoría controla toda la categoría; al desactivarlo se restauran las texturas originales.
+guideStepTwoTitle,2. Recortar una imagen
+guideStepTwo,"Usa «Subir imagen» para elegir un archivo PNG, JPEG o WebP, o «Cargar imagen completa» para abrir el arte incluido. Arrastra para colocar la imagen y usa la rueda o +/− para acercar o alejar."
+guideStepThreeTitle,3. Confirmar el reemplazo
+guideStepThree,Haz clic en Confirmar y reemplazar este avatar justo debajo del marco. La zona oblicua exterior del marco de selección se vuelve transparente automáticamente.
+guideTroubleshooting,Solución de problemas
+guideOwnership,Los personajes del juego y los recursos relacionados son propiedad de miHoYo.
+guideDone,Entendido
+skin.anby.default,Predeterminado
+skin.anton.default,Predeterminado
+skin.ben.default,Predeterminado
+skin.billy.default,Predeterminado
+skin.burnice.default,Predeterminado
+skin.caesar.default,Predeterminado
+skin.corin.default,Predeterminado
+skin.ellen.default,Predeterminado
+skin.grace.default,Predeterminado
+skin.jane.default,Predeterminado
+skin.koleda.default,Predeterminado
+skin.lucy.default,Predeterminado
+skin.lycaon.default,Predeterminado
+skin.nekomata.default,Predeterminado
+skin.nicole.default,Predeterminado
+skin.piper.default,Predeterminado
+skin.qingyi.default,Predeterminado
+skin.rina.default,Predeterminado
+skin.seth.default,Predeterminado
+skin.soldier11.default,Predeterminado
+skin.soukaku.default,Predeterminado
+skin.zhuyuan.default,Predeterminado
+skin.yanagi.default,Predeterminado
+skin.lighter.default,Predeterminado
+skin.harumasa.default,Predeterminado
+skin.miyabi.default,Predeterminado
+skin.astra.default,Predeterminado
+skin.evelyn.default,Predeterminado
+skin.silver-soldier-anby.default,Predeterminado
+skin.pulchra.default,Predeterminado
+skin.trigger.default,Predeterminado
+skin.vivian.default,Predeterminado
+skin.hugo.default,Predeterminado
+skin.panyinhu.default,Predeterminado
+skin.yixuan.default,Predeterminado
+skin.jufufu.default,Predeterminado
+skin.yuzuha.default,Predeterminado
+skin.alice.default,Predeterminado
+skin.seed.default,Predeterminado
+skin.orphie.default,Predeterminado
+skin.lucia.default,Predeterminado
+skin.komanomanato.default,Predeterminado
+skin.yidhari.default,Predeterminado
+skin.dialyn.default,Predeterminado
+skin.banyue.default,Predeterminado
+skin.yeshunguang.default,Predeterminado
+skin.zhao.default,Predeterminado
+skin.sunna.default,Predeterminado
+skin.aria.default,Predeterminado
+skin.nangongyu.default,Predeterminado
+skin.cissia.default,Predeterminado
+skin.promeia.default,Predeterminado
+skin.starlightbilly.default,Predeterminado
+skin.velinaairgid.default,Predeterminado
+skin.pyrois-male.default,Predeterminado
+skin.pyrois-female.default,Predeterminado
+skin.normahollowell.default,Predeterminado
+skin.remielle.default,Predeterminado
+skin.sigrid.default,Predeterminado
+skin.claret.default,Predeterminado
+skin.roxy.default,Predeterminado
+skin.phoenix.default,Predeterminado
+skin.severian.default,Predeterminado
+skin.sunbringer.default,Predeterminado
+skin.robin.default,Predeterminado
+skin.belle.default,Predeterminado
+skin.wise.default,Predeterminado
+skin.aria-robot.default,Predeterminado
+allAgents,Todos los agentes
+multipleSkins,Varias apariencias
+female,Femenino
+male,Masculino
+enablePortraits,Activar retratos de selección
+theme,Tema
+installLanguage,Instalar paquete de idioma…
+languageManifest,Manifiesto del paquete de idioma
+languageInstalled,Idioma instalado
+languagePacks,Paquetes de idioma
+portraitFilesHelp,Guarda los retratos predeterminados en editor/defaults junto a la aplicación.
+importZip,Importar ZIP…
+reviewZip,Revisar importación del ZIP
+applyImport,Importar iconos coincidentes
+enableAgent,Activar agente
+enableImage,Activar imagen
+saveCrop,Guardar recorte
+applyAllSkins,Aplicar a todas las apariencias
+noMatchingIcons,No se encontraron iconos compatibles.
+restoreBundled,Restaurar imagen incluida
+currentTexture,Textura actual
+confirm,Confirmar
+artwork,Imágenes
+cropZoom,Zoom
+previousArtwork,Edición existente
+parkedArtwork,Edición guardada
+zipSummary,{count} coincidencias · {unmatched} reemplazos sin coincidencia · {disabled} archivos INI desactivados
+zipImported,Iconos importados: {count}.
+manageArtwork,Gestionar imágenes
+enabledPortraits,Retratos activados: {count}
+copyFraming,Copiar encuadre
+pasteFraming,Pegar encuadre
+framingCopied,Encuadre copiado.
+framingPasteEmpty,Copia primero un encuadre.
+framingSourceMismatch,El encuadre copiado pertenece a una imagen con otras dimensiones.
+framingPasted,Encuadre pegado.
+windowTitle,ZZMI Icons Editor
+headerTitle,ZZMI ICONS EDITOR
+themeStreet,Street
+themePlain,Plain
+operationFailed,Error en la operación: {message}
+themeReadFailed,No se pudo leer el tema guardado: {message}
+issuesFound,Se encontraron problemas ({count}): {details}
+languageRowUnknown,{key}: no es una clave de mensaje reconocida.
+languagePlaceholders,{key}: los marcadores de posición no coinciden con el texto en inglés.
+languageNotInstalled,El paquete de idioma «{id}» no está instalado.
+languageFolderMismatch,El nombre de la carpeta debe coincidir con el ID del idioma.
+languageManifestInvalid,"El manifiesto necesita un ID válido que no sea en inglés, un nombre y una versión."
+languageNoTranslations,El paquete de idioma no contiene traducciones reconocidas.
+languageFileTooLarge,El archivo de idioma es demasiado grande: {path}
+csvHeader,"El CSV de idioma debe empezar con el encabezado key,text."
+csvRow,Cada fila del CSV de idioma necesita una clave y un texto.
+csvDuplicate,Clave de idioma duplicada: {key}
+csvQuote,Comilla inesperada en un campo del CSV de idioma.
+csvQuoted,Campo entre comillas no válido en el CSV de idioma.
+imageFileType,"PNG, JPEG, WebP"
+zipFileType,ZIP
+manifestFileType,manifest.json
+zipTooLarge,El ZIP supera los {limit} MB.
+zipTooManyEntries,El ZIP contiene más de {limit} entradas.
+zipTooManyInis,El ZIP contiene más de {limit} archivos INI.
+zipNoIni,El ZIP no contiene archivos INI con asignaciones de texturas.
+zipHashInvalid,{path} [{section}]: se esperaba un hash de textura de ocho dígitos.
+zipConflict,{hash}: recursos en conflicto ({paths}). Omitido.
+zipDuplicate,{hash}: referencias duplicadas a {path}. Importado una vez.
+zipBatchTooLarge,El lote supera el presupuesto de texturas de {limit} MB.
+zipInvalidPath,Se ignoró una ruta de archivo no válida: {path}
+zipDuplicatePath,Ruta de archivo duplicada: {path}
+zipMissingFile,"Archivo faltante, ambiguo o no válido en el archivo comprimido: {path}"
+zipInvalidSize,Tamaño de archivo no válido: {path}
+zipTrailingData,Datos inesperados después de {path}.
+zipResourceFilename,El recurso {name} debe declarar exactamente un nombre de archivo.
+zipResourceBinding,Se esperaba una imagen mediante un enlace de recurso estático.
+zipResourceMissing,Recurso faltante o ambiguo: {name}
+zipIniHeader,Encabezado de sección no válido: {line}
+textureResize,No se pudo redimensionar la textura de reemplazo.
+textureEncode,No se pudo codificar la textura de reemplazo.
+textureUnsupported,Datos de imagen no compatibles.
+textureFormat,"Solo se admiten texturas DDS, PNG, JPEG y WebP."
+textureDecode,No se pudo decodificar la imagen de reemplazo.
+ddsHeader,Encabezado DDS no válido.
+ddsLayout,Solo se admiten texturas DDS 2D comprimidas por bloques.
+ddsIncomplete,Textura DDS incompleta.
+ddsDx10,Solo se admiten texturas DDS 2D con una sola imagen.
+ddsCompression,"Compresión DDS no compatible. Usa BC1, BC2, BC3 o BC7."
+textureDimensions,Las dimensiones de la textura deben estar entre 1 y {limit} píxeles.
+dataFolderNotWritable,No se pueden guardar los ajustes en {folder} ({message}). Mueve la aplicación a una carpeta en la que puedas escribir.
+migrationIssues,No se pudieron convertir {count} icono(s) a DDS y conservan por ahora la textura del juego. Consulta Problemas de conversión.
+modConverted,El mod se ha convertido a la nueva estructura de carpetas.
+modConvertedLeftovers,El mod se ha convertido a la nueva estructura de carpetas. Se dejaron {count} archivo(s) no reconocido(s) sin cambios: {files}
+migrationDetails,Problemas de conversión
+imageUnreadable,"Elige una imagen PNG, JPEG o WebP legible."
+cropSourceMissing,Este icono no tiene imagen de origen guardada para volver a recortar.
+imageTooManyPixels,La imagen supera los {limit} millones de píxeles.
+imageDecodeFailed,No se pudo decodificar la imagen.
+artworkChanged,La ilustración activa ha cambiado. Actualiza la selección e inténtalo de nuevo.
+artworkCatalogInvalid,El catálogo de ilustraciones tiene ID de variante no válidos o duplicados.
+artworkNameLength,Los nombres de ilustración deben tener entre 1 y {limit} caracteres.
+textureSize,La textura {slot} debe ser un PNG de {width} × {height}.
+texturePngUnreadable,La textura no es un PNG legible.
+texturePngDecodeFailed,No se pudo decodificar el PNG de la textura.
+customArtworkName,Personalizado {number}
+switchOn,ON
+switchOff,OFF
+switchPartial,PARC
+skinCountOne,{count} skin
+back,Atrás
+skinsHeading,Skins
+iconsHeading,Iconos
+editCrop,Editar recorte
+editCropBundledTip,Selecciona un icono personalizado para editar su recorte. El arte incluido no tiene imagen subida.
+editCropNoSourceTip,"Este icono no tiene imagen original guardada, así que no se puede volver a recortar. Los iconos de una importación zip o de versiones anteriores no la tienen."
+zipSelectAll,Seleccionar todo
+zipSelectNone,Deseleccionar todo
+zipSelectedCount,{selected} de {total} seleccionados
+zipImportedPartly,Se importaron {count} iconos; {deselected} sin seleccionar.

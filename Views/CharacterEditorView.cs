@@ -1,0 +1,130 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
+using ZZMI.IconsEditor.Controls;
+using ZZMI.IconsEditor.Core;
+using ZZMI.IconsEditor.Thumbnails;
+
+namespace ZZMI.IconsEditor.Views;
+
+internal sealed class CharacterEditorView : Grid
+{
+    private const int PreviewSize = 640;
+    private const double PreviewHeight = 340;
+    private const double SkinColumnWidth = 320;
+
+    private readonly IEditorHost host;
+    private readonly TextBlock title = new() { Classes = { "heading", "page" }, VerticalAlignment = VerticalAlignment.Center };
+    private readonly PillSwitch characterPill;
+    private readonly StackPanel skinList = new() { Spacing = 8 };
+    private readonly ThumbnailImage preview = new() { Stretch = Stretch.Uniform };
+    private readonly TextBlock previewCaption = new() { Classes = { "muted" } };
+    private readonly IconStrip strip;
+    private readonly Button restore;
+    private readonly Button fullImage;
+    private readonly Button editCrop;
+    private readonly Button resetCharacter;
+    private EditorData? data;
+
+    internal CharacterEditorView(IEditorHost host)
+    {
+        this.host = host;
+        strip = new IconStrip(host);
+        characterPill = new PillSwitch(host.SwitchLabels);
+        restore = Ui.CommandButton(host.L("restoreBundled"), () => host.RestoreBundled(data!.Selected));
+        fullImage = Ui.CommandButton(host.L("loadFullImage"), () => host.LoadFullImage(data!.Agent, data.Selected, data.FullImage!));
+        editCrop = Ui.CommandButton(host.L("editCrop"), () => host.RecropIcon(data!.Selected));
+        ToolTip.SetShowOnDisabled(editCrop, true);
+        resetCharacter = Ui.CommandButton(host.L("resetCharacterDefaults"), () => host.ResetCharacter(data!.Agent));
+        characterPill.Click += async (_, _) => await host.SetCharacter(data!.Agent, PillSwitch.TurnsOn(characterPill.State));
+
+        RowDefinitions = new RowDefinitions("Auto,*");
+        RowSpacing = 14;
+        Focusable = true;
+        XYFocus.SetNavigationModes(skinList, XYFocusNavigationModes.Keyboard);
+        Children.Add(Header());
+        Children.Add(Body());
+    }
+
+    internal void Show(EditorData value)
+    {
+        data = value;
+        title.Text = value.Name;
+        characterPill.State = value.State;
+        Ui.NameCharacterSwitch(characterPill, host.Text, value.Name, value.State);
+
+        ShowSkins(value);
+        preview.Show(host.Thumbnails, value.Active.ImagePath, PreviewSize);
+        previewCaption.Text = $"{value.Selected.Width} × {value.Selected.Height}  ·  {value.Selected.TextureFile}";
+        strip.Show(value.Selected, value.Choices);
+        restore.IsEnabled = !value.Active.IsBundled;
+        fullImage.IsEnabled = value.FullImage is not null;
+        ShowEditCrop(value.Active);
+    }
+
+    private void ShowEditCrop(IconChoice active)
+    {
+        var enabled = active.SourcePath is not null;
+        editCrop.IsEnabled = enabled;
+        ToolTip.SetTip(editCrop, enabled ? null : host.L(active.IsBundled ? "editCropBundledTip" : "editCropNoSourceTip"));
+    }
+
+    private Grid Header()
+    {
+        var back = Ui.CommandButton("← " + host.L("back"), host.ShowLibrary);
+        var right = Ui.Row(characterPill, resetCharacter);
+        right.VerticalAlignment = VerticalAlignment.Center;
+
+        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = 16 };
+        SetColumn(title, 1);
+        SetColumn(right, 2);
+        header.Children.Add(back);
+        header.Children.Add(title);
+        header.Children.Add(right);
+        return header;
+    }
+
+    private Grid Body()
+    {
+        var scroll = new ScrollViewer { Content = skinList, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        SetRow(scroll, 1);
+        var skins = Ui.Panel(new Grid
+        {
+            RowDefinitions = new RowDefinitions("Auto,*"),
+            RowSpacing = 10,
+            Children = { Ui.Heading(host.L("skinsHeading")), scroll }
+        });
+
+        var body = new Grid { ColumnDefinitions = new ColumnDefinitions($"{SkinColumnWidth},*"), ColumnSpacing = 16 };
+        var main = Ui.Panel(new ScrollViewer { Content = Main(), HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled });
+        SetColumn(main, 1);
+        body.Children.Add(skins);
+        body.Children.Add(main);
+        SetRow(body, 1);
+        return body;
+    }
+
+    private StackPanel Main()
+    {
+        var well = new Border { Classes = { "well", "thumb" }, Height = PreviewHeight, Padding = new Thickness(8), Child = preview };
+        return Ui.Vertical(
+            Ui.Heading(host.L("currentTexture")), well, previewCaption,
+            Ui.Heading(host.L("iconsHeading")), strip,
+            Ui.Row(restore, fullImage, editCrop),
+            Ui.Caption(host.L("selectionAvatarHint")));
+    }
+
+    private void ShowSkins(EditorData value)
+    {
+        skinList.Children.Clear();
+        foreach (var skin in value.Skins)
+        {
+            var row = new SkinRow(host);
+            row.Bind(skin, skin.Slot.Key == value.Selected.Key);
+            skinList.Children.Add(row);
+        }
+    }
+}

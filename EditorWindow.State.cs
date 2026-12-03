@@ -1,0 +1,124 @@
+using Avalonia.Controls;
+using Avalonia.Input;
+using ZZMI.IconsEditor.Core;
+using ZZMI.IconsEditor.Localization;
+
+namespace ZZMI.IconsEditor;
+
+internal sealed partial class EditorWindow
+{
+    private static Task<(ModWorkspace Workspace, ModSwitches Switches, DdsFormat Format)> OpenWorkspace(string root) => Task.Run(() =>
+    {
+        var opened = ModWorkspace.Open(root);
+        return (opened, opened.GetSwitches(), opened.GetDdsFormat());
+    });
+
+    private async Task ApplySwitches(Func<ModSwitches> change)
+    {
+        var before = workspace!.MigrationIssues;
+        switches = await Task.Run(change);
+        if (!workspace.MigrationIssues.SequenceEqual(before))
+            ShowWorkspaceStatus();
+    }
+
+    private void ShowWorkspaceStatus(bool opened = false)
+    {
+        var issues = workspace!.MigrationIssues;
+        var conversion = opened && workspace.Converted ? ConversionText() : null;
+
+        if (issues.Count == 0)
+            SetStatus(conversion ?? "");
+        else
+            SetStatus(JoinFailures(conversion, text.Format("migrationIssues", ("count", issues.Count))), error: true);
+    }
+
+    private string ConversionText()
+    {
+        var unknown = workspace!.UnknownFiles;
+        if (unknown.Count == 0)
+            return L("modConverted");
+
+        var listed = string.Join(", ", unknown.Take(MaxListedFiles));
+        return text.Format("modConvertedLeftovers", ("count", unknown.Count), ("files", unknown.Count > MaxListedFiles ? listed + ", …" : listed));
+    }
+
+    // Returns the failure text (null on success) so callers can keep it visible next to later notices.
+    private async Task<string?> Run(Func<Task> operation)
+    {
+        if (busy)
+            return null;
+
+        SetBusy(true);
+        string? failure = null;
+        try
+        {
+            await operation();
+        }
+        catch (Exception ex)
+        {
+            failure = Describe(ex);
+            SetStatus(failure, error: true);
+        }
+        finally
+        {
+            await Refresh(failure);
+            SetBusy(false);
+        }
+
+        return failure;
+    }
+
+    private async Task Refresh(string? previousFailure)
+    {
+        try
+        {
+            await RefreshScreen();
+        }
+        catch (Exception ex)
+        {
+            SetStatus(JoinFailures(previousFailure, Describe(ex)), error: true);
+        }
+    }
+
+    private void SetBusy(bool value)
+    {
+        busy = value;
+        Cursor = value ? new Cursor(StandardCursorType.Wait) : null;
+        if (Content is Control layout)
+            layout.IsEnabled = !value;
+    }
+
+    private string Describe(Exception ex) => ex switch
+    {
+        DataFolderNotWritableException unwritable =>
+            text.Format("dataFolderNotWritable", ("folder", unwritable.Folder), ("message", ex.InnerException!.Message)),
+        ModException known => text.Format("operationFailed", ("message", text.Localize(known))),
+        _ => text.Format("operationFailed", ("message", ex.Message))
+    };
+
+    private static string JoinFailures(string? previous, string detail) =>
+        previous is null ? detail : previous + FailureSeparator + detail;
+
+    private string IssuesText(IReadOnlyList<string> issues) => text.Format("issuesFound",
+        ("count", issues.Count), ("details", string.Join(FailureSeparator, issues)));
+
+    private void ReportStartupIssues(string? failure)
+    {
+        var issues = new List<string>(text.LoadErrors);
+        if (theme.LoadError is { } themeError)
+            issues.Add(text.Format("themeReadFailed", ("message", themeError)));
+
+        if (issues.Count != 0)
+            SetStatus(JoinFailures(failure, IssuesText(issues)), error: true);
+    }
+
+    private void SetStatus(string value, bool error = false)
+    {
+        message = value;
+        statusIsError = error;
+        status.Text = value;
+        status.IsVisible = value.Length > 0;
+        status.Classes.Set("error", error);
+        ToolTip.SetTip(status, value);
+    }
+}

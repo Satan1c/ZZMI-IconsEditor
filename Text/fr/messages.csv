@@ -1,0 +1,337 @@
+key,text
+appTitle,Clean Icon Editor Lite
+language,Langue
+localOnly,Exécution locale
+reloadSlots,Actualiser
+ddsFormat,"DDS : {format}"
+ddsFormatHelp,"Change le format des prochains fichiers DDS."
+ddsBc1Title,"Activer la compression BC1 ?"
+ddsBc1Warning,"BC1 peut accélérer l’enregistrement et produit des fichiers DDS plus petits. Les pixels deviennent entièrement transparents ou opaques et la qualité des couleurs peut baisser. Les DDS existants sont conservés. Les PNG sources permettent de régénérer du BC3."
+characterLibrary,Bibliothèque d'agents
+manageByCharacter,Choisir un avatar d'agent
+overviewDescription,"Choisissez un agent et un skin, recadrez une image dans le cadre fixe, puis enregistrez la texture d'avatar correspondante."
+charactersGroups,Agents
+skinForms,Skins d'avatar
+avatarSlots,Emplacements d'avatar
+searchCharacters,Rechercher des noms ou des skins dans toutes les langues
+characterFilters,Filtres d'agents
+avatarNotice,Les cartes de vue d'ensemble et l'aperçu latéral affichent les textures réelles du MOD pour la catégorie sélectionnée. Des images par défaut sont incluses pour bien démarrer. Les personnages de Zenless Zone Zero et les ressources associées sont la propriété de miHoYo.
+skinFilters,Choisir un skin
+selectionPortrait,Portrait de sélection
+avatarLocation,Emplacement de l'avatar
+noAvatarSelected,Aucun avatar sélectionné
+chooseCharacterToStart,Choisissez un agent dans la bibliothèque pour commencer
+importImage,Importer une image
+loadFullImage,Charger l'image complète
+loadingFullImage,Chargement de l'image complète…
+fullImageFailed,Impossible de charger l'image complète
+avatarPreview,Aperçu de l'avatar
+editorCanvas,Zone de texture de l'avatar
+fixedOutput,Export à taille fixe
+selectAvatarToStart,Choisissez un avatar pour commencer
+avatarHints,Recadrez l'image par défaut dans le cadre fixe
+selectionAvatarHint,Texture carrée 1024 × 1024 ; la zone oblique extérieure est enregistrée en pixels transparents
+outputSettings,Paramètres de sortie
+exactSize,Dimensions exactes
+width,Largeur
+height,Hauteur
+exactSizeHelp,"L'export crée un PNG RGBA correspondant exactement à l'emplacement de l'avatar, sans redimensionnement manuel."
+currentFile,Fichier actuel
+exportReplace,Confirmer et remplacer cet avatar
+exportNotice,Ajustez l'image puis confirmez dans la fenêtre de recadrage pour écraser le fichier d'avatar correspondant. Vérifiez votre sélection avant de confirmer.
+resetCharacterDefaults,Restaurer les valeurs par défaut de cet agent
+resetAllDefaults,Tout restaurer par défaut
+defaultNotice,La restauration remplace tous les emplacements d'un agent ou du MOD entier par les images par défaut incluses.
+confirmResetCharacter,"Restaurer tous les emplacements d'avatar de {name} aux valeurs par défaut incluses ?
+
+Cela écrase les fichiers de texture correspondants."
+confirmResetAll,"Restaurer les {count} emplacements d'avatar aux valeurs par défaut incluses ?
+
+Cela écrase toutes les textures d'avatar de ce MOD."
+resettingCharacter,Restauration de l'agent…
+resettingAll,Restauration générale…
+characterResetDone,{count} emplacement(s) d'avatar restauré(s) pour {name}.
+allResetDone,{count} emplacements d'avatar restaurés.
+resetFailed,Échec de la restauration
+resetPartial,{count} emplacement(s) restauré(s) ; {failed} échec(s).
+cropAndFocus,Recadrer et ajuster la mise au point
+closeCrop,Fermer la fenêtre de recadrage
+fixedCropArea,Zone de recadrage à cadre fixe
+imageToCrop,Image à recadrer
+cropHints,Glisser pour déplacer · Molette pour zoomer · Double-clic pour la mise au point
+cropFrameLabel,Zone de mise au point
+cropFrameHelp,"Flèches pour déplacer, +/− pour zoomer, Entrée pour remplacer, Échap pour fermer."
+outputSize,Dimensions de sortie
+cropRatioNotice,Le cadre fixe correspond aux proportions de l'emplacement de l'avatar
+imageSize,Taille de l'image
+zoomOut,Zoom arrière
+zoomIn,Zoom avant
+focusHorizontal,Foyer X
+focusVertical,Foyer Y
+centerFocus,Centrer la mise au point
+resetImage,Réinitialiser l'image
+framingPasteInvalid,Ces paramètres de cadrage sont invalides ou incomplets.
+cropTip,Le contenu hors de la zone de catégorie n'est pas exporté. La zone oblique extérieure du cadre de sélection devient transparente.
+allowPartialCrop,Autoriser le dépassement
+partialCropHelp,"Déplacez librement l'image au-delà du cadre, même entièrement à l'extérieur. Les zones non couvertes dans le cadre sont exportées en pixels transparents."
+cancel,Annuler
+confirmExport,"Confirmer et remplacer cet avatar ?
+
+{file}
+{width} × {height} px"
+avatarBadge,Agent
+filters.all,Tous les agents
+filters.skins,Skins multiples
+agentKind,Agent
+noCharacters,Aucun agent correspondant
+editCharacter,Modifier l'avatar de {name}
+skinCount,{count} skins
+selectedMeta,{count} skins d'avatar
+skinTitle,{name} · avatar
+confirmSwitchCharacter,L'avatar actuel comporte des modifications non enregistrées. Changer d'agent quand même ?
+confirmSwitchSkin,L'avatar actuel comporte des modifications non enregistrées. Changer de skin quand même ?
+confirmSwitchCategory,L'avatar actuel comporte des modifications non enregistrées. Changer de catégorie d'avatar quand même ?
+categoryUnavailable,Cet agent n'a pas de texture {category}.
+confirmReload,L'avatar actuel comporte des modifications non enregistrées. Recharger la liste quand même ?
+notAMod,Aucun portrait par défaut trouvé dans le dossier de l’application.
+defaultSkin,Par défaut
+sourceImage,Source —
+sourceImageWithSize,Source {width} × {height} · {name}
+cannotReadSlotImage,Impossible de lire l'image de l'avatar sélectionné
+imageTooLarge,Les images ne peuvent pas dépasser 40 Mo
+cropFileHint,{name} · Glissez l'image dans le cadre pour régler la mise au point
+cropSourceSize,Source {width} × {height}
+processing,Traitement…
+cannotGenerateCrop,Impossible de générer l'image recadrée
+cropped,Recadré
+exporting,Export…
+exportFailed,Échec de l'export
+saved,PNG RGBA {width} × {height} enregistré
+currentImageReplacement,Remplacement de l'image actuelle
+offUsesOriginal,"Désactivé, le jeu affiche la texture d'origine"
+enableCharacter,Activer les remplacements MOD pour {name}
+disableCharacter,Désactiver les remplacements MOD pour {name}
+enableSlot,Activer ce remplacement d'image
+disableSlot,Désactiver ce remplacement d'image
+enableCategory,Activer tous les remplacements de {category}
+disableCategory,Désactiver tous les remplacements de {category}
+categoryEnabled,Tous les remplacements de {category} sont activés.
+categoryDisabled,Tous les remplacements de {category} sont désactivés ; le jeu utilisera les textures d'origine.
+characterEnabled,Remplacements MOD activés pour {name}.
+characterDisabled,Remplacements MOD désactivés pour {name} ; le jeu utilisera les textures d'origine.
+characterPartial,{name} a certains remplacements d'image désactivés.
+slotEnabled,Ce remplacement d'image est activé.
+slotDisabled,Ce remplacement d'image est désactivé ; le jeu utilisera la texture d'origine.
+toggleFailed,Impossible d'enregistrer l'état de l'interrupteur
+modOff,MOD OFF
+partialOff,PART OFF
+savingSwitch,Enregistrement…
+liteStartHint,Recadrez une illustration incluse ou importez votre image
+addArtwork,Ajouter une image
+nameArtwork,Nom de la nouvelle image
+renameArtwork,Renommer
+deleteArtwork,Supprimer
+renameArtworkLabel,Renommer {name}
+deleteArtworkLabel,Supprimer {name}
+confirmDeleteArtwork,Supprimer « {name} » de ce skin ?
+confirmDeleteActiveArtwork,Supprimer « {name} » de ce skin ? Ce skin utilisera l’illustration incluse.
+bundledArtwork,Incluse
+editedArtwork,Modifiée
+artworkFailed,Impossible de charger les options de l’illustration
+cannotReadImport,"Choisissez une image PNG, JPEG ou WebP lisible."
+guideButton,Guide
+closeGuide,Fermer le guide
+categorySelectHelp,Portrait oblique · 1024×1024
+guideStepOneTitle,1. Choisir un agent et un skin
+guideStepOne,"Ouvrez le dossier du mod d'icônes (celui qui contient Select.ini), puis choisissez un agent et un skin. Chaque skin utilise une seule image. L'interrupteur ON/OFF à côté de la catégorie contrôle toute la catégorie ; le désactiver restaure les textures d'origine."
+guideStepTwoTitle,2. Recadrer une image
+guideStepTwo,"Choisissez un fichier PNG, JPEG ou WebP avec « Importer une image », ou ouvrez une illustration incluse avec « Charger l’image complète ». Faites glisser pour positionner et utilisez la molette ou +/− pour zoomer."
+guideStepThreeTitle,3. Confirmer le remplacement
+guideStepThree,Cliquez sur Confirmer et remplacer cet avatar juste sous le cadre. La zone oblique extérieure du cadre de sélection devient automatiquement transparente.
+guideTroubleshooting,Dépannage
+guideOwnership,Les personnages du jeu et les ressources associées sont la propriété de miHoYo.
+guideDone,Compris
+skin.anby.default,Par défaut
+skin.anton.default,Par défaut
+skin.ben.default,Par défaut
+skin.billy.default,Par défaut
+skin.burnice.default,Par défaut
+skin.caesar.default,Par défaut
+skin.corin.default,Par défaut
+skin.ellen.default,Par défaut
+skin.grace.default,Par défaut
+skin.jane.default,Par défaut
+skin.koleda.default,Par défaut
+skin.lucy.default,Par défaut
+skin.lycaon.default,Par défaut
+skin.nekomata.default,Par défaut
+skin.nicole.default,Par défaut
+skin.piper.default,Par défaut
+skin.qingyi.default,Par défaut
+skin.rina.default,Par défaut
+skin.seth.default,Par défaut
+skin.soldier11.default,Par défaut
+skin.soukaku.default,Par défaut
+skin.zhuyuan.default,Par défaut
+skin.yanagi.default,Par défaut
+skin.lighter.default,Par défaut
+skin.harumasa.default,Par défaut
+skin.miyabi.default,Par défaut
+skin.astra.default,Par défaut
+skin.evelyn.default,Par défaut
+skin.silver-soldier-anby.default,Par défaut
+skin.pulchra.default,Par défaut
+skin.trigger.default,Par défaut
+skin.vivian.default,Par défaut
+skin.hugo.default,Par défaut
+skin.panyinhu.default,Par défaut
+skin.yixuan.default,Par défaut
+skin.jufufu.default,Par défaut
+skin.yuzuha.default,Par défaut
+skin.alice.default,Par défaut
+skin.seed.default,Par défaut
+skin.orphie.default,Par défaut
+skin.lucia.default,Par défaut
+skin.komanomanato.default,Par défaut
+skin.yidhari.default,Par défaut
+skin.dialyn.default,Par défaut
+skin.banyue.default,Par défaut
+skin.yeshunguang.default,Par défaut
+skin.zhao.default,Par défaut
+skin.sunna.default,Par défaut
+skin.aria.default,Par défaut
+skin.nangongyu.default,Par défaut
+skin.cissia.default,Par défaut
+skin.promeia.default,Par défaut
+skin.starlightbilly.default,Par défaut
+skin.velinaairgid.default,Par défaut
+skin.pyrois-male.default,Par défaut
+skin.pyrois-female.default,Par défaut
+skin.normahollowell.default,Par défaut
+skin.remielle.default,Par défaut
+skin.sigrid.default,Par défaut
+skin.claret.default,Par défaut
+skin.roxy.default,Par défaut
+skin.phoenix.default,Par défaut
+skin.severian.default,Par défaut
+skin.sunbringer.default,Par défaut
+skin.robin.default,Par défaut
+skin.belle.default,Par défaut
+skin.wise.default,Par défaut
+skin.aria-robot.default,Par défaut
+allAgents,Tous les agents
+multipleSkins,Plusieurs tenues
+female,Femmes
+male,Hommes
+enablePortraits,Activer les portraits de sélection
+theme,Thème
+installLanguage,Installer un pack de langue…
+languageManifest,Manifeste du pack de langue
+languageInstalled,Langue installée
+languagePacks,Packs de langue
+portraitFilesHelp,Placez les portraits par défaut dans editor/defaults à côté de l’application.
+importZip,Importer un ZIP…
+reviewZip,Vérifier le contenu du ZIP
+applyImport,Importer les icônes correspondantes
+enableAgent,Activer l’agent
+enableImage,Activer l’image
+saveCrop,Enregistrer le recadrage
+applyAllSkins,Appliquer à toutes les tenues
+noMatchingIcons,Aucune icône compatible trouvée.
+restoreBundled,Rétablir l’image fournie
+currentTexture,Texture actuelle
+confirm,Confirmer
+artwork,Images
+cropZoom,Zoom
+previousArtwork,Retouche existante
+parkedArtwork,Retouche enregistrée
+zipSummary,{count} correspondances · {unmatched} remplacements sans correspondance · {disabled} fichiers INI désactivés
+zipImported,Icônes importées : {count}.
+manageArtwork,Gérer les images
+enabledPortraits,Portraits activés : {count}
+copyFraming,Copier le cadrage
+pasteFraming,Coller le cadrage
+framingCopied,Cadrage copié.
+framingPasteEmpty,Copiez d'abord un cadrage.
+framingSourceMismatch,Le cadrage copié appartient à une image aux dimensions différentes.
+framingPasted,Cadrage collé.
+windowTitle,ZZMI Icons Editor
+headerTitle,ZZMI ICONS EDITOR
+themeStreet,Street
+themePlain,Plain
+operationFailed,Échec de l'opération : {message}
+themeReadFailed,Impossible de lire le thème enregistré : {message}
+issuesFound,Problèmes détectés ({count}) : {details}
+languageRowUnknown,{key} : clé de message non reconnue.
+languagePlaceholders,{key} : les espaces réservés diffèrent du texte anglais.
+languageNotInstalled,Le pack de langue « {id} » n'est pas installé.
+languageFolderMismatch,Le nom du dossier doit correspondre à l'ID de langue.
+languageManifestInvalid,"Le manifeste exige un ID non anglais valide, un nom et une version."
+languageNoTranslations,Le pack de langue ne contient aucune traduction reconnue.
+languageFileTooLarge,Fichier de langue trop volumineux : {path}
+csvHeader,"Le CSV de langue doit commencer par l'en-tête key,text."
+csvRow,Chaque ligne du CSV de langue doit contenir une clé et un texte.
+csvDuplicate,Clé de langue en double : {key}
+csvQuote,Guillemet inattendu dans un champ du CSV de langue.
+csvQuoted,Champ entre guillemets invalide dans le CSV de langue.
+imageFileType,"PNG, JPEG, WebP"
+zipFileType,ZIP
+manifestFileType,manifest.json
+zipTooLarge,Le ZIP dépasse {limit} Mo.
+zipTooManyEntries,Le ZIP contient plus de {limit} entrées.
+zipTooManyInis,Le ZIP contient plus de {limit} fichiers INI.
+zipNoIni,Le ZIP ne contient aucun fichier INI avec des associations de textures.
+zipHashInvalid,{path} [{section}] : un hachage de texture à huit chiffres est attendu.
+zipConflict,{hash} : ressources en conflit ({paths}). Ignoré.
+zipDuplicate,{hash} : références en double vers {path}. Importé une seule fois.
+zipBatchTooLarge,Le lot dépasse le budget de textures de {limit} Mo.
+zipInvalidPath,Chemin d'archive invalide ignoré : {path}
+zipDuplicatePath,Chemin d'archive en double : {path}
+zipMissingFile,"Fichier d'archive manquant, ambigu ou invalide : {path}"
+zipInvalidSize,Taille de fichier invalide : {path}
+zipTrailingData,Données inattendues après {path}.
+zipResourceFilename,La ressource {name} doit déclarer exactement un nom de fichier.
+zipResourceBinding,Une image était attendue via une liaison de ressource statique.
+zipResourceMissing,Ressource manquante ou ambiguë : {name}
+zipIniHeader,En-tête de section invalide : {line}
+textureResize,Impossible de redimensionner la texture de remplacement.
+textureEncode,Impossible d'encoder la texture de remplacement.
+textureUnsupported,Données d'image non prises en charge.
+textureFormat,"Seules les textures DDS, PNG, JPEG et WebP sont prises en charge."
+textureDecode,Impossible de décoder l'image de remplacement.
+ddsHeader,En-tête DDS invalide.
+ddsLayout,Seules les textures DDS 2D compressées par blocs sont prises en charge.
+ddsIncomplete,Texture DDS incomplète.
+ddsDx10,Seules les textures DDS 2D contenant une seule image sont prises en charge.
+ddsCompression,"Compression DDS non prise en charge. Utilisez BC1, BC2, BC3 ou BC7."
+textureDimensions,Les dimensions de la texture doivent être comprises entre 1 et {limit} pixels.
+dataFolderNotWritable,Impossible d'enregistrer les paramètres dans {folder} ({message}). Déplacez l'application dans un dossier accessible en écriture.
+migrationIssues,{count} icône(s) n’ont pas pu être converties en DDS et gardent pour l’instant la texture du jeu. Voir Problèmes de conversion.
+modConverted,Le mod a été converti vers la nouvelle organisation des dossiers.
+modConvertedLeftovers,Le mod a été converti vers la nouvelle organisation des dossiers. {count} fichier(s) non reconnu(s) ont été laissés en place : {files}
+migrationDetails,Problèmes de conversion
+imageUnreadable,"Choisissez une image PNG, JPEG ou WebP lisible."
+cropSourceMissing,Cette icône n’a pas d’image source enregistrée à recadrer.
+imageTooManyPixels,L’image dépasse {limit} millions de pixels.
+imageDecodeFailed,Impossible de décoder l’image.
+artworkChanged,L’illustration active a changé. Actualisez la sélection et réessayez.
+artworkCatalogInvalid,Le catalogue d’illustrations contient des ID de variante non valides ou en double.
+artworkNameLength,Les noms d’illustration doivent contenir de 1 à {limit} caractères.
+textureSize,La texture {slot} doit être un PNG de {width} × {height}.
+texturePngUnreadable,La texture n’est pas un PNG lisible.
+texturePngDecodeFailed,Impossible de décoder le PNG de la texture.
+customArtworkName,Personnalisé {number}
+switchOn,ON
+switchOff,OFF
+switchPartial,PART
+skinCountOne,{count} skin
+back,Retour
+skinsHeading,Skins
+iconsHeading,Icônes
+editCrop,Modifier le recadrage
+editCropBundledTip,Sélectionnez une icône personnalisée pour modifier son recadrage. Le visuel fourni n’a pas d’image importée.
+editCropNoSourceTip,Cette icône n’a pas d’image d’origine enregistrée : elle ne peut pas être recadrée à nouveau. Les icônes d’un import zip ou de versions antérieures n’en ont pas.
+zipSelectAll,Tout sélectionner
+zipSelectNone,Tout désélectionner
+zipSelectedCount,{selected} sur {total} sélectionnés
+zipImportedPartly,{count} icônes importées ; {deselected} désélectionnées.

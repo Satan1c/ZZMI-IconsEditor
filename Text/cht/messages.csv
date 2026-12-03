@@ -1,0 +1,434 @@
+key,text
+appTitle,Clean Icon 編輯器（精簡版）
+language,語言
+localOnly,僅在本機執行
+reloadSlots,重新整理
+ddsFormat,"DDS：{format}"
+ddsFormatHelp,"變更後續寫入 DDS 時使用的格式。"
+ddsBc1Title,"啟用 BC1 壓縮？"
+ddsBc1Warning,"BC1 可能加快儲存並縮小 DDS 檔案。像素只會完全透明或完全不透明，色彩品質也可能降低。現有 DDS 檔案會保留，且可用來源 PNG 重新產生 BC3。"
+characterLibrary,代理人庫
+manageByCharacter,選擇代理人頭像
+overviewDescription,選擇代理人與皮膚，在固定黑框內調整圖片的位置與大小，然後存成對應的頭像貼圖。
+charactersGroups,代理人
+skinForms,頭像皮膚
+avatarSlots,頭像槽位
+searchCharacters,搜尋任意語言的名稱或皮膚
+characterFilters,代理人篩選
+avatarNotice,總覽卡片與側欄預覽顯示目前 MOD 在所選分類下的實際貼圖。內建預設圖片方便你入門。《絕區零》角色及相關遊戲資源歸米哈遊所有。
+skinFilters,選擇皮膚
+selectionPortrait,選擇介面肖像
+avatarLocation,頭像介面位置
+noAvatarSelected,尚未選擇頭像
+chooseCharacterToStart,從代理人庫中選擇一位代理人開始
+importImage,上傳圖片
+loadFullImage,載入完整圖像
+loadingFullImage,正在載入完整圖像…
+fullImageFailed,無法載入完整圖像
+avatarPreview,頭像預覽
+editorCanvas,頭像貼圖畫布
+fixedOutput,固定尺寸匯出
+selectAvatarToStart,選擇一個頭像即可開始
+avatarHints,在固定黑框內調整內建預設圖片
+selectionAvatarHint,1024 × 1024 方形貼圖；斜切蒙版外會自動儲存為透明像素
+outputSettings,輸出設定
+exactSize,精確尺寸
+width,寬度
+height,高度
+exactSizeHelp,匯出會自動產生與頭像槽位完全符合的 RGBA PNG，不需要手動改尺寸。
+currentFile,目前檔案
+exportReplace,確認並替換此頭像
+exportNotice,調整圖片並在裁剪視窗中確認後，會直接覆蓋對應的頭像檔案，請確認選擇後再操作。
+resetCharacterDefaults,還原此角色預設
+resetAllDefaults,整體還原預設
+defaultNotice,還原會用內建預設圖像覆蓋對應的一個角色或全部槽位。
+confirmResetCharacter,"要將 {name} 的全部頭像槽位還原為內建預設嗎？
+
+這會覆蓋對應的貼圖檔案。"
+confirmResetAll,"要將全部 {count} 個頭像槽位還原為內建預設嗎？
+
+這會覆蓋本 MOD 的所有頭像貼圖。"
+resettingCharacter,正在還原角色…
+resettingAll,正在整體還原…
+characterResetDone,已為 {name} 還原 {count} 個頭像槽位。
+allResetDone,已還原 {count} 個頭像槽位。
+resetFailed,還原失敗
+resetPartial,已還原 {count} 個槽位；{failed} 個失敗。
+cropAndFocus,裁剪並調整焦點
+closeCrop,關閉裁剪視窗
+fixedCropArea,固定黑框裁剪區
+imageToCrop,要裁剪的圖片
+cropHints,拖動移動 · 滾輪縮放 · 雙擊設定焦點
+cropFrameLabel,裁剪焦點區域
+cropFrameHelp,方向鍵移動，加減鍵縮放，Enter 確認替換，Escape 關閉。
+outputSize,輸出尺寸
+cropRatioNotice,固定黑框與頭像槽位比例一致
+imageSize,圖片尺寸
+zoomOut,縮小
+zoomIn,放大
+focusHorizontal,焦點 X
+focusVertical,焦點 Y
+centerFocus,焦點置中
+resetImage,重設圖片
+framingPasteInvalid,這些取景參數無效或不完整。
+cropTip,分類區域外的內容不會匯出。選取框斜切區域外會變為透明。
+allowPartialCrop,允許圖片部分進入裁剪框
+partialCropHelp,可將圖片自由移出框外，甚至完全在框外。框內未覆蓋的區域會匯出為透明像素。
+cancel,取消
+confirmExport,"確認並替換此頭像？
+
+{file}
+{width} × {height} px"
+avatarBadge,代理人
+filters.all,全部代理人
+filters.skins,多皮膚
+agentKind,代理人
+noCharacters,沒有符合的代理人
+editCharacter,編輯 {name} 的頭像
+skinCount,{count} 個皮膚
+selectedMeta,{count} 個頭像皮膚
+skinTitle,{name} · 頭像
+confirmSwitchCharacter,目前頭像有未儲存的變更，仍要切換代理人嗎？
+confirmSwitchSkin,目前頭像有未儲存的變更，仍要切換皮膚嗎？
+confirmSwitchCategory,目前頭像有未儲存的變更，仍要切換頭像分類嗎？
+categoryUnavailable,此代理人沒有 {category} 貼圖。
+confirmReload,目前頭像有未儲存的變更，仍要重新載入清單嗎？
+notAMod,在應用程式資料夾內找不到預設肖像。
+defaultSkin,預設
+sourceImage,原圖 —
+sourceImageWithSize,原圖 {width} × {height} · {name}
+cannotReadSlotImage,無法讀取所選頭像圖片
+imageTooLarge,圖片不能超過 40 MB
+cropFileHint,{name} · 在框內拖動圖片設定焦點
+cropSourceSize,原圖 {width} × {height}
+processing,處理中…
+cannotGenerateCrop,無法產生裁剪後的圖片
+cropped,已裁剪
+exporting,匯出中…
+exportFailed,匯出失敗
+saved,已儲存 {width} × {height} RGBA PNG
+currentImageReplacement,目前圖片替換
+offUsesOriginal,關閉後遊戲顯示原圖
+enableCharacter,開啟 {name} 的 MOD 替換
+disableCharacter,關閉 {name} 的 MOD 替換
+enableSlot,開啟此圖片替換
+disableSlot,關閉此圖片替換
+enableCategory,開啟 {category} 的全部替換
+disableCategory,關閉 {category} 的全部替換
+categoryEnabled,{category} 的全部替換已開啟。
+categoryDisabled,{category} 的全部替換已關閉，遊戲將顯示原圖。
+characterEnabled,已開啟 {name} 的 MOD 替換。
+characterDisabled,已關閉 {name} 的 MOD 替換，遊戲將顯示原圖。
+characterPartial,{name} 有部分圖片替換已關閉。
+slotEnabled,此圖片替換已開啟。
+slotDisabled,此圖片替換已關閉，遊戲將顯示原圖。
+toggleFailed,無法儲存開關狀態
+modOff,MOD OFF
+partialOff,PART OFF
+savingSwitch,儲存中…
+liteStartHint,可調整內建圖片或上傳自己的圖片
+addArtwork,新增圖片
+nameArtwork,為新圖片命名
+renameArtwork,重新命名
+deleteArtwork,刪除
+renameArtworkLabel,重新命名 {name}
+deleteArtworkLabel,刪除 {name}
+confirmDeleteArtwork,要從此皮膚刪除「{name}」嗎？
+confirmDeleteActiveArtwork,要從此皮膚刪除「{name}」嗎？此皮膚會切換到內建圖片。
+bundledArtwork,內建圖片
+editedArtwork,已編輯圖片
+artworkFailed,無法載入圖片選項
+cannotReadImport,請選擇可讀取的 PNG、JPEG 或 WebP 圖片。
+guideButton,使用說明
+closeGuide,關閉說明
+categorySelectHelp,斜切肖像 · 1024×1024
+guideStepOneTitle,1. 選擇代理人與皮膚
+guideStepOne,先開啟圖示模組資料夾（含有 Select.ini 的那個），再選擇代理人與皮膚。每個皮膚使用一張圖片。側欄類別旁的 ON/OFF 開關控制整個類別，關閉後顯示遊戲原圖。
+guideStepTwoTitle,2. 裁剪圖片
+guideStepTwo,點擊「上傳圖片」選擇 PNG、JPEG 或 WebP，或點擊「載入完整圖像」開啟內建圖片。拖動調整位置，使用滾輪或加減按鈕縮放。
+guideStepThreeTitle,3. 確認替換
+guideStepThree,點擊黑框正下方的「確認並替換此頭像」。選取框斜切區域外會自動透明。
+guideTroubleshooting,常見問題
+guideOwnership,遊戲角色及相關資源歸米哈遊所有。
+guideDone,我知道了
+character.anby,安比
+skin.anby.default,預設
+character.anton,安東
+skin.anton.default,預設
+character.ben,本
+skin.ben.default,預設
+character.billy,比利
+skin.billy.default,預設
+character.burnice,柏妮思
+skin.burnice.default,預設
+character.caesar,凱撒
+skin.caesar.default,預設
+character.corin,可琳
+skin.corin.default,預設
+character.ellen,艾蓮
+skin.ellen.default,預設
+skin.ellen.skin-1,從週一到週五
+character.grace,格莉絲
+skin.grace.default,預設
+character.jane,簡
+skin.jane.default,預設
+skin.jane.skin-1,漪光夜曲
+character.koleda,珂蕾妲
+skin.koleda.default,預設
+character.lucy,露西
+skin.lucy.default,預設
+skin.lucy.skin-1,公主假日
+character.lycaon,萊卡恩
+skin.lycaon.default,預設
+character.nekomata,貓又
+skin.nekomata.default,預設
+character.nicole,妮可
+skin.nicole.default,預設
+skin.nicole.skin-1,狡黠甜心
+character.piper,派派·韋爾
+skin.piper.default,預設
+character.qingyi,青衣
+skin.qingyi.default,預設
+character.rina,麗娜
+skin.rina.default,預設
+character.seth,賽斯
+skin.seth.default,預設
+character.soldier11,11號
+skin.soldier11.default,預設
+character.soukaku,蒼角
+skin.soukaku.default,預設
+character.zhuyuan,朱鳶
+skin.zhuyuan.default,預設
+character.yanagi,月城柳
+skin.yanagi.default,預設
+character.lighter,萊特
+skin.lighter.default,預設
+character.harumasa,悠真
+skin.harumasa.default,預設
+character.miyabi,雅
+skin.miyabi.default,預設
+skin.miyabi.skin-1,銀庭花信
+character.astra,耀嘉音
+skin.astra.default,預設
+skin.astra.skin-1,水晶燈下
+character.evelyn,伊芙琳
+skin.evelyn.default,預設
+character.silver-soldier-anby,零號·安比
+skin.silver-soldier-anby.default,預設
+character.pulchra,波可娜
+skin.pulchra.default,預設
+character.trigger,扳機
+skin.trigger.default,預設
+character.vivian,薇薇安
+skin.vivian.default,預設
+skin.vivian.skin-1,鳶花池畔
+character.hugo,雨果
+skin.hugo.default,預設
+character.panyinhu,潘引壺
+skin.panyinhu.default,預設
+skin.panyinhu.skin-1,饌玉烹金
+character.yixuan,儀玄
+skin.yixuan.default,預設
+skin.yixuan.skin-1,墨形影蹤
+character.jufufu,橘福福
+skin.jufufu.default,預設
+character.yuzuha,浮波柚葉
+skin.yuzuha.default,預設
+skin.yuzuha.skin-1,晴空化狸
+character.alice,愛麗絲
+skin.alice.default,預設
+skin.alice.skin-1,百里香之海
+character.seed,席德
+skin.seed.default,預設
+character.orphie,奧菲絲
+skin.orphie.default,預設
+character.lucia,盧西婭
+skin.lucia.default,預設
+character.komanomanato,狛野真鬥
+skin.komanomanato.default,預設
+skin.komanomanato.skin-1,白心舊影
+character.yidhari,伊德海莉
+skin.yidhari.default,預設
+character.dialyn,琉音
+skin.dialyn.default,預設
+character.banyue,般岳
+skin.banyue.default,預設
+character.yeshunguang,葉瞬光
+skin.yeshunguang.default,預設
+skin.yeshunguang.skin-1,暖霞拾光
+character.zhao,照
+skin.zhao.default,預設
+character.sunna,千夏
+skin.sunna.default,預設
+skin.sunna.skin-1,午後茶歇
+skin.sunna.skin-2,夢想營業中
+character.aria,愛芮
+skin.aria.default,預設
+skin.aria.skin-1,不協和音
+skin.aria.skin-2,萌力載入中
+character.nangongyu,南宮羽
+skin.nangongyu.default,預設
+skin.nangongyu.skin-1,狂想繆斯
+skin.nangongyu.skin-2,心動應援中
+character.cissia,希希芙
+skin.cissia.default,預設
+character.promeia,普羅米婭
+skin.promeia.default,預設
+character.starlightbilly,星徽・比利
+skin.starlightbilly.default,預設
+character.velinaairgid,維琳娜
+skin.velinaairgid.default,預設
+skin.velinaairgid.skin-1,暇時閒影
+character.pyrois-male,佩洛伊斯-男主
+skin.pyrois-male.default,預設
+character.pyrois-female,佩洛伊斯-女主
+skin.pyrois-female.default,預設
+character.normahollowell,諾姆
+skin.normahollowell.default,預設
+character.remielle,蕾米埃爾
+skin.remielle.default,預設
+skin.remielle.skin-1,月夜密語
+skin.remielle.skin-2,影池獨舞
+skin.remielle.skin-3,皮膚 3
+character.sigrid,希格麗德
+skin.sigrid.default,預設
+skin.sigrid.skin-1,驚鴻逐浪
+character.claret,克拉蕾
+skin.claret.default,預設
+character.roxy,洛克茜
+skin.roxy.default,預設
+character.phoenix,菲歐妮
+skin.phoenix.default,預設
+skin.phoenix.skin-1,病名為生
+skin.phoenix.skin-2,空想症候
+character.severian,賽維里安
+skin.severian.default,預設
+skin.severian.skin-1,肅儀無犯
+character.sunbringer,挽晝
+skin.sunbringer.default,預設
+skin.sunbringer.skin-1,版本 01
+character.robin,知更鳥
+skin.robin.default,預設
+skin.robin.skin-1,版本 01
+character.belle,鈴
+skin.belle.default,預設
+character.wise,哲
+skin.wise.default,預設
+character.aria-robot,愛芮機器人
+skin.aria-robot.default,預設
+allAgents,所有代理人
+multipleSkins,有多種造型
+female,女性
+male,男性
+enablePortraits,啟用選角頭像
+theme,主題
+installLanguage,安裝語言包…
+languageManifest,語言包資訊檔
+languageInstalled,已安裝語言包
+languagePacks,語言包
+portraitFilesHelp,請將預設肖像放在應用程式旁的 editor/defaults 內。
+importZip,匯入 ZIP…
+reviewZip,確認 ZIP 匯入內容
+applyImport,匯入相符的圖示
+enableAgent,啟用代理人
+enableImage,啟用圖片
+saveCrop,儲存裁切結果
+applyAllSkins,套用至所有造型
+noMatchingIcons,未找到相容的圖示。
+restoreBundled,還原內建圖片
+currentTexture,目前的貼圖
+confirm,確認
+artwork,圖片集
+cropZoom,縮放
+previousArtwork,現有編輯版本
+parkedArtwork,已儲存的編輯版本
+zipSummary,{count} 個相符項目 · {unmatched} 個未配對的覆寫項目 · {disabled} 個停用的 INI
+zipImported,已匯入 {count} 個圖示。
+manageArtwork,管理圖片
+enabledPortraits,已啟用 {count} 張頭像
+copyFraming,複製取景
+pasteFraming,貼上取景
+framingCopied,已複製取景。
+framingPasteEmpty,請先複製取景。
+framingSourceMismatch,複製的取景屬於尺寸不同的圖片。
+framingPasted,已貼上取景。
+windowTitle,ZZMI Icons Editor
+headerTitle,ZZMI ICONS EDITOR
+themeStreet,街頭
+themePlain,簡約
+operationFailed,操作失敗：{message}
+themeReadFailed,無法讀取已儲存的主題：{message}
+issuesFound,發現問題（{count}）：{details}
+languageRowUnknown,{key}：不是可辨識的訊息鍵。
+languagePlaceholders,{key}：佔位符與英文文字不一致。
+languageNotInstalled,未安裝語言包「{id}」。
+languageFolderMismatch,資料夾名稱必須與語言 ID 相符。
+languageManifestInvalid,manifest 需要有效的非英文 ID、名稱與版本。
+languageNoTranslations,語言包不含可辨識的翻譯。
+languageFileTooLarge,語言檔案過大：{path}
+csvHeader,"語言 CSV 必須以 key,text 標題列開頭。"
+csvRow,語言 CSV 的每一列都需要 key 與 text。
+csvDuplicate,語言鍵重複：{key}
+csvQuote,語言 CSV 欄位中有非預期的引號。
+csvQuoted,語言 CSV 中的引號欄位無效。
+imageFileType,PNG、JPEG、WebP
+zipFileType,ZIP
+manifestFileType,manifest.json
+zipTooLarge,ZIP 超過 {limit} MB。
+zipTooManyEntries,ZIP 內的項目超過 {limit} 個。
+zipTooManyInis,ZIP 內的 INI 檔案超過 {limit} 個。
+zipNoIni,ZIP 內沒有含貼圖對應的 INI 檔案。
+zipHashInvalid,{path} [{section}]：需要一組八位數的貼圖雜湊值。
+zipConflict,{hash}：資源衝突（{paths}），已略過。
+zipDuplicate,{hash}：重複參照 {path}，僅匯入一次。
+zipBatchTooLarge,此批次超過 {limit} MB 的貼圖預算。
+zipInvalidPath,已忽略無效的封存路徑：{path}
+zipDuplicatePath,封存路徑重複：{path}
+zipMissingFile,封存檔案遺失、不明確或無效：{path}
+zipInvalidSize,檔案大小無效：{path}
+zipTrailingData,{path} 之後有非預期的資料。
+zipResourceFilename,資源 {name} 必須且只能宣告一個檔名。
+zipResourceBinding,需要透過靜態資源綁定提供一張圖片。
+zipResourceMissing,資源遺失或不明確：{name}
+zipIniHeader,無效的區段標題：{line}
+textureResize,無法調整替換貼圖的大小。
+textureEncode,無法編碼替換貼圖。
+textureUnsupported,不支援的圖像資料。
+textureFormat,僅支援 DDS、PNG、JPEG 與 WebP 貼圖。
+textureDecode,無法解碼替換圖片。
+ddsHeader,DDS 標頭無效。
+ddsLayout,僅支援 2D 區塊壓縮的 DDS 貼圖。
+ddsIncomplete,DDS 貼圖不完整。
+ddsDx10,僅支援含單一圖像的 2D DDS 貼圖。
+ddsCompression,不支援的 DDS 壓縮格式。請使用 BC1、BC2、BC3 或 BC7。
+textureDimensions,貼圖尺寸必須介於 1 到 {limit} 像素之間。
+dataFolderNotWritable,無法在 {folder} 儲存設定（{message}）。請將應用程式移到可寫入的資料夾。
+migrationIssues,{count} 個圖示無法轉換為 DDS，暫時沿用遊戲原本的貼圖。請查看「轉換問題」。
+modConverted,已將模組轉換為新的資料夾結構。
+modConvertedLeftovers,已將模組轉換為新的資料夾結構。有 {count} 個無法辨識的檔案保持原樣：{files}
+migrationDetails,轉換問題
+imageUnreadable,請選擇可讀取的 PNG、JPEG 或 WebP 圖片。
+cropSourceMissing,此圖示沒有可重新裁切的原圖。
+imageTooManyPixels,圖片超過 {limit} 百萬像素。
+imageDecodeFailed,無法解碼圖片。
+artworkChanged,使用中的圖像已變更。請重新整理選取項目後再試一次。
+artworkCatalogInvalid,圖像目錄含有無效或重複的變體 ID。
+artworkNameLength,圖像名稱必須為 1 到 {limit} 個字元。
+textureSize,紋理 {slot} 必須是 {width} × {height} 的 PNG。
+texturePngUnreadable,此紋理不是可讀取的 PNG。
+texturePngDecodeFailed,無法解碼紋理 PNG。
+customArtworkName,自訂 {number}
+switchOn,開
+switchOff,關
+switchPartial,部分
+skinCountOne,{count} 個皮膚
+back,返回
+skinsHeading,皮膚
+iconsHeading,圖示
+editCrop,編輯裁切
+editCropBundledTip,請選擇自訂圖示以編輯其裁切。內建圖片沒有上傳的原圖。
+editCropNoSourceTip,此圖示沒有儲存原圖，因此無法重新裁切。來自 zip 匯入或舊版本的圖示沒有原圖。
+zipSelectAll,全選
+zipSelectNone,全不選
+zipSelectedCount,已選取 {selected} / {total}
+zipImportedPartly,已匯入 {count} 個圖示；{deselected} 個未選取。

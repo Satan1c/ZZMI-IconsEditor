@@ -1,0 +1,32 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ZZMI.IconsEditor.ListStyles">
+
+	<!-- Lists -->
+
+	<Style Selector="ListBox">
+		<Setter Property="Background" Value="{DynamicResource Theme.Ground}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource Theme.Ink}" />
+		<Setter Property="BorderThickness" Value="{DynamicResource Theme.Outline}" />
+		<Setter Property="CornerRadius" Value="{DynamicResource Theme.SmallRadius}" />
+	</Style>
+
+	<Style Selector="ListBoxItem, ComboBoxItem">
+		<Setter Property="CornerRadius" Value="{DynamicResource Theme.SmallRadius}" />
+		<Setter Property="Padding" Value="10,6" />
+	</Style>
+
+	<Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter, ComboBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource Theme.Raised}" />
+	</Style>
+
+	<Style Selector="ListBoxItem:selected, ComboBoxItem:selected">
+		<Setter Property="Foreground" Value="{DynamicResource Theme.OnAccent}" />
+	</Style>
+
+	<Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter, ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ComboBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource Theme.Selected}" />
+		<Setter Property="Foreground" Value="{DynamicResource Theme.OnAccent}" />
+	</Style>
+
+</Styles>

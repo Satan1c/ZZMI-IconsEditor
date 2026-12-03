@@ -1,0 +1,434 @@
+key,text
+appTitle,Clean Icon 에디터 라이트판
+language,언어
+localOnly,이 컴퓨터에서만 실행
+reloadSlots,새로고침
+ddsFormat,"DDS: {format}"
+ddsFormatHelp,"이후 저장할 DDS의 형식을 변경합니다."
+ddsBc1Title,"BC1 압축을 사용하시겠습니까?"
+ddsBc1Warning,"BC1은 저장이 더 빠를 수 있고 DDS 파일 크기가 작습니다. 픽셀은 완전히 투명하거나 불투명해지며 색 품질도 저하될 수 있습니다. 기존 DDS와 원본 PNG는 보존되므로 BC3를 다시 생성할 수 있습니다."
+characterLibrary,에이전트 라이브러리
+manageByCharacter,에이전트 아바타 선택
+overviewDescription,요원과 스킨을 고른 뒤 이미지를 고정 프레임에서 확대·이동하여 해당 아바타 텍스처로 저장합니다.
+charactersGroups,에이전트
+skinForms,아바타 스킨
+avatarSlots,아바타 슬롯
+searchCharacters,모든 언어로 이름 또는 스킨 검색
+characterFilters,에이전트 필터
+avatarNotice,개요 카드와 사이드바 미리보기는 현재 MOD의 선택된 카테고리 실제 텍스처를 표시합니다. 기본 이미지는 교체용 초기 이미지입니다. Zenless Zone Zero 캐릭터 및 관련 게임 리소스는 미하유의 자산입니다.
+skinFilters,스킨 선택
+selectionPortrait,선택 화면 초상화
+avatarLocation,아바타 표시 위치
+noAvatarSelected,선택된 아바타 없음
+chooseCharacterToStart,라이브러리에서 에이전트를 선택하여 시작
+importImage,이미지 업로드
+loadFullImage,전체 이미지 불러오기
+loadingFullImage,전체 이미지 불러오는 중…
+fullImageFailed,전체 이미지를 불러올 수 없습니다
+avatarPreview,아바타 미리 보기
+editorCanvas,아바타 텍스처 캔버스
+fixedOutput,고정 크기 내보내기
+selectAvatarToStart,아바타를 선택하여 시작
+avatarHints,고정 프레임에서 기본 이미지를 조정합니다
+selectionAvatarHint,1024 × 1024 정사각형 텍스처. 비스듬한 영역 바깥은 투명 픽셀로 저장됩니다
+outputSettings,출력 설정
+exactSize,정확한 크기
+width,너비
+height,높이
+exactSizeHelp,아바타 슬롯과 정확히 일치하는 RGBA PNG를 자동으로 만들므로 크기를 직접 조정할 필요가 없습니다.
+currentFile,현재 파일
+exportReplace,확인하고 이 아바타 교체
+exportNotice,이미지를 조정하고 자르기 창에서 확인하면 해당 아바타 파일을 덮어씁니다. 확인 전에 선택을 다시 살펴보세요.
+resetCharacterDefaults,이 에이전트 기본값 복원
+resetAllDefaults,전체 기본값 복원
+defaultNotice,복원하면 한 에이전트 또는 MOD 전체 슬롯이 내장 기본 이미지로 덮어씁니다.
+confirmResetCharacter,"{name}의 모든 아바타 슬롯을 내장 기본값으로 복원할까요?
+
+해당 텍스처 파일을 덮어씁니다."
+confirmResetAll,"전체 {count}개 아바타 슬롯을 내장 기본값으로 복원할까요?
+
+이 MOD의 모든 아바타 텍스처를 덮어씁니다."
+resettingCharacter,에이전트 복원 중…
+resettingAll,전체 복원 중…
+characterResetDone,{name}의 아바타 슬롯 {count}개를 복원했습니다.
+allResetDone,아바타 슬롯 {count}개를 복원했습니다.
+resetFailed,기본값 복원 실패
+resetPartial,"슬롯 {count}개 복원, {failed}개 실패."
+cropAndFocus,자르기 및 초점 조정
+closeCrop,자르기 창 닫기
+fixedCropArea,고정 검은 프레임 자르기 영역
+imageToCrop,자를 이미지
+cropHints,드래그로 이동 · 휠로 확대/축소 · 더블 클릭으로 초점 설정
+cropFrameLabel,자르기 초점 영역
+cropFrameHelp,"방향키로 이동, 더하기 또는 빼기 키로 확대/축소, Enter로 교체, Esc로 닫습니다."
+outputSize,출력 크기
+cropRatioNotice,고정 프레임 비율은 아바타 슬롯과 일치합니다
+imageSize,이미지 크기
+zoomOut,축소
+zoomIn,확대
+focusHorizontal,초점 X
+focusVertical,초점 Y
+centerFocus,초점 가운데
+resetImage,이미지 초기화
+framingPasteInvalid,구도 설정이 유효하지 않거나 불완전합니다.
+cropTip,카테고리 영역 밖은 내보내지 않습니다. 선택 프레임의 비스듬한 바깥은 투명 픽셀로 저장됩니다.
+allowPartialCrop,이미지 부분 진입 허용
+partialCropHelp,이미지를 프레임 밖으로 자유롭게 이동하거나 완전히 빼낼 수 있습니다. 프레임 안에 이미지가 없는 영역은 투명하게 내보냅니다.
+cancel,취소
+confirmExport,"확인하고 이 아바타를 교체할까요?
+
+{file}
+{width} × {height} px"
+avatarBadge,아바타
+filters.all,전체 에이전트
+filters.skins,다중 스킨
+agentKind,에이전트
+noCharacters,일치하는 에이전트가 없습니다
+editCharacter,{name} 아바타 편집
+skinCount,{count}개 스킨
+selectedMeta,{count}개 아바타 스킨
+skinTitle,{name} · 아바타
+confirmSwitchCharacter,현재 아바타에 저장하지 않은 변경 사항이 있습니다. 에이전트를 전환할까요?
+confirmSwitchSkin,현재 아바타에 저장하지 않은 변경 사항이 있습니다. 스킨을 전환할까요?
+confirmSwitchCategory,현재 아바타에 저장하지 않은 변경 사항이 있습니다. 아바타 카테고리를 전환할까요?
+categoryUnavailable,이 요원에게 {category} 텍스처가 없습니다.
+confirmReload,현재 아바타에 저장하지 않은 변경 사항이 있습니다. 목록을 새로 고칠까요?
+notAMod,앱 폴더에 기본 초상화가 없습니다.
+defaultSkin,기본
+sourceImage,원본 —
+sourceImageWithSize,원본 {width} × {height} · {name}
+cannotReadSlotImage,선택한 아바타 이미지를 읽을 수 없습니다
+imageTooLarge,이미지는 40 MB를 초과할 수 없습니다
+cropFileHint,{name} · 프레임 안에서 이미지를 드래그하여 초점을 설정하세요
+cropSourceSize,원본 {width} × {height}
+processing,처리 중…
+cannotGenerateCrop,자를 이미지를 생성할 수 없습니다
+cropped,자름
+exporting,내보내는 중…
+exportFailed,내보내기 실패
+saved,{width} × {height} RGBA PNG 저장됨
+currentImageReplacement,현재 이미지 교체
+offUsesOriginal,끄면 게임에 원본 텍스처가 표시됩니다
+enableCharacter,{name}의 MOD 교체 사용
+disableCharacter,{name}의 MOD 교체 끄기
+enableSlot,이 이미지 교체 사용
+disableSlot,이 이미지 교체 끄기
+enableCategory,{category}의 모든 교체 사용
+disableCategory,{category}의 모든 교체 끄기
+categoryEnabled,{category}의 모든 교체를 켰습니다.
+categoryDisabled,{category}의 모든 교체를 껐습니다. 게임에 원본 텍스처가 표시됩니다.
+characterEnabled,{name}의 MOD 교체를 켰습니다.
+characterDisabled,{name}의 MOD 교체를 껐습니다. 게임에 원본 텍스처가 표시됩니다.
+characterPartial,{name}의 일부 이미지 교체가 꺼져 있습니다.
+slotEnabled,이 이미지 교체를 켰습니다.
+slotDisabled,이 이미지 교체를 껐습니다. 게임에 원본 텍스처가 표시됩니다.
+toggleFailed,스위치 상태를 저장할 수 없습니다
+modOff,MOD 꺼짐
+partialOff,일부 꺼짐
+savingSwitch,저장 중…
+liteStartHint,내장 이미지나 내 이미지를 잘라낼 수 있습니다
+addArtwork,이미지 추가
+nameArtwork,새 이미지 이름
+renameArtwork,이름 변경
+deleteArtwork,삭제
+renameArtworkLabel,{name} 이름 변경
+deleteArtworkLabel,{name} 삭제
+confirmDeleteArtwork,이 스킨에서 ‘{name}’ 이미지를 삭제하시겠습니까?
+confirmDeleteActiveArtwork,이 스킨에서 ‘{name}’ 이미지를 삭제하시겠습니까? 이 스킨은 내장 이미지로 전환됩니다.
+bundledArtwork,내장 이미지
+editedArtwork,편집한 이미지
+artworkFailed,이미지 옵션을 불러올 수 없습니다
+cannotReadImport,"읽을 수 있는 PNG, JPEG 또는 WebP 이미지를 선택하세요."
+guideButton,사용 안내
+closeGuide,안내 닫기
+categorySelectHelp,비스듬한 초상화 · 1024×1024
+guideStepOneTitle,1. 요원과 스킨 선택
+guideStepOne,먼저 아이콘 모드 폴더(Select.ini가 있는 폴더)를 연 뒤 요원과 스킨을 선택합니다. 각 스킨은 이미지 하나를 사용합니다. 사이드바의 카테고리 옆 ON/OFF 스위치는 해당 카테고리 전체를 제어하며 끄면 게임 원본 텍스처가 표시됩니다.
+guideStepTwoTitle,2. 이미지 자르기
+guideStepTwo,"‘이미지 업로드’에서 PNG, JPEG 또는 WebP를 선택하거나 ‘전체 이미지 불러오기’로 내장 이미지를 엽니다. 드래그로 위치를, 휠 또는 +/−로 크기를 조정합니다."
+guideStepThreeTitle,3. 교체 확인
+guideStepThree,검은 프레임 바로 아래의 ‘이 초상화 확인 및 교체’를 누르세요. 선택 프레임의 비스듬한 바깥은 자동으로 투명해집니다.
+guideTroubleshooting,문제 해결
+guideOwnership,게임 캐릭터 및 관련 자산은 miHoYo의 자산입니다.
+guideDone,알겠습니다
+character.anby,엔비 데마라
+skin.anby.default,기본
+character.anton,앤톤 이바노프
+skin.anton.default,기본
+character.ben,벤 비거
+skin.ben.default,기본
+character.billy,빌리 키드
+skin.billy.default,기본
+character.burnice,버니스
+skin.burnice.default,기본
+character.caesar,카이사르 킹
+skin.caesar.default,기본
+character.corin,코린 위크스
+skin.corin.default,기본
+character.ellen,엘렌 조
+skin.ellen.default,기본
+skin.ellen.skin-1,스킨 1
+character.grace,그레이스 하워드
+skin.grace.default,기본
+character.jane,제인 도
+skin.jane.default,기본
+skin.jane.skin-1,스킨 1
+character.koleda,콜레다 벨로보그
+skin.koleda.default,기본
+character.lucy,루시
+skin.lucy.default,기본
+skin.lucy.skin-1,스킨 1
+character.lycaon,본 리카온
+skin.lycaon.default,기본
+character.nekomata,네코미야 마나
+skin.nekomata.default,기본
+character.nicole,니콜 데마라
+skin.nicole.default,기본
+skin.nicole.skin-1,스킨 1
+character.piper,파이퍼 휠
+skin.piper.default,기본
+character.qingyi,청의
+skin.qingyi.default,기본
+character.rina,알렉산드리나 세바스티안
+skin.rina.default,기본
+character.seth,세스 로웰
+skin.seth.default,기본
+character.soldier11,11호
+skin.soldier11.default,기본
+character.soukaku,소우카쿠
+skin.soukaku.default,기본
+character.zhuyuan,주연
+skin.zhuyuan.default,기본
+character.yanagi,츠키시로 야나기
+skin.yanagi.default,기본
+character.lighter,라이터
+skin.lighter.default,기본
+character.harumasa,아사바 하루마사
+skin.harumasa.default,기본
+character.miyabi,호시미 미야비
+skin.miyabi.default,기본
+skin.miyabi.skin-1,스킨 1
+character.astra,아스트라 야오
+skin.astra.default,기본
+skin.astra.skin-1,스킨 1
+character.evelyn,이블린 슈발리에
+skin.evelyn.default,기본
+character.silver-soldier-anby,0호·엔비
+skin.silver-soldier-anby.default,기본
+character.pulchra,펄크라 페리니
+skin.pulchra.default,기본
+character.trigger,「트리거」
+skin.trigger.default,기본
+character.vivian,비비안
+skin.vivian.default,기본
+skin.vivian.skin-1,스킨 1
+character.hugo,휴고
+skin.hugo.default,기본
+character.panyinhu,반인호
+skin.panyinhu.default,기본
+skin.panyinhu.skin-1,스킨 1
+character.yixuan,의현
+skin.yixuan.default,기본
+skin.yixuan.skin-1,스킨 1
+character.jufufu,귤복복
+skin.jufufu.default,기본
+character.yuzuha,우키나미·유즈하
+skin.yuzuha.default,기본
+skin.yuzuha.skin-1,스킨 1
+character.alice,앨리스 타임필드
+skin.alice.default,기본
+skin.alice.skin-1,스킨 1
+character.seed,「시드」
+skin.seed.default,기본
+character.orphie,오피 & 「도깨비불」
+skin.orphie.default,기본
+character.lucia,루시아
+skin.lucia.default,기본
+character.komanomanato,코마노 마나토
+skin.komanomanato.default,기본
+skin.komanomanato.skin-1,스킨 1
+character.yidhari,이드하리
+skin.yidhari.default,기본
+character.dialyn,다이아린
+skin.dialyn.default,기본
+character.banyue,반악
+skin.banyue.default,기본
+character.yeshunguang,엽빛나
+skin.yeshunguang.default,기본
+skin.yeshunguang.skin-1,스킨 1
+character.zhao,자오
+skin.zhao.default,기본
+character.sunna,수나
+skin.sunna.default,기본
+skin.sunna.skin-1,스킨 1
+skin.sunna.skin-2,스킨 2
+character.aria,아리아
+skin.aria.default,기본
+skin.aria.skin-1,스킨 1
+skin.aria.skin-2,스킨 2
+character.nangongyu,남궁우
+skin.nangongyu.default,기본
+skin.nangongyu.skin-1,스킨 1
+skin.nangongyu.skin-2,스킨 2
+character.cissia,시시아
+skin.cissia.default,기본
+character.promeia,프로미아
+skin.promeia.default,기본
+character.starlightbilly,스타라이트·빌리
+skin.starlightbilly.default,기본
+character.velinaairgid,벨리나·에어기드
+skin.velinaairgid.default,기본
+skin.velinaairgid.skin-1,스킨 1
+character.pyrois-male,피로이스-남자 주인공
+skin.pyrois-male.default,기본
+character.pyrois-female,피로이스-여자 주인공
+skin.pyrois-female.default,기본
+character.normahollowell,노르마·할로웰
+skin.normahollowell.default,기본
+character.remielle,레미엘 댄
+skin.remielle.default,기본
+skin.remielle.skin-1,스킨 1
+skin.remielle.skin-2,스킨 2
+skin.remielle.skin-3,스킨 3
+character.sigrid,시그리드·드라주르
+skin.sigrid.default,기본
+skin.sigrid.skin-1,스킨 1
+character.claret,클라렛·플린트
+skin.claret.default,기본
+character.roxy,록시·이프리타·프라이스
+skin.roxy.default,기본
+character.phoenix,피닉스 레파엘라
+skin.phoenix.default,기본
+skin.phoenix.skin-1,삶이라는 병
+skin.phoenix.skin-2,공상 증후군
+character.severian,세베리안 로웰
+skin.severian.default,기본
+skin.severian.skin-1,범접할 수 없는 위엄
+character.sunbringer,선브링어
+skin.sunbringer.default,기본
+skin.sunbringer.skin-1,버전 01
+character.robin,로빈
+skin.robin.default,기본
+skin.robin.skin-1,버전 01
+character.belle,벨
+skin.belle.default,기본
+character.wise,와이즈
+skin.wise.default,기본
+character.aria-robot,아리아 로봇
+skin.aria-robot.default,기본
+allAgents,모든 에이전트
+multipleSkins,스킨 여러 개
+female,여성
+male,남성
+enablePortraits,선택 화면 초상화 사용
+theme,테마
+installLanguage,언어 팩 설치…
+languageManifest,언어 팩 매니페스트
+languageInstalled,언어 팩을 설치했습니다
+languagePacks,언어 팩
+portraitFilesHelp,기본 초상화를 앱 옆의 editor/defaults에 넣으세요.
+importZip,ZIP 가져오기…
+reviewZip,ZIP 가져오기 검토
+applyImport,일치하는 아이콘 가져오기
+enableAgent,에이전트 사용
+enableImage,이미지 사용
+saveCrop,자른 이미지 저장
+applyAllSkins,모든 스킨에 적용
+noMatchingIcons,호환되는 아이콘이 없습니다.
+restoreBundled,기본 제공 이미지 복원
+currentTexture,현재 텍스처
+confirm,확인
+artwork,이미지
+cropZoom,확대/축소
+previousArtwork,기존 편집 이미지
+parkedArtwork,저장된 편집 이미지
+zipSummary,일치 {count}개 · 불일치 오버라이드 {unmatched}개 · 비활성 INI {disabled}개
+zipImported,아이콘 {count}개를 가져왔습니다.
+manageArtwork,이미지 관리
+enabledPortraits,사용 중인 초상화 {count}개
+copyFraming,구도 복사
+pasteFraming,구도 붙여넣기
+framingCopied,구도를 복사했습니다.
+framingPasteEmpty,먼저 구도를 복사하세요.
+framingSourceMismatch,복사한 구도는 크기가 다른 이미지의 구도입니다.
+framingPasted,구도를 붙여넣었습니다.
+windowTitle,ZZMI Icons Editor
+headerTitle,ZZMI ICONS EDITOR
+themeStreet,스트리트
+themePlain,플레인
+operationFailed,작업에 실패했습니다: {message}
+themeReadFailed,저장된 테마를 읽을 수 없습니다: {message}
+issuesFound,문제 발견 ({count}개): {details}
+languageRowUnknown,{key}: 인식할 수 없는 메시지 키입니다.
+languagePlaceholders,{key}: 자리 표시자가 영어 텍스트와 다릅니다.
+languageNotInstalled,언어 팩 '{id}'이(가) 설치되어 있지 않습니다.
+languageFolderMismatch,폴더 이름은 언어 ID와 일치해야 합니다.
+languageManifestInvalid,"매니페스트에 영어가 아닌 올바른 ID, 이름, 버전이 필요합니다."
+languageNoTranslations,언어 팩에 인식할 수 있는 번역이 없습니다.
+languageFileTooLarge,언어 파일이 너무 큽니다: {path}
+csvHeader,"언어 CSV는 key,text 헤더로 시작해야 합니다."
+csvRow,언어 CSV의 모든 행에는 키와 텍스트가 필요합니다.
+csvDuplicate,중복된 언어 키: {key}
+csvQuote,언어 CSV 필드에 예기치 않은 따옴표가 있습니다.
+csvQuoted,언어 CSV의 따옴표로 묶인 필드가 올바르지 않습니다.
+imageFileType,"PNG, JPEG, WebP"
+zipFileType,ZIP
+manifestFileType,manifest.json
+zipTooLarge,ZIP이 {limit} MB를 초과합니다.
+zipTooManyEntries,ZIP에 {limit}개를 초과하는 항목이 있습니다.
+zipTooManyInis,ZIP에 {limit}개를 초과하는 INI 파일이 있습니다.
+zipNoIni,ZIP에 텍스처 매핑이 있는 INI 파일이 없습니다.
+zipHashInvalid,{path} [{section}]: 8자리 텍스처 해시가 필요합니다.
+zipConflict,{hash}: 리소스가 충돌합니다({paths}). 건너뛰었습니다.
+zipDuplicate,{hash}: {path}에 대한 참조가 중복됩니다. 한 번만 가져왔습니다.
+zipBatchTooLarge,일괄 작업이 {limit} MB 텍스처 한도를 초과합니다.
+zipInvalidPath,잘못된 아카이브 경로를 무시했습니다: {path}
+zipDuplicatePath,아카이브 경로가 중복됩니다: {path}
+zipMissingFile,아카이브 파일이 없거나 모호하거나 잘못되었습니다: {path}
+zipInvalidSize,잘못된 파일 크기입니다: {path}
+zipTrailingData,{path} 뒤에 예기치 않은 데이터가 있습니다.
+zipResourceFilename,리소스 {name}에는 파일 이름을 정확히 하나만 지정해야 합니다.
+zipResourceBinding,정적 리소스 바인딩을 통해 이미지 한 개가 필요합니다.
+zipResourceMissing,리소스가 없거나 모호합니다: {name}
+zipIniHeader,잘못된 섹션 헤더입니다: {line}
+textureResize,교체할 텍스처의 크기를 조정할 수 없습니다.
+textureEncode,교체할 텍스처를 인코딩할 수 없습니다.
+textureUnsupported,지원되지 않는 이미지 데이터입니다.
+textureFormat,"DDS, PNG, JPEG, WebP 텍스처만 지원합니다."
+textureDecode,교체할 이미지를 디코딩할 수 없습니다.
+ddsHeader,잘못된 DDS 헤더입니다.
+ddsLayout,블록 압축된 2D DDS 텍스처만 지원합니다.
+ddsIncomplete,불완전한 DDS 텍스처입니다.
+ddsDx10,이미지가 한 개인 2D DDS 텍스처만 지원합니다.
+ddsCompression,"지원되지 않는 DDS 압축입니다. BC1, BC2, BC3 또는 BC7을 사용하세요."
+textureDimensions,텍스처 크기는 1에서 {limit} 픽셀 사이여야 합니다.
+dataFolderNotWritable,{folder}에 설정을 저장할 수 없습니다({message}). 쓰기 가능한 폴더로 앱을 옮기세요.
+migrationIssues,아이콘 {count}개를 DDS로 변환하지 못해 당분간 게임 텍스처를 사용합니다. 변환 문제를 확인하세요.
+modConverted,모드를 새 폴더 구조로 변환했습니다.
+modConvertedLeftovers,모드를 새 폴더 구조로 변환했습니다. 인식하지 못한 파일 {count}개는 그대로 두었습니다: {files}
+migrationDetails,변환 문제
+imageUnreadable,"읽을 수 있는 PNG, JPEG 또는 WebP 이미지를 선택하세요."
+cropSourceMissing,이 아이콘에는 다시 자를 원본 이미지가 저장되어 있지 않습니다.
+imageTooManyPixels,이미지가 {limit}백만 픽셀을 초과합니다.
+imageDecodeFailed,이미지를 디코딩할 수 없습니다.
+artworkChanged,사용 중인 아트워크가 변경되었습니다. 선택을 새로 고친 후 다시 시도하세요.
+artworkCatalogInvalid,아트워크 카탈로그에 잘못되었거나 중복된 변형 ID가 있습니다.
+artworkNameLength,아트워크 이름은 1자에서 {limit}자 사이여야 합니다.
+textureSize,텍스처 {slot}은(는) {width} × {height} PNG여야 합니다.
+texturePngUnreadable,텍스처가 읽을 수 있는 PNG가 아닙니다.
+texturePngDecodeFailed,텍스처 PNG를 디코딩할 수 없습니다.
+customArtworkName,사용자 지정 {number}
+switchOn,ON
+switchOff,OFF
+switchPartial,일부
+skinCountOne,{count}개 스킨
+back,뒤로
+skinsHeading,스킨
+iconsHeading,아이콘
+editCrop,자르기 편집
+editCropBundledTip,사용자 아이콘을 선택하면 자르기를 편집할 수 있습니다. 기본 제공 아트워크에는 업로드한 이미지가 없습니다.
+editCropNoSourceTip,이 아이콘에는 저장된 원본 이미지가 없어 다시 자를 수 없습니다. zip 가져오기나 이전 버전의 아이콘에는 원본이 없습니다.
+zipSelectAll,모두 선택
+zipSelectNone,선택 해제
+zipSelectedCount,{total}개 중 {selected}개 선택됨
+zipImportedPartly,아이콘 {count}개를 가져왔습니다. 선택 해제: {deselected}개.

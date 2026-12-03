@@ -1,0 +1,16 @@
+{
+  "ground": "#1E1F22",
+  "surface": "#2B2D31",
+  "raised": "#383A40",
+  "ink": "#111214",
+  "paper": "#E3E5E8",
+  "text": "#F2F3F5",
+  "dim": "#B5BAC1",
+  "faint": "#949BA4",
+  "action": "#7CB7FF",
+  "selected": "#F0C674",
+  "alert": "#F28B82",
+  "focus": "#8AB4F8",
+  "off": "#4E5058",
+  "onAccent": "#111214"
+}

@@ -1,0 +1,57 @@
+namespace ZZMI.IconsEditor.Core;
+
+internal enum ModKind { None, Current, Legacy }
+
+// Every path inside the app folder, as segments for ModFiles.PathInside.
+// Only the game reads the top level (Select.ini and icons); everything the editor keeps lives under editor/.
+internal static class ModLayout
+{
+    internal const string IniFile = "Select.ini";
+    internal const string IconsDirectory = "icons";
+    internal const string EditorDirectory = "editor";
+    internal const string LockFile = ".lock";
+    internal const string JournalFile = ".transaction.json";
+    internal const string WorkDirectory = ".transaction-work";
+    internal const string CatalogFile = "catalog.json";
+
+    private const string StateFile = "state.json";
+    private const string DefaultsDirectory = "defaults";
+    private const string VariantsDirectory = "variants";
+    private const string SourcesDirectory = "sources";
+    private const string CustomDirectory = "custom";
+    private const string ParkedDirectory = "edited";
+
+    internal static string[] Ini => [IniFile];
+
+    internal static string[] Defaults => [EditorDirectory, DefaultsDirectory];
+
+    internal static string[] State => [EditorDirectory, StateFile];
+
+    internal static string[] Texture(Slot slot) => [IconsDirectory, slot.TextureFile];
+
+    // 3DMigoto resolves this relative to the ini, which sits in the app folder.
+    internal static string IniFilename(Slot slot) => $"{IconsDirectory}/{slot.TextureFile}";
+
+    internal static string[] Default(Slot slot) => [.. Defaults, slot.DefaultFile ?? $"{slot.Name}.png"];
+
+    internal static string[] FlatDefault(Slot slot) => [.. Defaults, $"{slot.Name}.png"];
+
+    internal static string[] Variants(Slot slot) => [EditorDirectory, VariantsDirectory, slot.Name];
+
+    internal static string[] Source(params string[] parts) => [EditorDirectory, SourcesDirectory, .. parts];
+
+    internal static string[] CustomSources(Slot slot) => Source(CustomDirectory, slot.Name);
+
+    internal static string[] Parked(Slot slot) => [EditorDirectory, ParkedDirectory, $"{slot.Name}.png"];
+
+    internal static ModKind Detect(string root)
+    {
+        if (File.Exists(Path.Combine(root, IniFile)) && Directory.Exists(Path.Combine(root, EditorDirectory)))
+            return ModKind.Current;
+
+        if (LegacyLayout.IsMod(root))
+            return ModKind.Legacy;
+
+        return Directory.Exists(Path.Combine([root, .. Defaults])) ? ModKind.Current : ModKind.None;
+    }
+}

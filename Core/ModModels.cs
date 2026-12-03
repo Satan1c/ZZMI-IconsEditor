@@ -1,0 +1,99 @@
+using System.Text.Json.Serialization;
+
+namespace ZZMI.IconsEditor.Core;
+
+internal sealed record Agent(string Id, string Gender, List<Skin> Skins);
+
+internal sealed record Skin(string Id);
+
+internal sealed record Slot(
+    string Name,
+    string Hash,
+    string AgentId,
+    string SkinId,
+    int Width,
+    int Height,
+    int[]? DefaultSourceCrop = null,
+    string? DefaultFile = null,
+    string? Gender = null)
+{
+    internal string Key => Name;
+
+    internal string Resource => $"Resource{Name}";
+
+    internal string TextureFile => $"{Name}.dds";
+}
+
+internal sealed record ModSwitches(
+    int SchemaVersion,
+    Dictionary<string, bool> Characters,
+    bool Icons,
+    Dictionary<string, bool> Slots)
+{
+    // Positional records only generate init accessors; the switch is toggled in place like the dictionaries.
+    internal bool Icons { get; set; } = Icons;
+
+    internal bool IsEnabled(Slot slot) => Icons && Characters[slot.AgentId] && Slots[slot.Key];
+}
+
+internal sealed record SavedSwitches(
+    int SchemaVersion,
+    Dictionary<string, bool>? Characters = null,
+    Dictionary<string, bool>? Categories = null,
+    bool? Icons = null,
+    Dictionary<string, bool>? Slots = null,
+    Dictionary<string, string>? DefaultVariants = null);
+
+// Crop is set when the variant was cropped from an uploaded image whose original is kept for re-cropping.
+internal sealed record ArtworkVariant(
+    string Id,
+    string Name,
+    bool Renamed = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CropParams? Crop = null);
+
+// Source is the original image's path relative to the app folder, with forward slashes.
+internal sealed record CropParams(string Source, double Zoom, double X, double Y, bool Partial)
+{
+    internal Framing ToFraming() => new(Zoom, X, Y);
+}
+
+// An uploaded image to keep beside the cropped texture, with the framing that produced it.
+internal sealed record CropUpload(byte[] Original, Framing Framing, bool Partial);
+
+// One thumbnail-strip entry: the bundled default (Name is null) or a catalog variant.
+// ImagePath is the editor-side PNG, stored in game orientation, so show it through Crop.Upright.
+// SourcePath and Crop are set only for a variant whose stored original image can be re-cropped.
+internal sealed record IconChoice(
+    string Id, string? Name, bool IsBundled, bool IsActive, string ImagePath, string? SourcePath = null, CropParams? Crop = null);
+
+internal enum SwitchState { On, Off, Partial }
+
+internal sealed record ArtworkCatalog(string Active, List<ArtworkVariant> Variants);
+
+internal sealed record SlotIssue(Slot Slot, string Reason);
+
+internal sealed record RestoreFailure(string Error);
+
+internal sealed record RestoreResult(int Restored, IReadOnlyList<RestoreFailure> Failures);
+
+internal sealed record TransactionEntry(string Target, string? Backup);
+
+internal sealed record TransactionJournal(int Version, List<TransactionEntry> Entries);
+
+[JsonSourceGenerationOptions(
+    PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower,
+    RespectNullableAnnotations = true,
+    RespectRequiredConstructorParameters = true,
+    WriteIndented = true)]
+[JsonSerializable(typeof(ModSwitches))]
+[JsonSerializable(typeof(SavedSwitches))]
+internal sealed partial class ModJson : JsonSerializerContext;
+
+// The original editor writes the catalog and journal as compact JSON.
+[JsonSourceGenerationOptions(
+    PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower,
+    RespectNullableAnnotations = true,
+    RespectRequiredConstructorParameters = true)]
+[JsonSerializable(typeof(ArtworkCatalog))]
+[JsonSerializable(typeof(TransactionJournal))]
+internal sealed partial class ModCompactJson : JsonSerializerContext;

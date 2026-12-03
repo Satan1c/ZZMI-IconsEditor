@@ -1,0 +1,70 @@
+using ZZMI.IconsEditor.Core;
+using ZZMI.IconsEditor.Localization;
+using Xunit;
+
+namespace ZZMI.IconsEditor.Tests;
+
+public sealed class PortablePathsTests : IDisposable
+{
+    private readonly string _root = Directory.CreateTempSubdirectory("zzmi-portable-").FullName;
+
+    public void Dispose() => Directory.Delete(_root, recursive: true);
+
+    [Fact]
+    public void Data_root_of_a_plain_folder_is_that_folder()
+    {
+        var folder = Path.Combine(_root, "app");
+
+        Assert.Equal(folder, AppPaths.ResolveDataRoot(folder + Path.DirectorySeparatorChar));
+    }
+
+    [Fact]
+    public void Data_root_of_a_mac_bundle_is_the_folder_holding_the_bundle()
+    {
+        var executable = Path.Combine(_root, "Apps", "Foo.app", "Contents", "MacOS");
+
+        Assert.Equal(Path.Combine(_root, "Apps"), AppPaths.ResolveDataRoot(executable));
+    }
+
+    [Fact]
+    public void Settings_round_trip_under_the_data_root()
+    {
+        new Appearance(_root).Select(Appearance.PlainId, persist: true);
+        var text = new Localizer(_root);
+
+        Assert.Equal(Appearance.PlainId, new Appearance(_root).Id);
+        Assert.Equal(Path.Combine(_root, "settings", "theme"), Directory.GetFiles(AppPaths.SettingsIn(_root)).Single());
+        Assert.Equal("en", text.Current.Id);
+    }
+
+    [Fact]
+    public void Reading_settings_creates_nothing()
+    {
+        _ = new Appearance(_root);
+        _ = new Localizer(_root);
+
+        Assert.Empty(Directory.GetFileSystemEntries(_root));
+    }
+
+    [Fact]
+    public void Refused_write_names_the_data_folder()
+    {
+        var blocked = Path.Combine(_root, "blocked");
+        File.WriteAllText(blocked, "not a folder");
+
+        var error = Assert.Throws<DataFolderNotWritableException>(
+            () => new Appearance(blocked).Select(Appearance.PlainId, persist: true));
+
+        Assert.Equal(blocked, error.Folder);
+    }
+
+    [Fact]
+    public void Lock_file_lives_in_the_mod_editor_folder()
+    {
+        using var mod = new ModFixture();
+
+        new ModFiles(mod.Root).Acquire().Dispose();
+
+        Assert.True(File.Exists(mod.PathOf("editor", ".lock")));
+    }
+}

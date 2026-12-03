@@ -1,0 +1,434 @@
+key,text
+appTitle,Clean Icon Editor Lite
+language,Language
+localOnly,Runs locally
+reloadSlots,Refresh
+ddsFormat,"DDS: {format}"
+ddsFormatHelp,"Change the format for future DDS writes."
+ddsBc1Title,"Enable BC1 compression?"
+ddsBc1Warning,"BC1 can save faster and produces smaller DDS files. It reduces alpha to fully transparent or fully opaque pixels and can reduce color quality. Existing DDS files stay as they are. Source PNGs are kept so you can regenerate BC3."
+characterLibrary,Agent library
+manageByCharacter,Choose an agent avatar
+overviewDescription,"Choose an agent and skin, crop an image inside the fixed frame, and save the matching avatar texture."
+charactersGroups,Agents
+skinForms,Avatar skins
+avatarSlots,Avatar slots
+searchCharacters,Search names or skins in any language
+characterFilters,Agent filters
+avatarNotice,Overview cards and the sidebar preview show the current MOD's actual textures for the selected category. Default images are included to help you get started. Zenless Zone Zero characters and related game assets are property of miHoYo.
+skinFilters,Choose skin
+selectionPortrait,Selection portrait
+avatarLocation,Avatar location
+noAvatarSelected,No avatar selected
+chooseCharacterToStart,Choose an agent from the library to begin
+importImage,Upload image
+loadFullImage,Load full image
+loadingFullImage,Loading full image…
+fullImageFailed,Could not load the full image
+avatarPreview,Avatar preview
+editorCanvas,Avatar texture canvas
+fixedOutput,Fixed-size export
+selectAvatarToStart,Choose an avatar to start
+avatarHints,Reframe the built-in default image inside the fixed frame
+selectionAvatarHint,1024 × 1024 square texture; the slanted outside area is saved as transparent pixels
+outputSettings,Output settings
+exactSize,Exact dimensions
+width,Width
+height,Height
+exactSizeHelp,"Export creates an RGBA PNG that exactly matches the avatar slot, so no manual resizing is needed."
+currentFile,Current file
+exportReplace,Confirm and replace this avatar
+exportNotice,Adjust the image and confirm in the crop window to overwrite the matching avatar file. Check your selection before confirming.
+resetCharacterDefaults,Restore this agent's defaults
+resetAllDefaults,Restore all defaults
+defaultNotice,Restore overwrites every slot for one agent or the entire MOD with the included default images.
+confirmResetCharacter,"Restore all avatar slots for {name} to the included defaults?
+
+This overwrites the matching texture files."
+confirmResetAll,"Restore all {count} avatar slots to the included defaults?
+
+This overwrites every avatar texture in this MOD."
+resettingCharacter,Restoring agent…
+resettingAll,Restoring all…
+characterResetDone,Restored {count} avatar slot(s) for {name}.
+allResetDone,Restored {count} avatar slots.
+resetFailed,Restore failed
+resetPartial,Restored {count} slot(s); {failed} failed.
+cropAndFocus,Crop and adjust focus
+closeCrop,Close crop window
+fixedCropArea,Fixed black-frame crop area
+imageToCrop,Image to crop
+cropHints,Drag to move · Scroll to zoom · Double-click to set focus
+cropFrameLabel,Crop focus area
+cropFrameHelp,"Use the arrow keys to move, plus or minus to zoom, Enter to replace, and Escape to close."
+outputSize,Output dimensions
+cropRatioNotice,The fixed frame matches the avatar slot ratio
+imageSize,Image size
+zoomOut,Zoom out
+zoomIn,Zoom in
+focusHorizontal,Focus X
+focusVertical,Focus Y
+centerFocus,Center focus
+resetImage,Reset image
+framingPasteInvalid,These framing settings are invalid or incomplete.
+cropTip,Content outside the category area is not exported. The slanted area outside the selection frame becomes transparent.
+allowPartialCrop,Allow partial overlap
+partialCropHelp,"Move the image freely beyond the frame, even completely outside. Uncovered areas inside the frame export as transparent pixels."
+cancel,Cancel
+confirmExport,"Confirm and replace this avatar?
+
+{file}
+{width} × {height} px"
+avatarBadge,Avatar
+filters.all,All agents
+filters.skins,Multiple skins
+agentKind,Agent
+noCharacters,No matching agents
+editCharacter,Edit avatar for {name}
+skinCount,{count} skins
+selectedMeta,{count} avatar skins
+skinTitle,{name} · avatar
+confirmSwitchCharacter,The current avatar has unsaved changes. Switch agents anyway?
+confirmSwitchSkin,The current avatar has unsaved changes. Switch skins anyway?
+confirmSwitchCategory,The current avatar has unsaved changes. Switch avatar categories anyway?
+categoryUnavailable,This agent has no {category} texture.
+confirmReload,The current avatar has unsaved changes. Reload the list anyway?
+notAMod,No default portraits were found in the app folder.
+defaultSkin,Default
+sourceImage,Source —
+sourceImageWithSize,Source {width} × {height} · {name}
+cannotReadSlotImage,Could not read the selected avatar image
+imageTooLarge,Images cannot exceed 40 MB
+cropFileHint,{name} · Drag the image inside the frame to set the focus
+cropSourceSize,Source {width} × {height}
+processing,Processing…
+cannotGenerateCrop,Could not generate the cropped image
+cropped,Cropped
+exporting,Exporting…
+exportFailed,Export failed
+saved,Saved {width} × {height} RGBA PNG
+currentImageReplacement,Current image replacement
+offUsesOriginal,"When off, the game shows the original texture"
+enableCharacter,Enable MOD replacements for {name}
+disableCharacter,Disable MOD replacements for {name}
+enableSlot,Enable this image replacement
+disableSlot,Disable this image replacement
+enableCategory,Enable all replacements in {category}
+disableCategory,Disable all replacements in {category}
+categoryEnabled,All replacements in {category} are enabled.
+categoryDisabled,All replacements in {category} are disabled; the game will use original textures.
+characterEnabled,MOD replacements enabled for {name}.
+characterDisabled,MOD replacements disabled for {name}; the game will use original textures.
+characterPartial,{name} has some image replacements disabled.
+slotEnabled,This image replacement is enabled.
+slotDisabled,This image replacement is disabled; the game will use the original texture.
+toggleFailed,Could not save the switch state
+modOff,MOD OFF
+partialOff,PART OFF
+savingSwitch,Saving…
+liteStartHint,Crop bundled artwork or upload your own image
+addArtwork,Add image
+nameArtwork,Name the new image
+renameArtwork,Rename
+deleteArtwork,Delete
+renameArtworkLabel,Rename {name}
+deleteArtworkLabel,Delete {name}
+confirmDeleteArtwork,Delete “{name}” from this skin?
+confirmDeleteActiveArtwork,Delete “{name}” from this skin? This skin will switch to the bundled image.
+bundledArtwork,Bundled
+editedArtwork,Edited
+artworkFailed,Could not load artwork options
+cannotReadImport,"Choose a readable PNG, JPEG or WebP image."
+guideButton,Guide
+closeGuide,Close guide
+categorySelectHelp,Angled portrait · 1024×1024
+guideStepOneTitle,1. Choose an agent and skin
+guideStepOne,"Open the icon mod's folder (the one with Select.ini), then choose an agent and skin. Each skin uses one image. The ON/OFF switch beside the sidebar category controls that entire category; turning it off restores original textures."
+guideStepTwoTitle,2. Crop an image
+guideStepTwo,"Use Upload image to choose a PNG, JPEG or WebP, or Load full image to open the bundled artwork. Drag to position and use the wheel or +/− to zoom."
+guideStepThreeTitle,3. Confirm replacement
+guideStepThree,Click Confirm and replace this avatar directly below the frame. The area outside the slanted selection mask becomes transparent automatically.
+guideTroubleshooting,Troubleshooting
+guideOwnership,Game characters and related assets are property of miHoYo.
+guideDone,Got it
+character.anby,Anby
+skin.anby.default,Default
+character.anton,Anton
+skin.anton.default,Default
+character.ben,Ben
+skin.ben.default,Default
+character.billy,Billy
+skin.billy.default,Default
+character.burnice,Burnice
+skin.burnice.default,Default
+character.caesar,Caesar
+skin.caesar.default,Default
+character.corin,Corin
+skin.corin.default,Default
+character.ellen,Ellen
+skin.ellen.default,Default
+skin.ellen.skin-1,Skin 1
+character.grace,Grace
+skin.grace.default,Default
+character.jane,Jane
+skin.jane.default,Default
+skin.jane.skin-1,Skin 1
+character.koleda,Koleda
+skin.koleda.default,Default
+character.lucy,Lucy
+skin.lucy.default,Default
+skin.lucy.skin-1,Skin 1
+character.lycaon,Lycaon
+skin.lycaon.default,Default
+character.nekomata,Nekomata
+skin.nekomata.default,Default
+character.nicole,Nicole
+skin.nicole.default,Default
+skin.nicole.skin-1,Skin 1
+character.piper,Piper
+skin.piper.default,Default
+character.qingyi,Qingyi
+skin.qingyi.default,Default
+character.rina,Rina
+skin.rina.default,Default
+character.seth,Seth
+skin.seth.default,Default
+character.soldier11,Soldier 11
+skin.soldier11.default,Default
+character.soukaku,Soukaku
+skin.soukaku.default,Default
+character.zhuyuan,Zhu Yuan
+skin.zhuyuan.default,Default
+character.yanagi,Yanagi
+skin.yanagi.default,Default
+character.lighter,Lighter
+skin.lighter.default,Default
+character.harumasa,Harumasa
+skin.harumasa.default,Default
+character.miyabi,Miyabi
+skin.miyabi.default,Default
+skin.miyabi.skin-1,Skin 1
+character.astra,Astra
+skin.astra.default,Default
+skin.astra.skin-1,Skin 1
+character.evelyn,Evelyn
+skin.evelyn.default,Default
+character.silver-soldier-anby,Silver Soldier - Anby
+skin.silver-soldier-anby.default,Default
+character.pulchra,Pulchra
+skin.pulchra.default,Default
+character.trigger,Trigger
+skin.trigger.default,Default
+character.vivian,Vivian
+skin.vivian.default,Default
+skin.vivian.skin-1,Skin 1
+character.hugo,Hugo
+skin.hugo.default,Default
+character.panyinhu,Pan Yinhu
+skin.panyinhu.default,Default
+skin.panyinhu.skin-1,Skin 1
+character.yixuan,Yixuan
+skin.yixuan.default,Default
+skin.yixuan.skin-1,Skin 1
+character.jufufu,Ju Fufu
+skin.jufufu.default,Default
+character.yuzuha,Yuzuha
+skin.yuzuha.default,Default
+skin.yuzuha.skin-1,Skin 1
+character.alice,Alice
+skin.alice.default,Default
+skin.alice.skin-1,Skin 1
+character.seed,Seed
+skin.seed.default,Default
+character.orphie,Orphie
+skin.orphie.default,Default
+character.lucia,Lucia
+skin.lucia.default,Default
+character.komanomanato,Komano Manato
+skin.komanomanato.default,Default
+skin.komanomanato.skin-1,Skin 1
+character.yidhari,Yidhari
+skin.yidhari.default,Default
+character.dialyn,Dialyn
+skin.dialyn.default,Default
+character.banyue,Banyue
+skin.banyue.default,Default
+character.yeshunguang,Ye Shunguang
+skin.yeshunguang.default,Default
+skin.yeshunguang.skin-1,Skin 1
+character.zhao,Zhao
+skin.zhao.default,Default
+character.sunna,Sunna
+skin.sunna.default,Default
+skin.sunna.skin-1,Skin 1
+skin.sunna.skin-2,Skin 2
+character.aria,Aria
+skin.aria.default,Default
+skin.aria.skin-1,Skin 1
+skin.aria.skin-2,Skin 2
+character.nangongyu,Nangong Yu
+skin.nangongyu.default,Default
+skin.nangongyu.skin-1,Skin 1
+skin.nangongyu.skin-2,Skin 2
+character.cissia,Cissia
+skin.cissia.default,Default
+character.promeia,Promeia
+skin.promeia.default,Default
+character.starlightbilly,Starlight - Billy
+skin.starlightbilly.default,Default
+character.velinaairgid,Velina
+skin.velinaairgid.default,Default
+skin.velinaairgid.skin-1,Skin 1
+character.pyrois-male,Pyrois - Male Lead
+skin.pyrois-male.default,Default
+character.pyrois-female,Pyrois - Female Lead
+skin.pyrois-female.default,Default
+character.normahollowell,Norma
+skin.normahollowell.default,Default
+character.remielle,Remielle
+skin.remielle.default,Default
+skin.remielle.skin-1,Skin 1
+skin.remielle.skin-2,Skin 2
+skin.remielle.skin-3,Skin 3
+character.sigrid,Sigrid
+skin.sigrid.default,Default
+skin.sigrid.skin-1,Skin 1
+character.claret,Claret
+skin.claret.default,Default
+character.roxy,Roxy
+skin.roxy.default,Default
+character.phoenix,Phoenix
+skin.phoenix.default,Default
+skin.phoenix.skin-1,The Illness Called Life
+skin.phoenix.skin-2,Daydream Complex
+character.severian,Severian
+skin.severian.default,Default
+skin.severian.skin-1,Solemnly Impeccable
+character.sunbringer,Sunbringer
+skin.sunbringer.default,Default
+skin.sunbringer.skin-1,Version 01
+character.robin,Robin
+skin.robin.default,Default
+skin.robin.skin-1,Version 01
+character.belle,Belle
+skin.belle.default,Default
+character.wise,Wise
+skin.wise.default,Default
+character.aria-robot,Aria Robot
+skin.aria-robot.default,Default
+allAgents,All agents
+multipleSkins,Multiple skins
+female,Female
+male,Male
+enablePortraits,Enable selection portraits
+theme,Theme
+installLanguage,Install language pack…
+languageManifest,Language pack manifest
+languageInstalled,Language installed
+languagePacks,Language packs
+portraitFilesHelp,Keep the default portraits in editor/defaults beside the app.
+importZip,Import ZIP…
+reviewZip,Review ZIP import
+applyImport,Import matched icons
+enableAgent,Enable agent
+enableImage,Enable image
+saveCrop,Save crop
+applyAllSkins,Apply to all skins
+noMatchingIcons,No compatible icons found.
+restoreBundled,Restore bundled image
+currentTexture,Current texture
+confirm,Confirm
+artwork,Artwork
+cropZoom,Zoom
+previousArtwork,Existing edit
+parkedArtwork,Saved edit
+zipSummary,{count} matched · {unmatched} unmatched overrides · {disabled} disabled INIs
+zipImported,Imported {count} icons.
+manageArtwork,Manage artwork
+enabledPortraits,{count} enabled portraits
+copyFraming,Copy framing
+pasteFraming,Paste framing
+framingCopied,Framing copied.
+framingPasteEmpty,Copy a framing first.
+framingSourceMismatch,The copied framing belongs to an image with different dimensions.
+framingPasted,Framing pasted.
+windowTitle,ZZMI Icons Editor
+headerTitle,ZZMI ICONS EDITOR
+themeStreet,Street
+themePlain,Plain
+operationFailed,Operation failed: {message}
+themeReadFailed,Could not read the saved theme: {message}
+issuesFound,Problems found ({count}): {details}
+languageRowUnknown,{key}: not a recognized message key.
+languagePlaceholders,{key}: placeholders differ from the English text.
+languageNotInstalled,Language pack '{id}' is not installed.
+languageFolderMismatch,The folder name must match the language ID.
+languageManifestInvalid,"The manifest needs a valid non-English ID, name and version."
+languageNoTranslations,The language pack contains no recognized translations.
+languageFileTooLarge,Language file is too large: {path}
+csvHeader,"Language CSV must start with a key,text header."
+csvRow,Every language CSV row needs a key and text.
+csvDuplicate,Duplicate language key: {key}
+csvQuote,Unexpected quote in a language CSV field.
+csvQuoted,Invalid quoted field in the language CSV.
+imageFileType,"PNG, JPEG, WebP"
+zipFileType,ZIP
+manifestFileType,manifest.json
+zipTooLarge,The ZIP exceeds {limit} MB.
+zipTooManyEntries,The ZIP contains more than {limit} entries.
+zipTooManyInis,The ZIP contains more than {limit} INI files.
+zipNoIni,The ZIP contains no INI files with texture mappings.
+zipHashInvalid,{path} [{section}]: Expected one eight-digit texture hash.
+zipConflict,"{hash}: Conflicting resources ({paths}). Skipped."
+zipDuplicate,{hash}: Duplicate references to {path}. Imported once.
+zipBatchTooLarge,The batch exceeds the {limit} MB texture budget.
+zipInvalidPath,Ignored invalid archive path: {path}
+zipDuplicatePath,Duplicate archive path: {path}
+zipMissingFile,"Missing, ambiguous or invalid archive file: {path}"
+zipInvalidSize,Invalid file size: {path}
+zipTrailingData,Unexpected data after {path}.
+zipResourceFilename,Resource {name} must declare exactly one filename.
+zipResourceBinding,Expected one image through a static resource binding.
+zipResourceMissing,Missing or ambiguous resource: {name}
+zipIniHeader,Invalid section header: {line}
+textureResize,Could not resize the replacement texture.
+textureEncode,Could not encode the replacement texture.
+textureUnsupported,Unsupported image data.
+textureFormat,"Only DDS, PNG, JPEG and WebP textures are supported."
+textureDecode,Could not decode the replacement image.
+ddsHeader,Invalid DDS header.
+ddsLayout,Only 2D block-compressed DDS textures are supported.
+ddsIncomplete,Incomplete DDS texture.
+ddsDx10,Only 2D DDS textures with one image are supported.
+ddsCompression,"Unsupported DDS compression. Use BC1, BC2, BC3 or BC7."
+textureDimensions,Texture dimensions must be between 1 and {limit} pixels.
+dataFolderNotWritable,"Cannot save settings in {folder} ({message}). Move the app to a folder you can write to."
+migrationIssues,{count} icon(s) could not be converted to DDS and keep the game texture for now. See Conversion problems.
+modConverted,Converted the mod to the new folder layout.
+modConvertedLeftovers,Converted the mod to the new folder layout. {count} unrecognised file(s) were left in place: {files}
+migrationDetails,Conversion problems
+imageUnreadable,"Choose a readable PNG, JPEG or WebP image."
+cropSourceMissing,This icon has no stored source image to re-crop.
+imageTooManyPixels,The image exceeds {limit} million pixels.
+imageDecodeFailed,Could not decode the image.
+artworkChanged,The active artwork changed. Refresh the selection and try again.
+artworkCatalogInvalid,The artwork catalog has invalid or duplicate variant IDs.
+artworkNameLength,Artwork names must contain 1 to {limit} characters.
+textureSize,Texture {slot} must be a {width} × {height} PNG.
+texturePngUnreadable,The texture is not a readable PNG.
+texturePngDecodeFailed,The texture PNG could not be decoded.
+customArtworkName,Custom {number}
+switchOn,ON
+switchOff,OFF
+switchPartial,PART
+skinCountOne,{count} skin
+back,Back
+skinsHeading,Skins
+iconsHeading,Icons
+editCrop,Edit crop
+editCropBundledTip,Select a custom icon to edit its crop. Bundled artwork has no uploaded image.
+editCropNoSourceTip,"This icon has no stored original image, so it cannot be re-cropped. Icons from a zip import or from older versions have none."
+zipSelectAll,Select all
+zipSelectNone,Select none
+zipSelectedCount,{selected} of {total} selected
+zipImportedPartly,Imported {count} icons; {deselected} deselected.

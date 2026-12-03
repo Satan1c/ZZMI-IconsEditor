@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>ZZMI.IconsEditor</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PublishAot>true</PublishAot>
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="tests/**" />
+    <None Remove="tests/**" />
+    <InternalsVisibleTo Include="ZZMI-IconsEditor.Tests" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.5" />
+    <PackageReference Include="Avalonia.Themes.Simple" Version="12.1.5" />
+    <EmbeddedResource Include="Text/en/messages.csv" LogicalName="ZZMI.IconsEditor.Text.en.messages.csv" />
+    <EmbeddedResource Include="Data/legacy-defaults.csv" LogicalName="ZZMI.IconsEditor.Data.legacy-defaults.csv" />
+    <EmbeddedResource Include="Data/selection-mask.png" LogicalName="ZZMI.IconsEditor.Data.selection-mask.png" />
+    <EmbeddedResource Include="Themes/street/colors.json" LogicalName="Themes.street.colors.json" />
+    <EmbeddedResource Include="Themes/street/shape.json" LogicalName="Themes.street.shape.json" />
+    <EmbeddedResource Include="Themes/street/fonts.json" LogicalName="Themes.street.fonts.json" />
+    <EmbeddedResource Include="Themes/plain/colors.json" LogicalName="Themes.plain.colors.json" />
+    <EmbeddedResource Include="Themes/plain/shape.json" LogicalName="Themes.plain.shape.json" />
+    <EmbeddedResource Include="Themes/plain/fonts.json" LogicalName="Themes.plain.fonts.json" />
+    <AvaloniaResource Include="Themes/street/fonts/*.ttf" />
+    <None Update="Themes/street/fonts/licenses/*.txt" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="editor/defaults/**/*.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
+    <PackageReference Include="BCnEncoder.Net" Version="2.3.0" />
+  </ItemGroup>
+</Project>

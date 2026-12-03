@@ -1,0 +1,81 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:ZZMI.IconsEditor.Controls"
+        x:Class="ZZMI.IconsEditor.ThemeStyles">
+
+	<!-- Every value is a Theme.* resource (see ThemeResources.cs), so a theme restyles the app without touching these files.
+	     Classes: .action .danger .title .heading (.page .brand) .muted .caption .error .panel .well .cropFrame .dialog .card .thumb .skin .tile .tileActions .tileAction; c|PillSwitch.
+	     ThemeStyles.cs adds the other files after this one, in this order. -->
+
+	<!-- Tooltips wait the theme's delay, and moving from one to the next does not skip it. -->
+	<Style Selector=":is(Control)">
+		<Setter Property="ToolTip.ShowDelay" Value="{DynamicResource Theme.Motion.TooltipDelay}" />
+		<Setter Property="ToolTip.BetweenShowDelay" Value="0" />
+	</Style>
+
+	<Style Selector="Window">
+		<Setter Property="Background" Value="{DynamicResource Theme.Ground}" />
+		<Setter Property="Foreground" Value="{DynamicResource Theme.Text}" />
+		<Setter Property="FontFamily" Value="{DynamicResource Theme.Font.Body}" />
+		<Setter Property="FontWeight" Value="{DynamicResource Theme.Weight.Body}" />
+	</Style>
+
+	<Style Selector="Window.dialog">
+		<Setter Property="Background" Value="{DynamicResource Theme.Surface}" />
+	</Style>
+
+	<!-- Text and surfaces -->
+
+	<Style Selector="TextBlock.title, TextBlock.heading">
+		<Setter Property="FontFamily" Value="{DynamicResource Theme.Font.Display}" />
+		<Setter Property="FontWeight" Value="{DynamicResource Theme.Weight.Display}" />
+		<Setter Property="FontStyle" Value="{DynamicResource Theme.Style.Display}" />
+		<Setter Property="Foreground" Value="{DynamicResource Theme.Selected}" />
+	</Style>
+
+	<Style Selector="TextBlock.heading">
+		<Setter Property="FontSize" Value="22" />
+	</Style>
+
+	<Style Selector="TextBlock.heading.page">
+		<Setter Property="FontSize" Value="30" />
+	</Style>
+
+	<Style Selector="TextBlock.heading.brand">
+		<Setter Property="FontSize" Value="44" />
+	</Style>
+
+	<Style Selector="TextBlock.caption">
+		<Setter Property="FontSize" Value="12" />
+	</Style>
+
+	<Style Selector="TextBlock.muted">
+		<Setter Property="Foreground" Value="{DynamicResource Theme.Dim}" />
+	</Style>
+
+	<Style Selector="TextBlock.error">
+		<Setter Property="Foreground" Value="{DynamicResource Theme.Alert}" />
+	</Style>
+
+	<Style Selector="Border.panel">
+		<Setter Property="Background" Value="{DynamicResource Theme.Surface}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource Theme.Ink}" />
+		<Setter Property="BorderThickness" Value="{DynamicResource Theme.Outline}" />
+		<Setter Property="CornerRadius" Value="{DynamicResource Theme.Radius}" />
+		<Setter Property="BoxShadow" Value="{DynamicResource Theme.Shadow}" />
+		<Setter Property="Padding" Value="16" />
+	</Style>
+
+	<Style Selector="Border.well">
+		<Setter Property="Background" Value="{DynamicResource Theme.Ground}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource Theme.Ink}" />
+		<Setter Property="BorderThickness" Value="{DynamicResource Theme.Outline}" />
+		<Setter Property="CornerRadius" Value="{DynamicResource Theme.SmallRadius}" />
+	</Style>
+
+	<Style Selector="Border.cropFrame">
+		<Setter Property="BorderBrush" Value="{DynamicResource Theme.Action}" />
+		<Setter Property="BorderThickness" Value="2" />
+	</Style>
+
+</Styles>
