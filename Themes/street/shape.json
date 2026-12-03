@@ -1,0 +1,10 @@
+{
+  "outline": 3,
+  "radius": 14,
+  "pills": true,
+  "shadow": 4,
+  "lift": 3,
+  "press": 3,
+  "controlHeight": 40,
+  "tooltipDelay": 1000
+}

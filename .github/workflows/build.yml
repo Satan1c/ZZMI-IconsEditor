@@ -1,0 +1,98 @@
+name: Build Native AOT
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build (${{ matrix.rid }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            rid: win-x64
+            out: publish/win-x64/
+          - runner: ubuntu-latest
+            rid: linux-x64
+            out: publish/linux-x64/
+    defaults:
+      run:
+        shell: bash
+    env:
+      RID: ${{ matrix.rid }}
+      OUT: ${{ matrix.out }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: 11.0.x
+      - name: Install Linux AOT toolchain
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang zlib1g-dev
+      - name: Test
+        if: matrix.rid == 'linux-x64'
+        run: dotnet test tests/ZZMI-IconsEditor.Tests
+      - name: Publish
+        run: dotnet publish ZZMI-IconsEditor.csproj -c Release -r "$RID" -o "$OUT"
+      - name: Remove debug symbols
+        run: find "$OUT" \( -name '*.dSYM' -o -name '*.pdb' -o -name '*.dbg' \) -prune -exec rm -rf {} +
+      - name: Add licenses
+        run: |
+          mkdir -p "$OUT/licenses"
+          cp Themes/street/fonts/licenses/*.txt "$OUT/licenses/"
+          if [[ -f LICENSE ]]; then cp LICENSE "$OUT/licenses/"; fi
+      - name: Set package version
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          else
+            echo "VERSION=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+          fi
+      - name: Package Windows zip
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist, package/ZZMI-IconsEditor | Out-Null
+          Copy-Item -Path "$env:OUT/*" -Destination package/ZZMI-IconsEditor -Recurse
+          Copy-Item -Path LICENSE -Destination package/ZZMI-IconsEditor
+          Compress-Archive -Path package/ZZMI-IconsEditor -DestinationPath "dist/ZZMI-IconsEditor-$env:VERSION-$env:RID.zip"
+      - name: Package Linux zip
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p dist package/ZZMI-IconsEditor
+          cp -R "$OUT"/. package/ZZMI-IconsEditor/
+          cp LICENSE package/ZZMI-IconsEditor/
+          (cd package && zip -qr "../dist/ZZMI-IconsEditor-$VERSION-$RID.zip" ZZMI-IconsEditor)
+      - name: Upload build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ZZMI-IconsEditor-${{ matrix.rid }}
+          path: dist/*.zip
+          if-no-files-found: error
+
+  language-check:
+    name: Check language packs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check language packs
+        run: python3 scripts/check-language-packs.py

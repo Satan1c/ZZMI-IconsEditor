@@ -1,0 +1,42 @@
+namespace ZZMI.IconsEditor.Core;
+
+internal sealed partial class ModWorkspace
+{
+    private const string DdsFormatFile = "dds-format";
+
+    internal DdsFormat GetDdsFormat()
+    {
+        using var access = _files.Acquire();
+        return ReadDdsFormat();
+    }
+
+    // Existing DDS files remain usable across preference changes, so only future writes use the new format.
+    internal void SetDdsFormat(DdsFormat format)
+    {
+        var bytes = format switch
+        {
+            DdsFormat.Bc1 => "bc1\n"u8.ToArray(),
+            DdsFormat.Bc3 => "bc3\n"u8.ToArray(),
+            _ => throw new ArgumentOutOfRangeException(nameof(format))
+        };
+
+        using var access = _files.Acquire();
+        _files.Write(new Dictionary<string, byte[]?> { [DdsFormatPath()] = bytes });
+    }
+
+    private DdsFormat ReadDdsFormat()
+    {
+        var path = DdsFormatPath();
+        if (!File.Exists(path))
+            return DdsFormat.Bc3;
+
+        return File.ReadAllText(path).Trim() switch
+        {
+            "bc1" => DdsFormat.Bc1,
+            "bc3" => DdsFormat.Bc3,
+            _ => throw new InvalidDataException("Invalid DDS format preference.")
+        };
+    }
+
+    private string DdsFormatPath() => _files.PathInside(ModLayout.EditorDirectory, DdsFormatFile);
+}

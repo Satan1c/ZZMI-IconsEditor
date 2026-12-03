@@ -1,0 +1,81 @@
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Platform.Storage;
+using ZZMI.IconsEditor.Core;
+using ZZMI.IconsEditor.Views;
+
+namespace ZZMI.IconsEditor;
+
+// Icon operations on the skin shown in the editor.
+internal sealed partial class EditorWindow
+{
+    private const string PreviousArtwork = ModWorkspace.PreviousVariant;
+    private const string ParkedArtwork = ModWorkspace.ParkedVariant;
+
+    // Every change passes the id it saw as active, so Core rejects it if the catalog changed meanwhile.
+    private string? ExpectedIcon => editorData?.Active.Id;
+
+    public string IconLabel(IconChoice choice) => (choice.Id, choice.Name) switch
+    {
+        (_, null) => L("bundledArtwork"),
+        (PreviousArtwork, ModWorkspace.PreviousVariantName) => L("previousArtwork", choice.Name),
+        (ParkedArtwork, ModWorkspace.ParkedVariantName) => L("parkedArtwork", choice.Name),
+        _ => choice.Name
+    };
+
+    public Task ActivateIcon(Slot item, IconChoice choice) => choice.IsActive
+        ? Task.CompletedTask
+        : ChangeIcons(item, current => current.ActivateArtwork(item, choice.Id, ExpectedIcon));
+
+    public Task RestoreBundled(Slot item) => ChangeIcons(item, current =>
+        current.ActivateArtwork(item, ModWorkspace.Bundled, ExpectedIcon));
+
+    public Task RenameIcon(Slot item, IconChoice choice) => Run(async () =>
+    {
+        var name = await AskName(L("renameArtwork"), IconLabel(choice));
+        if (name is not null)
+            await ChangeIconsNow(item, current => current.RenameArtwork(item, choice.Id, name, ExpectedIcon));
+    });
+
+    public Task DeleteIcon(Slot item, IconChoice choice) => Run(async () =>
+    {
+        var prompt = text.Format(choice.IsActive ? "confirmDeleteActiveArtwork" : "confirmDeleteArtwork", ("name", IconLabel(choice)));
+        if (await Confirm(L("deleteArtwork"), prompt))
+            await ChangeIconsNow(item, current => current.DeleteArtwork(item, choice.Id, ExpectedIcon));
+    });
+
+    public Task AddIcon(Slot item) => RunWithFile(L("importImage"),
+        FileType("imageFileType", "*.png", "*.jpg", "*.jpeg", "*.webp"), path => EditCrop(item, agent!, path, bundled: false));
+
+    public Task LoadFullImage(Agent owner, Slot item, string path) => Run(() => EditCrop(item, owner, path, bundled: true));
+
+    public Task ResetCharacter(Agent owner) => Restore(SlotsFor(owner).ToArray(), all: false);
+
+    private Task ChangeIcons(Slot item, Func<ModWorkspace, ArtworkCatalog> change) => Run(() => ChangeIconsNow(item, change));
+
+    private async Task ChangeIconsNow(Slot item, Func<ModWorkspace, ArtworkCatalog> change)
+    {
+        var current = workspace!;
+        await Task.Run(() => change(current));
+        ForgetThumbnails();
+    }
+
+    // Keys already carry the file timestamp, so this only frees entries a rewrite made unreachable.
+    private void ForgetThumbnails()
+    {
+        if (editorData is { } shown)
+            thumbnails.Invalidate(shown.ThumbPaths);
+    }
+
+    private void AllowImageDrop(Control target)
+    {
+        DragDrop.SetAllowDrop(target, true);
+        target.AddHandler(DragDrop.DragOverEvent, (_, e) =>
+            e.DragEffects = slot is not null && !busy ? DragDropEffects.Copy : DragDropEffects.None);
+        target.AddHandler(DragDrop.DropEvent, async (_, e) =>
+        {
+            if (slot is { } item && !busy && e.DataTransfer.TryGetFiles()?.FirstOrDefault()?.TryGetLocalPath() is { } path)
+                await Run(() => EditCrop(item, agent!, path, bundled: false));
+        });
+    }
+}

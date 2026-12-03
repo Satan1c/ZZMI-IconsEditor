@@ -1,0 +1,188 @@
+using System.Text.Json;
+
+namespace ZZMI.IconsEditor.Core;
+
+internal sealed partial class ModFiles
+{
+    private const int JournalVersion = 1;
+
+    // Copies are streamed from existing files, so moving large folders never holds them in memory.
+    internal void Write(IReadOnlyDictionary<string, byte[]?> updates, IReadOnlyDictionary<string, string>? copies = null)
+    {
+        copies ??= new Dictionary<string, string>();
+        if (updates.Count == 0 && copies.Count == 0)
+            return;
+
+        Directory.CreateDirectory(_work);
+        var entries = new List<TransactionEntry>();
+        var staged = new Dictionary<string, string>();
+        try
+        {
+            StageUpdates(updates, copies, entries, staged);
+            Commit(entries, staged);
+        }
+        catch (Exception failure)
+        {
+            RollBack(failure);
+            throw;
+        }
+        finally
+        {
+            Cleanup(entries, staged);
+        }
+    }
+
+    private void StageUpdates(
+        IReadOnlyDictionary<string, byte[]?> updates, IReadOnlyDictionary<string, string> copies,
+        List<TransactionEntry> entries, Dictionary<string, string> staged)
+    {
+        foreach (var (destination, bytes) in updates)
+            StageEntry(destination, bytes is null ? null : target => Stage(target, bytes), entries, staged);
+
+        foreach (var (destination, source) in copies)
+            StageEntry(destination, target => StageCopy(target, source), entries, staged);
+    }
+
+    private void StageEntry(string destination, Func<string, string>? stage, List<TransactionEntry> entries, Dictionary<string, string> staged)
+    {
+        var target = PathInside(destination);
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+
+        var backup = Backup(target, entries.Count);
+        entries.Add(new(target, backup));
+        if (stage is not null)
+            staged.Add(target, stage(target));
+    }
+
+    private void Commit(List<TransactionEntry> entries, Dictionary<string, string> staged)
+    {
+        var journal = JsonSerializer.SerializeToUtf8Bytes(
+            new TransactionJournal(JournalVersion, entries), ModCompactJson.Default.TransactionJournal);
+        Replace(_journal, journal);
+
+        foreach (var entry in entries)
+        {
+            if (staged.TryGetValue(entry.Target, out var temporary))
+                File.Move(temporary, entry.Target, overwrite: true);
+            else
+                File.Delete(entry.Target);
+        }
+
+        File.Delete(_journal);
+    }
+
+    // A failed rollback keeps the journal, so the next open retries it; the caller still sees both errors.
+    private void RollBack(Exception failure)
+    {
+        try
+        {
+            Recover();
+        }
+        catch (Exception recovery)
+        {
+            throw new IOException($"{failure.Message} Restoring the previous files also failed: {recovery.Message}", recovery);
+        }
+    }
+
+    private void Cleanup(List<TransactionEntry> entries, Dictionary<string, string> staged)
+    {
+        foreach (var temporary in staged.Values)
+            File.Delete(temporary);
+
+        if (!File.Exists(_journal))
+            DeleteBackups(entries);
+    }
+
+    private string? Backup(string target, int index)
+    {
+        if (!File.Exists(target))
+            return null;
+
+        var path = PathInside(_work, $"backup-{index}");
+        File.Copy(target, path, overwrite: true);
+        return path;
+    }
+
+    private void Recover()
+    {
+        if (!File.Exists(_journal))
+            return;
+
+        // Use the original editor's journal format so either editor can recover an interrupted write.
+        var journal = JsonSerializer.Deserialize(File.ReadAllBytes(_journal), ModCompactJson.Default.TransactionJournal);
+        if (journal?.Version != JournalVersion || journal.Entries.Any(entry => entry is null))
+            throw new InvalidDataException("Unsupported mod transaction journal.");
+
+        foreach (var entry in Enumerable.Reverse(journal.Entries))
+        {
+            var target = PathInside(entry.Target);
+            if (entry.Backup is null)
+                File.Delete(target);
+            else
+                Replace(target, File.ReadAllBytes(BackupPath(entry.Backup)));
+        }
+
+        File.Delete(_journal);
+        DeleteBackups(journal.Entries);
+    }
+
+    private string BackupPath(string path)
+    {
+        var backup = PathInside(path);
+        if (!string.Equals(Path.GetDirectoryName(backup), _work, _pathComparison))
+            throw new InvalidDataException($"Backup outside the transaction directory: {path}");
+
+        return backup;
+    }
+
+    private void DeleteBackups(IEnumerable<TransactionEntry> entries)
+    {
+        foreach (var entry in entries)
+        {
+            if (entry.Backup is not null)
+                File.Delete(BackupPath(entry.Backup));
+        }
+
+        if (Directory.Exists(_work) && !Directory.EnumerateFileSystemEntries(_work).Any())
+            Directory.Delete(_work);
+    }
+
+    private static void Replace(string target, byte[] bytes)
+    {
+        var temporary = Stage(target, bytes);
+        try
+        {
+            File.Move(temporary, target, overwrite: true);
+        }
+        finally
+        {
+            File.Delete(temporary);
+        }
+    }
+
+    private static string Stage(string target, byte[] bytes) => StageWith(target, stream => stream.Write(bytes));
+
+    private static string StageCopy(string target, string source) =>
+        StageWith(target, stream =>
+        {
+            using var input = File.OpenRead(source);
+            input.CopyTo(stream);
+        });
+
+    private static string StageWith(string target, Action<FileStream> fill)
+    {
+        var temporary = Path.Combine(Path.GetDirectoryName(target)!, $".icon-{Guid.NewGuid():N}.tmp");
+        try
+        {
+            using var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write);
+            fill(stream);
+            stream.Flush(flushToDisk: true);
+            return temporary;
+        }
+        catch
+        {
+            File.Delete(temporary);
+            throw;
+        }
+    }
+}

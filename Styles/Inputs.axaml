@@ -1,0 +1,105 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ZZMI.IconsEditor.InputStyles">
+
+	<!-- Fields -->
+
+	<Style Selector="TextBox, ComboBox">
+		<Setter Property="Background" Value="{DynamicResource Theme.Raised}" />
+		<Setter Property="CornerRadius" Value="{DynamicResource Theme.SmallRadius}" />
+		<Setter Property="BorderThickness" Value="{DynamicResource Theme.Outline}" />
+		<Setter Property="MinHeight" Value="{DynamicResource Theme.ControlHeight}" />
+		<Setter Property="Padding" Value="10,4" />
+	</Style>
+
+	<Style Selector="TextBox">
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+	</Style>
+
+	<Style Selector="TextBox:focus /template/ Border#border, ComboBox:focus-visible /template/ Border#border, ComboBox:dropdownopen /template/ Border#border">
+		<Setter Property="BorderBrush" Value="{DynamicResource Theme.Focus}" />
+	</Style>
+
+	<!-- Simple's template sets the box size and corner radius as local values, which styles cannot override. -->
+	<Style Selector="CheckBox">
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border Background="Transparent"
+				        CornerRadius="{TemplateBinding CornerRadius}">
+					<Grid ColumnDefinitions="Auto,*">
+						<Border Name="border"
+						        Width="22" Height="22"
+						        VerticalAlignment="Center"
+						        Background="{DynamicResource Theme.Ground}"
+						        BorderBrush="{DynamicResource Theme.Ink}"
+						        BorderThickness="{DynamicResource Theme.Outline}"
+						        CornerRadius="6">
+							<Panel>
+								<Path Name="checkMark"
+								      Width="12" Height="10"
+								      HorizontalAlignment="Center" VerticalAlignment="Center"
+								      Stretch="Uniform"
+								      Data="M 0 5 L 1.5 3.5 L 4 6 L 9.5 0.5 L 11 2 L 4 9 Z"
+								      Fill="{DynamicResource Theme.OnAccent}"
+								      IsVisible="False" />
+								<Rectangle Name="indeterminateMark"
+								           Width="10" Height="3"
+								           HorizontalAlignment="Center" VerticalAlignment="Center"
+								           Fill="{DynamicResource Theme.OnAccent}"
+								           IsVisible="False" />
+							</Panel>
+						</Border>
+						<ContentPresenter Name="PART_ContentPresenter"
+						                  Grid.Column="1"
+						                  Margin="{TemplateBinding Padding}"
+						                  VerticalAlignment="Center"
+						                  Content="{TemplateBinding Content}"
+						                  ContentTemplate="{TemplateBinding ContentTemplate}"
+						                  RecognizesAccessKey="True" />
+					</Grid>
+				</Border>
+			</ControlTemplate>
+		</Setter>
+	</Style>
+
+	<Style Selector="CheckBox:checked /template/ Border#border, CheckBox:indeterminate /template/ Border#border">
+		<Setter Property="Background" Value="{DynamicResource Theme.Action}" />
+	</Style>
+
+	<Style Selector="CheckBox:checked /template/ Path#checkMark, CheckBox:indeterminate /template/ Rectangle#indeterminateMark">
+		<Setter Property="IsVisible" Value="True" />
+	</Style>
+
+	<Style Selector="CheckBox:disabled">
+		<Setter Property="Opacity" Value="0.5" />
+	</Style>
+
+	<Style Selector="CheckBox:not(:disabled):pointerover /template/ Border#border">
+		<Setter Property="BorderBrush" Value="{DynamicResource Theme.Selected}" />
+	</Style>
+
+	<Style Selector="CheckBox:not(:disabled):pressed /template/ Border#border">
+		<Setter Property="BorderBrush" Value="{DynamicResource Theme.Action}" />
+	</Style>
+
+	<Style Selector="CheckBox:focus-visible /template/ Border#border">
+		<Setter Property="BorderBrush" Value="{DynamicResource Theme.Focus}" />
+	</Style>
+
+	<Style Selector="Slider /template/ Border#TrackBackground">
+		<Setter Property="Height" Value="10" />
+		<Setter Property="Background" Value="{DynamicResource Theme.Ground}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource Theme.Ink}" />
+		<Setter Property="BorderThickness" Value="{DynamicResource Theme.Outline}" />
+		<Setter Property="CornerRadius" Value="999" />
+	</Style>
+
+	<Style Selector="Slider /template/ Thumb#thumb /template/ Ellipse">
+		<Setter Property="Width" Value="18" />
+		<Setter Property="Height" Value="18" />
+		<Setter Property="Fill" Value="{DynamicResource Theme.Selected}" />
+		<Setter Property="Stroke" Value="{DynamicResource Theme.Ink}" />
+		<Setter Property="StrokeThickness" Value="{DynamicResource Theme.OutlineWidth}" />
+	</Style>
+
+</Styles>

@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/tests/">
+    <Project Path="tests/ZZMI-IconsEditor.Tests/ZZMI-IconsEditor.Tests.csproj" />
+  </Folder>
+  <Project Path="ZZMI-IconsEditor.csproj" />
+</Solution>

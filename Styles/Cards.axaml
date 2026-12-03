@@ -1,0 +1,89 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ZZMI.IconsEditor.CardStyles">
+
+	<!-- Library cards, skin rows and icon tiles -->
+
+	<Style Selector="Border.thumb">
+		<Setter Property="Background" Value="{DynamicResource Theme.Raised}" />
+		<Setter Property="CornerRadius" Value="{DynamicResource Theme.SmallRadius}" />
+		<Setter Property="ClipToBounds" Value="True" />
+	</Style>
+
+	<Style Selector="Border.card, Border.skin">
+		<Setter Property="Background" Value="{DynamicResource Theme.Surface}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource Theme.Ink}" />
+		<Setter Property="BorderThickness" Value="{DynamicResource Theme.Outline}" />
+		<Setter Property="CornerRadius" Value="{DynamicResource Theme.Radius}" />
+		<Setter Property="Padding" Value="10" />
+	</Style>
+
+	<Style Selector="Border.card">
+		<Setter Property="BoxShadow" Value="{DynamicResource Theme.Shadow}" />
+	</Style>
+
+	<Style Selector="Border.skin">
+		<Setter Property="CornerRadius" Value="{DynamicResource Theme.SmallRadius}" />
+		<Setter Property="Padding" Value="8" />
+	</Style>
+
+	<Style Selector="Border.card:pointerover, Border.skin:pointerover">
+		<Setter Property="Background" Value="{DynamicResource Theme.Raised}" />
+	</Style>
+
+	<Style Selector="Border.card:pointerover">
+		<Setter Property="BoxShadow" Value="{DynamicResource Theme.ShadowLift}" />
+	</Style>
+
+	<Style Selector="Border.skin.selected">
+		<Setter Property="BorderBrush" Value="{DynamicResource Theme.Selected}" />
+		<Setter Property="Background" Value="{DynamicResource Theme.Raised}" />
+	</Style>
+
+	<Style Selector="Border.card:focus-visible, Border.skin:focus-visible, Border.tile:focus-visible">
+		<Setter Property="BorderBrush" Value="{DynamicResource Theme.Focus}" />
+	</Style>
+
+	<Style Selector="Border.card.off Image, Border.skin.off Image">
+		<Setter Property="Opacity" Value="0.4" />
+	</Style>
+
+	<Style Selector="Border.tile">
+		<Setter Property="Background" Value="{DynamicResource Theme.Raised}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource Theme.Ink}" />
+		<Setter Property="BorderThickness" Value="{DynamicResource Theme.Outline}" />
+		<Setter Property="CornerRadius" Value="{DynamicResource Theme.SmallRadius}" />
+		<Setter Property="ClipToBounds" Value="True" />
+	</Style>
+
+	<Style Selector="Border.tile:pointerover">
+		<Setter Property="BorderBrush" Value="{DynamicResource Theme.Selected}" />
+	</Style>
+
+	<Style Selector="Border.tile.add">
+		<Setter Property="Background" Value="{DynamicResource Theme.Surface}" />
+	</Style>
+
+	<Style Selector="Border.tile.add TextBlock">
+		<Setter Property="Foreground" Value="{DynamicResource Theme.Dim}" />
+	</Style>
+
+	<Style Selector="Border.tile.active">
+		<Setter Property="BorderBrush" Value="{DynamicResource Theme.Action}" />
+		<Setter Property="BorderThickness" Value="4" />
+	</Style>
+
+	<Style Selector="TextBlock.active">
+		<Setter Property="Foreground" Value="{DynamicResource Theme.Action}" />
+		<Setter Property="FontWeight" Value="{DynamicResource Theme.Weight.Button}" />
+	</Style>
+
+	<Style Selector="StackPanel.tileActions">
+		<Setter Property="IsVisible" Value="False" />
+	</Style>
+
+	<Style Selector="Border.tile:pointerover StackPanel.tileActions, Border.tile:focus-within StackPanel.tileActions">
+		<Setter Property="IsVisible" Value="True" />
+	</Style>
+
+</Styles>

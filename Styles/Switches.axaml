@@ -1,0 +1,74 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:ZZMI.IconsEditor.Controls"
+        x:Class="ZZMI.IconsEditor.SwitchStyles">
+
+	<!-- The switch: the knob sits right when on, left when off and between them when partial. -->
+
+	<Style Selector="c|PillSwitch">
+		<Setter Property="Width" Value="100" />
+		<Setter Property="Height" Value="28" />
+		<Setter Property="FontSize" Value="12" />
+		<Setter Property="FontWeight" Value="{DynamicResource Theme.Weight.Button}" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border Name="PART_Track" CornerRadius="999" Padding="2"
+				        BorderBrush="{DynamicResource Theme.Ink}"
+				        BorderThickness="{DynamicResource Theme.Outline}">
+					<Grid>
+						<TextBlock Name="PART_Label" Text="{TemplateBinding Text}" VerticalAlignment="Center" />
+						<Border Name="PART_Knob" Width="20" Height="20" CornerRadius="999" HorizontalAlignment="Left"
+						        Background="{DynamicResource Theme.Paper}" />
+					</Grid>
+				</Border>
+			</ControlTemplate>
+		</Setter>
+	</Style>
+
+	<Style Selector="c|PillSwitch:on /template/ Border#PART_Track">
+		<Setter Property="Background" Value="{DynamicResource Theme.Action}" />
+	</Style>
+
+	<Style Selector="c|PillSwitch:on /template/ Border#PART_Knob">
+		<Setter Property="HorizontalAlignment" Value="Right" />
+	</Style>
+
+	<Style Selector="c|PillSwitch:on /template/ TextBlock#PART_Label">
+		<Setter Property="Foreground" Value="{DynamicResource Theme.OnAccent}" />
+		<Setter Property="HorizontalAlignment" Value="Left" />
+		<Setter Property="Margin" Value="10,0,0,0" />
+	</Style>
+
+	<Style Selector="c|PillSwitch:off /template/ Border#PART_Track">
+		<Setter Property="Background" Value="{DynamicResource Theme.Off}" />
+	</Style>
+
+	<Style Selector="c|PillSwitch:off /template/ TextBlock#PART_Label">
+		<Setter Property="Foreground" Value="{DynamicResource Theme.Text}" />
+		<Setter Property="HorizontalAlignment" Value="Right" />
+		<Setter Property="Margin" Value="0,0,10,0" />
+	</Style>
+
+	<Style Selector="c|PillSwitch:partial /template/ Border#PART_Track">
+		<Setter Property="Background" Value="{DynamicResource Theme.Selected}" />
+	</Style>
+
+	<Style Selector="c|PillSwitch:partial /template/ Border#PART_Knob">
+		<Setter Property="Margin" Value="20,0,0,0" />
+	</Style>
+
+	<Style Selector="c|PillSwitch:partial /template/ TextBlock#PART_Label">
+		<Setter Property="Foreground" Value="{DynamicResource Theme.OnAccent}" />
+		<Setter Property="HorizontalAlignment" Value="Right" />
+		<Setter Property="Margin" Value="0,0,6,0" />
+	</Style>
+
+	<Style Selector="c|PillSwitch:focus-visible /template/ Border#PART_Track">
+		<Setter Property="BorderBrush" Value="{DynamicResource Theme.Focus}" />
+	</Style>
+
+	<Style Selector="c|PillSwitch:disabled">
+		<Setter Property="Opacity" Value="0.5" />
+	</Style>
+
+</Styles>
