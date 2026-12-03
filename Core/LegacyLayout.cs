@@ -18,13 +18,13 @@ internal static class LegacyLayout
     internal static string[] Default(Slot slot)
     {
         var variant = slot.AgentId == ModWorkspace.PyroisFemale ? new[] { "variants", "pyrois", "female" } : [];
-        return [EditorDirectory, "defaults", .. variant, Category, AssetsDirectory, $"{slot.Name}.png"];
+        return [EditorDirectory, "defaults", .. variant, .. Png(slot.LegacyName!)];
     }
 
-    internal static string[] Png(Slot slot) => [Category, AssetsDirectory, $"{slot.Name}.png"];
+    internal static string[] Png(string name) => [Category, AssetsDirectory, $"{name}.png"];
 
     // The key the old state file used for a slot.
-    internal static string SlotKey(Slot slot) => $"{Category}/{AssetsDirectory}/{slot.Name}.png";
+    internal static string SlotKey(string name) => $"{Category}/{AssetsDirectory}/{name}.png";
 
     internal static bool IsMod(string root) =>
         File.Exists(Path.Combine(root, Category, IniFile)) || Directory.Exists(Path.Combine(root, EditorDirectory));

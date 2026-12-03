@@ -5,21 +5,29 @@ internal static class LegacyDefaults
     // Only older numbered filenames need this mapping. Named defaults carry their own identity.
     private const string CompatibilityResource = "ZZMI.IconsEditor.Data.legacy-defaults.csv";
 
-    internal static IEnumerable<(Slot Slot, bool IsFlat)> Discover(ModFiles files, bool legacy, ILookup<string, Slot> namedSlots)
+    private static readonly Lazy<IReadOnlyDictionary<string, Slot>> Known = new(() =>
+        ReadKnownSlots().ToDictionary(slot => slot.Key, StringComparer.OrdinalIgnoreCase));
+
+    internal static Slot WithAlias(Slot slot)
+    {
+        if (slot.LegacyName is null && Known.Value.TryGetValue(slot.Key, out var known) && SamePortrait(slot, known))
+            return slot with { LegacyAlias = known.LegacyName };
+
+        return slot;
+    }
+
+    internal static bool SamePortrait(Slot left, Slot right) =>
+        left.Key == right.Key && left.Gender == right.Gender && left.Hash == right.Hash;
+
+    internal static IEnumerable<(Slot Slot, bool IsFlat)> Discover(
+        ModFiles files, bool legacy, IReadOnlyDictionary<string, Slot> namedSlots)
     {
         var flat = files.PathInside(ModLayout.Defaults);
         if (!legacy && (!Directory.Exists(flat) || !Directory.EnumerateFiles(flat).Any(DefaultIcons.IsPng)))
             yield break;
 
-        using var stream = typeof(LegacyDefaults).Assembly.GetManifestResourceStream(CompatibilityResource)
-            ?? throw new InvalidOperationException("The legacy icon mappings are missing.");
-        using var reader = new StreamReader(stream);
-
-        while (reader.ReadLine() is { } line)
+        foreach (var slot in Known.Value.Values)
         {
-            var fields = line.Split(',');
-            var (name, hash, gender, agent, skin) = (fields[0], fields[1], fields[2], fields[3], fields[4]);
-            var slot = new Slot(name, hash, agent, skin, 0, 0, DefaultIcons.ParseCrop(fields[5]), Gender: gender);
             var flatPath = files.PathInside(ModLayout.FlatDefault(slot));
             var legacyPath = legacy ? files.PathInside(LegacyLayout.Default(slot)) : null;
             var hasFlat = File.Exists(flatPath);
@@ -27,21 +35,37 @@ internal static class LegacyDefaults
             if (!hasFlat && !hasLegacy)
                 continue;
 
-            if (namedSlots[name].FirstOrDefault() is { } named)
+            if (namedSlots.TryGetValue(slot.Key, out var named))
             {
-                if (named.Hash != hash || named.AgentId != agent || named.SkinId != skin)
-                    throw new InvalidDataException($"Conflicting default icon slot: {name}");
+                if (!SamePortrait(named, slot))
+                    throw new InvalidDataException($"Conflicting default icon slot: {slot.Key}");
 
                 continue;
             }
 
             if (hasFlat && hasLegacy)
-                throw new InvalidDataException($"Duplicate default icon slot: {name}");
+                throw new InvalidDataException($"Duplicate default icon slot: {slot.Key}");
+
+            var discovered = DefaultIcons.SizeFromPng(slot, hasFlat ? flatPath : legacyPath!);
+            yield return (discovered, hasFlat);
+        }
+    }
+
+    private static IEnumerable<Slot> ReadKnownSlots()
+    {
+        using var stream = typeof(LegacyDefaults).Assembly.GetManifestResourceStream(CompatibilityResource)
+            ?? throw new InvalidOperationException("The legacy icon mappings are missing.");
+        using var reader = new StreamReader(stream);
+
+        while (reader.ReadLine() is { } line)
+        {
+            var fields = line.Split(',');
+            var (name, hash, gender, agent) = (fields[0], fields[1], fields[2], fields[3]);
+            var skin = DefaultIcons.NormalizeSkinId(fields[4]);
 
             var crop = fields[5].Length == 0 ? "" : $".{fields[5]}";
-            var defaultFile = Path.Combine(gender, agent, skin, $"{name}.{hash}{crop}.png");
-            var discovered = DefaultIcons.SizeFromPng(slot with { DefaultFile = defaultFile }, hasFlat ? flatPath : legacyPath!);
-            yield return (discovered, hasFlat);
+            var defaultFile = Path.Combine(gender, agent, skin, $"{skin}.{hash.ToLowerInvariant()}{crop}.png");
+            yield return new Slot(name, hash, agent, skin, 0, 0, DefaultIcons.ParseCrop(fields[5]), defaultFile, gender, name);
         }
     }
 

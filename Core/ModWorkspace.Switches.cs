@@ -48,9 +48,9 @@ internal sealed partial class ModWorkspace
     {
         var state = new ModSwitches(
             CurrentSwitchSchema,
-            Agents.ToDictionary(agent => agent.Id, _ => true, StringComparer.Ordinal),
+            Agents.ToDictionary(agent => agent.Id, _ => true, StringComparer.OrdinalIgnoreCase),
             true,
-            Slots.ToDictionary(slot => slot.Key, _ => true, StringComparer.Ordinal));
+            Slots.ToDictionary(slot => slot.Key, _ => true, StringComparer.OrdinalIgnoreCase));
 
         var path = SavedStatePath();
         if (System.IO.File.Exists(path))
@@ -70,8 +70,17 @@ internal sealed partial class ModWorkspace
     private static bool? SavedSlot(SavedSwitches saved, Slot slot)
     {
         var slots = saved.Slots;
-        if (slots is not null && (slots.TryGetValue(slot.Key, out var value) || slots.TryGetValue(LegacyLayout.SlotKey(slot), out value)))
+        if (slots is null)
+            return null;
+
+        if (slots.TryGetValue(slot.Key, out var value))
             return value;
+
+        if (slot.LegacyName is { } alias &&
+            (slots.TryGetValue(alias, out value) || slots.TryGetValue(LegacyLayout.SlotKey(alias), out value)))
+        {
+            return value;
+        }
 
         return null;
     }
@@ -208,7 +217,7 @@ internal sealed partial class ModWorkspace
             state = state with
             {
                 Characters = KeepDormantSwitches(state.Characters, saved.Characters),
-                Slots = KeepDormantSwitches(state.Slots, saved.Slots)
+                Slots = KeepDormantSwitches(state.Slots, saved.Slots, MigratedSlotKeys())
             };
         }
 
@@ -216,13 +225,31 @@ internal sealed partial class ModWorkspace
     }
 
     private static Dictionary<string, bool> KeepDormantSwitches(
-        Dictionary<string, bool> current, Dictionary<string, bool>? saved)
+        Dictionary<string, bool> current, Dictionary<string, bool>? saved, HashSet<string>? migrated = null)
     {
-        var result = new Dictionary<string, bool>(current, StringComparer.Ordinal);
+        var result = new Dictionary<string, bool>(current, current.Comparer);
         foreach (var (key, value) in saved ?? [])
-            result.TryAdd(key, value);
+        {
+            if (migrated?.Contains(key) != true)
+                result.TryAdd(key, value);
+        }
 
         return result;
+    }
+
+    private HashSet<string> MigratedSlotKeys()
+    {
+        var keys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var slot in Slots)
+        {
+            if (slot.IsNamed && slot.LegacyName is { } alias)
+            {
+                keys.Add(alias);
+                keys.Add(LegacyLayout.SlotKey(alias));
+            }
+        }
+
+        return keys;
     }
 
     private byte[] BuildIni(ModSwitches state, IReadOnlyList<SlotIssue> issues)
@@ -233,7 +260,10 @@ internal sealed partial class ModWorkspace
         var enabled = Slots.Where(slot => state.IsEnabled(slot) && !missing.Contains(slot.Key)).ToArray();
         var ini = new StringBuilder("namespace = CleanIconPack\n");
         foreach (var slot in enabled)
-            ini.Append(CultureInfo.InvariantCulture, $"\n[TextureOverride{slot.Resource["Resource".Length..]}]\nhash = {slot.Hash.ToLowerInvariant()}\nthis = {slot.Resource}\n");
+        {
+            ini.Append(CultureInfo.InvariantCulture,
+                $"\n[{slot.Override}]\nhash = {slot.Hash.ToLowerInvariant()}\nthis = {slot.Resource}\n");
+        }
 
         foreach (var slot in enabled)
             ini.Append(CultureInfo.InvariantCulture, $"\n[{slot.Resource}]\nfilename = {ModLayout.IniFilename(slot)}\n");

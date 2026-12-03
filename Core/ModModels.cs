@@ -15,13 +15,25 @@ internal sealed record Slot(
     int Height,
     int[]? DefaultSourceCrop = null,
     string? DefaultFile = null,
-    string? Gender = null)
+    string? Gender = null,
+    string? LegacyAlias = null)
 {
-    internal string Key => Name;
+    internal bool IsNamed => Gender is not null;
 
-    internal string Resource => $"Resource{Name}";
+    internal string Key => IsNamed ? $"{AgentId}.{SkinId}" : Name;
 
-    internal string TextureFile => $"{Name}.dds";
+    internal string? LegacyName => IsNamed ? LegacyAlias : Name;
+
+    private string IniSuffix => IsNamed ? $".{IniName(AgentId)}.{IniName(SkinId)}" : Name;
+
+    internal string Override => $"TextureOverride{IniSuffix}";
+
+    internal string Resource => $"Resource{IniSuffix}";
+
+    internal string TextureFile => IsNamed ? $"{SkinId}.dds" : $"{Name}.dds";
+
+    private static string IniName(string id) => string.Join('-', id.Split('-', StringSplitOptions.RemoveEmptyEntries)
+        .Select(part => char.ToUpperInvariant(part[0]) + part[1..]));
 }
 
 internal sealed record ModSwitches(

@@ -129,11 +129,21 @@ internal static class ZipIconImport
         if (targets.Length == 1)
             return targets;
 
-        var matched = targets.Where(slot => resources.Contains(slot.Resource, StringComparer.OrdinalIgnoreCase) ||
-            Path.GetFileNameWithoutExtension(path).Equals(
-                slot.Name, StringComparison.OrdinalIgnoreCase)).ToArray();
+        var matched = targets.Where(slot => MatchesSlotIdentity(slot, path, resources)).ToArray();
 
         return matched.Length == 1 ? matched : targets;
+    }
+
+    private static bool MatchesSlotIdentity(Slot slot, string path, IReadOnlyList<string> resources)
+    {
+        if (resources.Contains(slot.Resource, StringComparer.OrdinalIgnoreCase))
+            return true;
+
+        if (slot.IsNamed && ("/" + path).EndsWith("/" + ModLayout.IniFilename(slot), StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        return slot.LegacyName is { } alias && (resources.Contains($"Resource{alias}", StringComparer.OrdinalIgnoreCase)
+            || Path.GetFileNameWithoutExtension(path).Equals(alias, StringComparison.OrdinalIgnoreCase));
     }
 
     private static List<ZipIconMatch> PrepareMatches(

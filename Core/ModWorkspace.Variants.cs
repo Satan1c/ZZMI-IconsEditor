@@ -46,6 +46,8 @@ internal sealed partial class ModWorkspace
 
         var previous = ReadOptional(LegacyTexturePath(slot));
         var parked = ReadOptional(_files.PathInside(ModLayout.Parked(slot)));
+        if (parked is null && slot.IsNamed && slot.LegacyName is { } alias)
+            parked = ReadOptional(_files.PathInside(ModLayout.PreviousParked(alias)));
 
         if (ImportLegacyVariant(edit, previous, bundled, PreviousVariant, PreviousVariantName))
             edit.Catalog = edit.Catalog with { Active = PreviousVariant };

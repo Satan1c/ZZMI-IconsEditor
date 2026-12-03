@@ -80,19 +80,22 @@ internal sealed class LegacyMap
 
     private void AddSlot(Slot slot, bool keepDefault)
     {
+        if (slot.LegacyName is not { } name)
+            return;
+
         if (!keepDefault)
         {
             _files[ToPath(LegacyLayout.Default(slot))] = ToPath(ModLayout.Default(slot));
-            _leftovers.Add($"{Editor}/defaults/{Assets}/{slot.Name}.png");
-            _leftovers.Add($"{FemaleDefaults}/{slot.Name}.png");
+            _leftovers.Add($"{Editor}/defaults/{Assets}/{name}.png");
+            _leftovers.Add($"{FemaleDefaults}/{name}.png");
         }
 
-        _files[$"{Editor}/edited-artwork/{Assets}/{slot.Name}.png"] = ToPath(ModLayout.Parked(slot));
-        _folders.Add(($"{Editor}/image-variants/{Assets}/{slot.Name}.png/", ToPath(ModLayout.Variants(slot)) + "/"));
-        _folders.Insert(0, ($"{Editor}/sources/custom/{Assets}/{slot.Name}.png/", ToPath(ModLayout.CustomSources(slot)) + "/"));
+        _files[$"{Editor}/edited-artwork/{Assets}/{name}.png"] = ToPath(ModLayout.Parked(slot));
+        _folders.Add(($"{Editor}/image-variants/{Assets}/{name}.png/", ToPath(ModLayout.Variants(slot)) + "/"));
+        _folders.Insert(0, ($"{Editor}/sources/custom/{Assets}/{name}.png/", ToPath(ModLayout.CustomSources(slot)) + "/"));
 
-        _leftovers.Add($"{Assets}/{slot.Name}.png");
-        _leftovers.Add($"{Assets}/{slot.Name}.dds");
+        _leftovers.Add($"{Assets}/{name}.png");
+        _leftovers.Add($"{Assets}/{name}.dds");
     }
 
     private static string ToPath(string[] parts) => string.Join('/', parts);
