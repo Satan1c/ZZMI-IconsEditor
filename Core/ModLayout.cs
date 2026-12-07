@@ -38,7 +38,10 @@ internal static class ModLayout
 
     internal static string[] FlatDefault(Slot slot) => [.. Defaults, $"{slot.LegacyName}.png"];
 
-    internal static string[] Variants(Slot slot) => [EditorDirectory, VariantsDirectory, .. SlotFolders(slot)];
+    // Kind slots keep their variants in a kind-scoped folder; the menu keeps the original pre-shape path.
+    internal static string[] Variants(Slot slot) => slot.Kind == IconKind.Menu
+        ? [EditorDirectory, VariantsDirectory, .. SlotFolders(slot)]
+        : [EditorDirectory, VariantsDirectory, .. SlotFolders(slot), slot.Kind.Suffix()];
 
     internal static string[] PreviousVariants(string name) => [EditorDirectory, VariantsDirectory, name];
 

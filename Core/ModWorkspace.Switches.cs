@@ -256,10 +256,14 @@ internal sealed partial class ModWorkspace
 
     private byte[] BuildIni(ModSwitches state, IReadOnlyList<SlotIssue> issues)
     {
-        // A slot whose texture could not be built is left out so the game keeps its own icon;
-        // the saved switch stays on, and the slot returns once the texture exists.
+        // A slot whose texture could not be built is left out so the game keeps its own icon; the saved
+        // switch stays on, and the slot returns once the texture exists. The textures of this transaction
+        // are not on disk yet when the ini is built, so the check is the rebuild issues, not File.Exists.
+        // An unconfigured kind slot (no bundled default, no artwork) never rebuilds, so it is excluded by
+        // the same rule NeedsTexture uses.
         var missing = issues.Where(issue => !File.Exists(TexturePath(issue.Slot))).Select(issue => issue.Slot.Key).ToHashSet();
-        var enabled = Slots.Where(slot => state.IsEnabled(slot) && !missing.Contains(slot.Key)).ToArray();
+        var unconfigured = Slots.Where(IsUnconfiguredKindSlot).Select(slot => slot.Key).ToHashSet(StringComparer.Ordinal);
+        var enabled = Slots.Where(slot => state.IsEnabled(slot) && !missing.Contains(slot.Key) && !unconfigured.Contains(slot.Key)).ToArray();
         var ini = new StringBuilder("namespace = CleanIconPack\n");
         foreach (var slot in enabled)
         {

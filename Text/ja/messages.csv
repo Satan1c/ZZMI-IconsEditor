@@ -254,3 +254,12 @@ migrationConflict,{destination} が既に存在するため、{path} を移行�
 journalRecoveryFailed,{write} 前回のファイルの復元も失敗しました: {recovery}
 missingAppFolder,アプリフォルダがありません: {path}
 zipUnsupportedEntryCount,この ZIP はこのエディタが読み取れないエントリ数を使用しています。
+kindMenu,メニュー
+kindCircle,円形
+kindRectangle,長方形
+kindCircleHint,256 × 256 または 128 × 128 の正方形テクスチャ；円の外側は透明なピクセルとして保存されます
+kindRectangleHint,横向きテクスチャ；フレーム全体を保持し、切り取りません
+kindUnconfigured,このアイコンにはまだ画像がありません。画像をアップロードして最初のアイコンを追加してください。
+shapeHeading,シェイプ
+shapeDefaultsMissing,内蔵のシェイプデータが見つかりません。
+shapeDefaultsInvalid,シェイプデータに不正な行があります。

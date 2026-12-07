@@ -254,3 +254,12 @@ migrationConflict,{destination}이(가) 이미 존재하여 {path}을(를) 마�
 journalRecoveryFailed,{write} 이전 파일 복원도 실패했습니다: {recovery}
 missingAppFolder,앱 폴더가 없습니다: {path}
 zipUnsupportedEntryCount,이 ZIP은 이 편집기가 읽을 수 없는 엔트리 수를 사용합니다.
+kindMenu,메뉴
+kindCircle,원형
+kindRectangle,직사각형
+kindCircleHint,256 × 256 또는 128 × 128 정사각형 텍스처; 원 바깥 영역은 투명한 픽셀로 저장됩니다
+kindRectangleHint,가로형 텍스처; 전체 프레임을 유지하며 잘라내지 않습니다
+kindUnconfigured,이 아이콘에는 아직 아트워크가 없습니다. 이미지를 업로드하여 첫 번째 아이콘을 추가하세요.
+shapeHeading,모양
+shapeDefaultsMissing,내장 모양 데이터가 없습니다.
+shapeDefaultsInvalid,모양 데이터에 잘못된 행이 있습니다.

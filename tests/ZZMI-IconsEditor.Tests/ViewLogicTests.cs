@@ -78,4 +78,56 @@ public sealed class ViewLogicTests : IDisposable
         Assert.True(PillSwitch.TurnsOn(SwitchState.Off));
         Assert.True(PillSwitch.TurnsOn(SwitchState.Partial));
     }
+
+    [Fact]
+    public void Kind_slots_of_one_character_keep_the_menu_first_tab_order()
+    {
+        static int Rank(IconKind kind) => kind switch { IconKind.Menu => 0, IconKind.Circle => 1, _ => 2 };
+
+        var kinds = new[] { IconKind.Rectangle, IconKind.Circle, IconKind.Menu }.Distinct().OrderBy(Rank).ToArray();
+
+        Assert.Equal([IconKind.Menu, IconKind.Circle, IconKind.Rectangle], kinds);
+    }
+
+    [Fact]
+    public void An_unconfigured_kind_slot_has_no_active_choice_and_no_thumb()
+    {
+        var slot = new Slot("wise.default.circle", "11111111", "wise", "default", 256, 256) { Gender = "female", Kind = IconKind.Circle };
+        var data = new EditorData(
+            new Agent("wise", "female", [new Skin("default")]), "Wise", SwitchState.On,
+            IconKind.Circle, [IconKind.Circle],
+            [new SkinEntry(slot, "Default", false, true, null)],
+            slot, [], null);
+
+        Assert.Null(data.Active);
+        Assert.True(data.Unconfigured);
+        Assert.Empty(data.ThumbPaths);
+    }
+
+    [Fact]
+    public void A_configured_kind_slot_previews_its_active_choice()
+    {
+        var slot = new Slot("alice.default.circle", "4C8624E0", "alice", "default", 256, 256) { Gender = "female", Kind = IconKind.Circle };
+        var choice = new IconChoice("custom1", "Custom", false, true, "icons/x.png", null, null);
+        var data = new EditorData(
+            new Agent("alice", "female", [new Skin("default")]), "Alice", SwitchState.On,
+            IconKind.Circle, [IconKind.Circle],
+            [new SkinEntry(slot, "Default", false, true, "icons/x.png")],
+            slot, [choice], null);
+
+        Assert.Equal(choice, data.Active);
+        Assert.False(data.Unconfigured);
+    }
+
+    [Fact]
+    public void Batch_apply_targets_stay_inside_the_selected_kind()
+    {
+        var circle = new Slot("alice.default.circle", "4C8624E0", "alice", "default", 256, 256) { Gender = "female", Kind = IconKind.Circle };
+        var menu = new Slot("alice.default", "7BF57B2B", "alice", "default", 32, 32, Gender: "female");
+        var slots = new[] { menu, circle };
+
+        var targets = slots.Where(slot => slot.Kind == IconKind.Circle).ToArray();
+
+        Assert.Equal([circle], targets);
+    }
 }

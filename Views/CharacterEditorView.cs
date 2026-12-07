@@ -20,6 +20,8 @@ internal sealed class CharacterEditorView : Grid
     private readonly TextBlock title = new() { Classes = { "heading", "page" }, VerticalAlignment = VerticalAlignment.Center };
     private readonly PillSwitch characterPill;
     private readonly StackPanel skinList = new() { Spacing = 8 };
+    private readonly KindTabs kinds;
+    private readonly TextBlock cropHint = new() { Classes = { "muted" }, TextWrapping = TextWrapping.Wrap };
     private readonly ThumbnailImage preview = new() { Stretch = Stretch.Uniform };
     private readonly TextBlock previewCaption = new() { Classes = { "muted" } };
     private readonly IconStrip strip;
@@ -33,6 +35,7 @@ internal sealed class CharacterEditorView : Grid
     {
         this.host = host;
         strip = new IconStrip(host);
+        kinds = new KindTabs(host);
         characterPill = new PillSwitch(host.SwitchLabels);
         // These handlers outlive the first Bind, so the data is guarded inside each lambda.
         restore = Ui.CommandButton(host.L("restoreBundled"), () =>
@@ -76,21 +79,32 @@ internal sealed class CharacterEditorView : Grid
         title.Text = value.Name;
         characterPill.State = value.State;
         Ui.NameCharacterSwitch(characterPill, host.Text, value.Name, value.State);
+        kinds.Bind(value.Kinds, value.Kind, selected => host.SelectKind(value.Agent, selected));
 
         ShowSkins(value);
-        preview.Show(host.Thumbnails, value.Active.ImagePath, PreviewSize);
-        previewCaption.Text = $"{value.Selected.Width} × {value.Selected.Height}{Ui.DetailSeparator}{value.Selected.TextureFile}";
+        preview.Show(host.Thumbnails, value.Active?.ImagePath, PreviewSize);
+        previewCaption.Text = value.Selected is { } selected
+            ? $"{selected.Width} × {selected.Height}{Ui.DetailSeparator}{selected.TextureFile}"
+            : "";
         strip.Bind(value.Selected, value.Choices);
-        restore.IsEnabled = !value.Active.IsBundled;
+        restore.IsEnabled = value.Active is { IsBundled: false };
         fullImage.IsEnabled = value.FullImage is not null;
         ShowEditCrop(value.Active);
+        cropHint.Text = host.L(value.Unconfigured ? "kindUnconfigured" : HintKey(value.Kind));
     }
 
-    private void ShowEditCrop(IconChoice active)
+    private static string HintKey(IconKind kind) => kind switch
     {
-        var enabled = active.SourcePath is not null;
+        IconKind.Circle => "kindCircleHint",
+        IconKind.Rectangle => "kindRectangleHint",
+        _ => "iconAvatarHint"
+    };
+
+    private void ShowEditCrop(IconChoice? active)
+    {
+        var enabled = active?.SourcePath is not null;
         editCrop.IsEnabled = enabled;
-        ToolTip.SetTip(editCrop, enabled ? null : host.L(active.IsBundled ? "editCropBundledTip" : "editCropNoSourceTip"));
+        ToolTip.SetTip(editCrop, enabled ? null : host.L(active is { IsBundled: true } ? "editCropBundledTip" : "editCropNoSourceTip"));
     }
 
     private Grid Header()
@@ -111,12 +125,14 @@ internal sealed class CharacterEditorView : Grid
     private Grid Body()
     {
         var scroll = new ScrollViewer { Content = skinList, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
-        SetRow(scroll, 1);
+        var heading = Ui.Heading(host.L("skinsHeading"));
+        SetRow(heading, 1);
+        SetRow(scroll, 2);
         var skins = Ui.Panel(new Grid
         {
-            RowDefinitions = new RowDefinitions("Auto,*"),
+            RowDefinitions = new RowDefinitions("Auto,Auto,*"),
             RowSpacing = 10,
-            Children = { Ui.Heading(host.L("skinsHeading")), scroll }
+            Children = { kinds, heading, scroll }
         });
 
         var body = new Grid { ColumnDefinitions = new ColumnDefinitions($"{SkinColumnWidth},*"), ColumnSpacing = 16 };
@@ -135,7 +151,7 @@ internal sealed class CharacterEditorView : Grid
             Ui.Heading(host.L("currentTexture")), well, previewCaption,
             Ui.Heading(host.L("iconsHeading")), strip,
             Ui.Row(restore, fullImage, editCrop),
-            Ui.Caption(host.L("iconAvatarHint")));
+            cropHint);
     }
 
     private void ShowSkins(EditorData value)

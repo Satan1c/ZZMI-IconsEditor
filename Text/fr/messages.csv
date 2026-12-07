@@ -186,3 +186,12 @@ migrationConflict,Impossible de migrer {path} car {destination} existe déjà.
 journalRecoveryFailed,{write} La restauration des fichiers précédents a également échoué : {recovery}
 missingAppFolder,Le dossier de l'application est manquant : {path}
 zipUnsupportedEntryCount,Le ZIP utilise un nombre d'entrées que cet éditeur ne peut pas lire.
+kindMenu,Menu
+kindCircle,Cercle
+kindRectangle,Rectangle
+kindCircleHint,Texture carrée (256 × 256 ou 128 × 128) ; la zone hors du cercle est enregistrée en pixels transparents
+kindRectangleHint,"Texture paysage ; le cadre complet est conservé, rien n'est recadré"
+kindUnconfigured,Cette icône n'a pas encore d'illustration. Téléversez une image pour ajouter la première.
+shapeHeading,Forme
+shapeDefaultsMissing,Les formes intégrées sont manquantes.
+shapeDefaultsInvalid,Le formulaire de formes intégré contient une ligne invalide.

@@ -13,7 +13,7 @@ internal sealed partial class EditorWindow
     private const string ParkedArtwork = ModWorkspace.ParkedVariant;
 
     // Every change passes the id it saw as active, so Core rejects it if the catalog changed meanwhile.
-    private string? ExpectedIcon => editorData?.Active.Id;
+    private string? ExpectedIcon => editorData?.Active?.Id;
 
     public string IconLabel(IconChoice choice) => (choice.Id, choice.Name) switch
     {

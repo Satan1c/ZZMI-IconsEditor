@@ -186,3 +186,12 @@ migrationConflict,"{path} kann nicht verschoben werden, weil {destination} berei
 journalRecoveryFailed,{write} Die Wiederherstellung der vorherigen Dateien ist ebenfalls fehlgeschlagen: {recovery}
 missingAppFolder,Der App-Ordner fehlt: {path}
 zipUnsupportedEntryCount,"Die ZIP-Datei verwendet eine Eintragsanzahl, die dieser Editor nicht lesen kann."
+kindMenu,Menü
+kindCircle,Kreis
+kindRectangle,Rechteck
+kindCircleHint,Quadratische Textur (256 × 256 oder 128 × 128); der Bereich außerhalb des Kreises wird als transparente Pixel gespeichert
+kindRectangleHint,"Querformat-Textur; der vollständige Rahmen bleibt erhalten, nichts wird abgeschnitten"
+kindUnconfigured,"Dieses Symbol hat noch kein Artwork. Lade ein Bild hoch, um das erste Symbol hinzuzufügen."
+shapeHeading,Form
+shapeDefaultsMissing,Die integrierten Shape-Standardwerte fehlen.
+shapeDefaultsInvalid,Die Shape-Standardwerte enthalten eine ungültige Zeile.

@@ -254,3 +254,12 @@ migrationConflict,因為 {destination} 已存在，無法搬移 {path}。
 journalRecoveryFailed,{write} 恢復先前檔案也失敗了：{recovery}
 missingAppFolder,缺少程式資料夾：{path}
 zipUnsupportedEntryCount,此 ZIP 使用本編輯器無法讀取的項目數量。
+kindMenu,選單
+kindCircle,圓形
+kindRectangle,矩形
+kindCircleHint,256 × 256 或 128 × 128 方形貼圖；圓形以外的區域會存成透明像素
+kindRectangleHint,横向貼圖；保留完整畫面，不裁切任何區域
+kindUnconfigured,這個圖示還沒有圖片。請上傳圖片來新增第一個圖示。
+shapeHeading,造型
+shapeDefaultsMissing,內建造型資料遺失。
+shapeDefaultsInvalid,造型資料包含無效的列。
