@@ -30,15 +30,15 @@ internal sealed partial class EditorWindow
         if (seed != CropSeed.Upload && !gameOrientedSource)
             Crop.EnsureWithinImportLimit(new FileInfo(path).Length);
 
-        // A game-oriented seed (the bundled-default fallback) is normalized to upright right after
-        // load, so preview and pan work in source space and the save render's single flip lands the
-        // texture in game orientation. The save stores this same upright bitmap as the re-crop
-        // source, so RecropIcon renders it with exactly one flip like every other stored source.
+        // A game-oriented seed (the bundled-default fallback) is normalized to upright right after load,
+        // so preview and pan work in source space and the save render's single flip lands the texture in
+        // game orientation. The save stores this same upright bitmap as the re-crop source, so RecropIcon
+        // renders it with exactly one flip like every other stored source.
         using var source = await Task.Run(() => Crop.LoadUpright(path, gameOrientedSource, import: seed == CropSeed.Upload));
         using var mask = await Task.Run(() => IconMask.Load(current.Kind));
 
-        // Bundled seeds open on the slot's recorded default crop (none on kind slots: FromCrop
-        // returns Centered there); uploads and full images start centered.
+        // Bundled seeds open on the slot's recorded default crop (none on kind slots:
+        // FromCrop returns Centered there); uploads and full images start centered.
         var initial = seed == CropSeed.Bundled ? Framing.FromCrop(source, current) : Framing.Centered;
         var session = NewCropSession(source, mask, current, initial);
         session.CanApplyToAll = SlotsFor(owner, current.Kind).Skip(1).Any();
@@ -122,12 +122,12 @@ internal sealed partial class EditorWindow
         return output;
     }
 
-    // Every seed keeps its source: uploads always did; the full image and the bundled copy now
-    // do too, so any adjustment of a default is re-croppable. A game-oriented seed (the bundled
-    // fallback) stores its upright normalized bitmap instead of the stored file's raw bytes, so
-    // editor/sources keeps its "upright raw files" contract and the re-crop flips exactly once.
-    // ReadCroppedSource re-checks the 40 MB cap at save time (the file may have been swapped
-    // after the dialog opened).
+    // Every seed keeps its source: uploads always did; the full image and the bundled copy now do too,
+    // so any adjustment of a default is re-croppable. A game-oriented seed (the bundled fallback)
+    // stores its upright normalized bitmap instead of the stored file's raw bytes,
+    // so editor/sources keeps its "upright raw files" contract and the re-crop flips exactly once.
+    // ReadCroppedSource re-checks the 40 MB cap at save time
+    // (the file may have been swapped after the dialog opened).
     private static async Task<CropUpload> BuildUpload(CropSession session, string path, bool gameOrientedSource)
     {
         var original = gameOrientedSource ? Crop.Encode(session.Source) : await ReadCroppedSource(path);

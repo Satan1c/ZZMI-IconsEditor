@@ -121,6 +121,24 @@ public sealed class ViewLogicTests : IDisposable
         Assert.NotNull(data.MenuThumb);
     }
 
+    [Theory]
+    [InlineData(false, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, false)]
+    public void Restore_bundled_needs_a_default_and_a_custom_active_choice(bool hasDefault, bool activeIsBundled, bool expected)
+    {
+        var slot = new Slot("alice.default", "4C8624E0", "alice", "default", 256, 256, DefaultFile: hasDefault ? "alice.png" : null) { Gender = "female" };
+        var choice = new IconChoice("c", "Custom", activeIsBundled, true, "icons/x.png", null, null);
+        var data = new EditorData(
+            new Agent("alice", "female", [new Skin("default")]), "Alice", SwitchState.On,
+            IconKind.Menu, [IconKind.Menu],
+            [new SkinEntry(slot, "Default", false, true, null)],
+            slot, [choice], null, null);
+
+        Assert.Equal(expected, data.CanRestoreBundled);
+    }
+
     [Fact]
     public void Batch_apply_targets_stay_inside_the_selected_kind()
     {

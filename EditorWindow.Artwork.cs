@@ -12,9 +12,9 @@ internal sealed partial class EditorWindow
     private const string PreviousArtwork = ModWorkspace.PreviousVariant;
     private const string ParkedArtwork = ModWorkspace.ParkedVariant;
 
-    // The stored menu texture is already in game orientation, so the seed renders it without flipping
-    // it again. SeedArtworkTests reads this same constant, so an accidental change fails the suite
-    // instead of silently inverting every seeded icon.
+    // The stored menu texture is already in game orientation,
+    // so the seed renders it without flipping it again. SeedArtworkTests reads this same constant,
+    // so an accidental change fails the suite instead of silently inverting every seeded icon.
     internal const bool SeedGameOrientation = false;
 
     // Every change passes the id it saw as active, so Core rejects it if the catalog changed meanwhile.
@@ -32,8 +32,9 @@ internal sealed partial class EditorWindow
         ? Task.CompletedTask
         : ChangeIcons(item, current => current.ActivateArtwork(item, choice.Id, ExpectedIcon));
 
-    public Task RestoreBundled(Slot item) => ChangeIcons(item, current =>
-        current.ActivateArtwork(item, ModWorkspace.Bundled, ExpectedIcon));
+    public Task RestoreBundled(Slot item) => item.HasArtworkSource
+        ? ChangeIcons(item, current => current.ActivateArtwork(item, ModWorkspace.Bundled, ExpectedIcon))
+        : Task.CompletedTask;
 
     public Task RenameIcon(Slot item, IconChoice choice) => Run(async () =>
     {
@@ -55,10 +56,10 @@ internal sealed partial class EditorWindow
 
     public Task LoadFullImage(Agent owner, Slot item, string path) => Run(() => EditCrop(item, owner, path, CropSeed.FullImage));
 
-    // Bundled defaults are read-only, so this opens the crop dialog on a copy: the agent's full
-    // portrait when one exists (upright), otherwise the bundled default for this slot (stored
-    // game-oriented, so it is normalized to upright at load). The save (via EditCrop) stores the
-    // seed as the new variant's source, making the copy re-croppable.
+    // Bundled defaults are read-only, so this opens the crop dialog on a copy:
+    // the agent's full portrait when one exists (upright), otherwise the bundled default for this slot
+    // (stored game-oriented, so it is normalized to upright at load). The save (via EditCrop) stores
+    // the seed as the new variant's source, making the copy re-croppable.
     public Task AdjustCopy(Slot item) => Run(async () =>
     {
         var current = RequireWorkspace();
@@ -74,11 +75,11 @@ internal sealed partial class EditorWindow
 
     public Task ResetCharacter(Agent owner) => Restore(SlotsFor(owner).ToArray(), all: false);
 
-    // Seeds an unconfigured kind slot, preferring the agent's full portrait when it exists (the
-    // uncropped original keeps the most detail) and falling back to the live menu-card texture.
-    // Centered framing, the kind's own mask at the kind's dimensions, saved as a new custom
-    // variant. No stored source is kept — seeds are one-shot by design; uploads and the
-    // adjust-a-copy path are the re-croppable ones.
+    // Seeds an unconfigured kind slot, preferring the agent's full portrait when it exists
+    // (the uncropped original keeps the most detail) and falling back to the live menu-card texture.
+    // Centered framing, the kind's own mask at the kind's dimensions, saved as a new custom variant.
+    // No stored source is kept — seeds are one-shot by design; uploads and the adjust-a-copy path
+    // are the re-croppable ones.
     public Task SeedFromMenuArt(Agent owner, Slot target) => Run(async () =>
     {
         var current = RequireWorkspace();
@@ -89,9 +90,9 @@ internal sealed partial class EditorWindow
         {
             using var bitmap = Crop.Load(source);
             using var mask = IconMask.Load(target.Kind);
-            // Both stored sources are already in game orientation, so Render must not flip them
-            // again; the cubic pre-scale keeps the large downscale free of aliasing. Kind slots
-            // render at twice the game reference size (Slot.RenderSize); menu slots stay 1x.
+            // Both stored sources are already in game orientation, so Render must not flip them again;
+            // the cubic pre-scale keeps the large downscale free of aliasing.
+            // Kind slots render at twice the game reference size (Slot.RenderSize); menu slots stay 1x.
             var (width, height) = target.RenderSize;
             using var scaled = Crop.PreScale(bitmap, width, height);
             return Crop.Render(scaled, mask, width, height, Framing.Centered, gameOrientation: SeedGameOrientation);

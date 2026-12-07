@@ -44,6 +44,7 @@ internal sealed class CharacterEditorView : Grid
             if (data is { } current)
                 await host.RestoreBundled(current.Selected);
         });
+        ToolTip.SetShowOnDisabled(restore, true);
         fullImage = Ui.CommandButton(host.L("loadFullImage"), async () =>
         {
             if (data is { } current && current.FullImage is { } image)
@@ -99,8 +100,8 @@ internal sealed class CharacterEditorView : Grid
             ? $"{selected.Width} × {selected.Height}{Ui.DetailSeparator}{selected.TextureFile}"
             : "";
         strip.Bind(value.Selected, value.Choices);
-        // A kind slot has no bundled default, so there is nothing to restore it to.
-        restore.IsEnabled = value.Active is { IsBundled: false } && !value.Unconfigured;
+        restore.IsEnabled = value.CanRestoreBundled;
+        ToolTip.SetTip(restore, value.Selected.HasArtworkSource ? null : host.L("bundledArtworkMissing"));
         fullImage.IsEnabled = value.FullImage is not null;
         ShowEditCrop(value);
         cropHint.Text = host.L(value.Unconfigured ? "kindUnconfigured" : HintKey(value.Kind));

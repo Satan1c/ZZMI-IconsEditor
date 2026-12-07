@@ -3,7 +3,6 @@ using System.Text.Json;
 
 namespace ZZMI.IconsEditor.Core;
 
-// Rebuilding each enabled slot's DDS from its active artwork and converting legacy PNGs.
 internal sealed partial class ModWorkspace
 {
     private string TexturePath(Slot slot) => _files.PathInside(ModLayout.Texture(slot));
@@ -30,10 +29,11 @@ internal sealed partial class ModWorkspace
     }
 
     // A disabled slot is not in the ini, so it only matters while an old PNG still has to be converted.
-    // A kind slot starts unconfigured (no bundled default, no artwork); rebuilding it then has nothing to
-    // read and would report a bogus failure for every roster row. Once artwork is saved it is configured
-    // like any slot, so the staleness rebuild resumes. Keyed on the catalog state, not the slot's kind or
-    // bundled source: fixture-built and menu slots alike keep the staleness rebuild.
+    // A kind slot starts unconfigured (no bundled default, no artwork);
+    // rebuilding it then has nothing to read and would report a bogus failure for every roster row.
+    // Once artwork is saved it is configured like any slot, so the staleness rebuild resumes.
+    // Keyed on the catalog state, not the slot's kind or bundled source:
+    // fixture-built and menu slots alike keep the staleness rebuild.
     private bool NeedsTexture(Slot slot, bool enabled) =>
         File.Exists(LegacyTexturePath(slot)) || (enabled && !IsUnconfiguredKindSlot(slot) && IsTextureStale(slot));
 
@@ -55,8 +55,8 @@ internal sealed partial class ModWorkspace
     private bool IsTextureStale(Slot slot)
     {
         var path = TexturePath(slot);
-        // A kind slot's live texture carries the 2x render size, not the game reference dims: read
-        // the actual PNG dimensions the DDS was encoded from, so a 2x texture is never flagged stale.
+        // A kind slot's live texture carries the 2x render size, not the game reference dims:
+        // read the actual PNG dimensions the DDS was encoded from, so a 2x texture is never flagged stale.
         var (width, height) = LiveTextureDimensions(slot);
         if (!File.Exists(path) || !DdsWriter.IsCurrent(path, width, height))
             return true;
@@ -67,10 +67,10 @@ internal sealed partial class ModWorkspace
         return File.GetLastWriteTimeUtc(ActiveTexturePath(slot)) > File.GetLastWriteTimeUtc(path);
     }
 
-    // The PNG dimensions the slot's live texture DDS was encoded from: the active variant, or the
-    // bundled default. The probe reads only the 24-byte header (the DefaultIcons model) so an
-    // oversized file never buffers. A missing or header-less PNG falls back to the game reference
-    // dims, the previous behaviour.
+    // The PNG dimensions the slot's live texture DDS was encoded from:
+    // the active variant, or the bundled default.
+    // The probe reads only the 24-byte header (the DefaultIcons model) so an oversized file never buffers.
+    // A missing or header-less PNG falls back to the game reference dims, the previous behaviour.
     private (int Width, int Height) LiveTextureDimensions(Slot slot)
     {
         var path = ActiveTexturePath(slot);

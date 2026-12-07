@@ -2,9 +2,9 @@ using SkiaSharp;
 
 namespace ZZMI.IconsEditor.Core;
 
-// The game cut-outs applied when cropping: the slanted mask for menu portraits, an inscribed circle
-// for circle icons, and nothing for rectangles (the full frame is kept). Each ships in the exe,
-// because the same mask applies to every slot of its kind.
+// The game cut-outs applied when cropping: the slanted mask for menu portraits,
+// an inscribed circle for circle icons, and nothing for rectangles (the full frame is kept).
+// Each ships in the exe, because the same mask applies to every slot of its kind.
 internal static class IconMask
 {
     private const string MenuResource = "ZZMI.IconsEditor.Data.icon-mask.png";

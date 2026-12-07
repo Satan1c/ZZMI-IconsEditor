@@ -101,10 +101,10 @@ internal static class Crop
     }
 
     // The orientation contract: stored PNGs (editor/variants, editor/defaults) are game-oriented, so
-    // they look upside-down to a person, while dialog sources must be upright - pan operates in
-    // source space, so the preview needs no flip, and the save render flips exactly once. A
-    // game-oriented source is therefore normalized to upright right after Load; Upright (the
-    // thumbnail path) flips for display instead, leaving stored bytes untouched.
+    // they look upside-down to a person, while dialog sources must be upright: pan operates in source space,
+    // so the preview needs no flip, and the save render flips exactly once. A game-oriented source is
+    // therefore normalized to upright right after Load; Upright (the thumbnail path) flips for display
+    // instead, leaving stored bytes untouched.
     internal static SKBitmap LoadUpright(string path, bool gameOriented, bool import = false)
     {
         var source = Load(path, import);
@@ -138,7 +138,6 @@ internal static class Crop
         using var image = SKImage.FromBitmap(source);
         using var canvas = new SKCanvas(target);
 
-        // Mirror about the horizontal mid-line: y' = height - y.
         canvas.Translate(0, source.Height);
         canvas.Scale(1, -1);
         canvas.DrawImage(image, new SKRect(0, 0, source.Width, source.Height),
@@ -192,9 +191,9 @@ internal static class Crop
         return Encode(output);
     }
 
-    // The seed downscale is deliberate and large (a 1024 px menu card to a 128-256 px icon), so the
-    // source is pre-scaled with the cubic sampler the legacy "High" filter quality maps to; Render's
-    // own draw then works near 1:1 and its plain linear sampling no longer aliases.
+    // The seed downscale is deliberate and large (a 1024 px menu card to a 128-256 px icon), so the source
+    // is pre-scaled with the cubic sampler the legacy "High" filter quality maps to; Render's own draw then
+    // works near 1:1 and its plain linear sampling no longer aliases.
     // Always a new bitmap that the caller owns, even when no scaling is needed.
     internal static SKBitmap PreScale(SKBitmap source, int width, int height)
     {

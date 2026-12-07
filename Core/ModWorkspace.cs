@@ -92,8 +92,8 @@ internal sealed partial class ModWorkspace
         };
 
         // A mod the legacy conversion has not moved yet still keeps its portraits under TextureEditor/sources.
-        // The fallback PathInside is built only when the current-layout file is missing: it walks the
-        // segments with symlink checks, which the common hit should not pay for.
+        // The fallback PathInside is built only when the current-layout file is missing:
+        // it walks the segments with symlink checks, which the common hit should not pay for.
         var current = _files.PathInside(ModLayout.Source(parts));
         if (File.Exists(current))
             return current;

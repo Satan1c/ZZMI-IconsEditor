@@ -158,8 +158,8 @@ internal sealed class CropSession
         return Task.Run(() => targets.ToDictionary(item => item,
             item =>
             {
-                // Each target renders at its own render size (Slot.RenderSize): menu targets at the
-                // game reference size, kind targets at twice it.
+                // Each target renders at its own render size (Slot.RenderSize):
+                // menu targets at the game reference size, kind targets at twice it.
                 var (width, height) = item.RenderSize;
                 return Crop.Render(source, mask, width, height, framing, gameOrientation: true, partial);
             }));
@@ -203,8 +203,8 @@ internal sealed class CropSession
                 // Kind slots render their save output at 2x (Slot.RenderSize); the preview frame
                 // only needs that ratio, so the rounded display size keeps the pixels near 1:1.
                 var (width, height) = RenderFrame();
-                // No flip here: the session source is upright (game-oriented sources are normalized
-                // at load), so the preview shows it as stored and pan stays in source space.
+                // No flip here: the session source is upright (game-oriented sources are normalized at load),
+                // so the preview shows it as stored and pan stays in source space.
                 var png = await Task.Run(() => CropPreview.Render(source, mask, (width, height), canvasSize, framing, partial));
                 if (!closed)
                     Show(png);

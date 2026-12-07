@@ -27,6 +27,9 @@ internal sealed record EditorData(
 
     internal bool Unconfigured => Choices.Count == 0;
 
+    // Kind slots have no bundled default, so they can never be restored to one.
+    internal bool CanRestoreBundled => Selected.HasArtworkSource && Active is { IsBundled: false };
+
     internal IEnumerable<string> ThumbPaths => Choices.Select(choice => choice.ImagePath)
         .Concat(Skins.Where(skin => skin.ThumbPath is not null).Select(skin => skin.ThumbPath!));
 }

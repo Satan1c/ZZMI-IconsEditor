@@ -2,7 +2,6 @@ using System.Text.Json;
 
 namespace ZZMI.IconsEditor.Core;
 
-// Saving, activating and resetting the artwork variants a slot offers.
 internal sealed partial class ModWorkspace
 {
     internal ArtworkCatalog GetArtwork(Slot slot)
@@ -177,9 +176,9 @@ internal sealed partial class ModWorkspace
         edit.ActivePng = bytes;
     }
 
-    // A kind slot has no bundled default, so resetting it removes every variant and returns it to the
-    // unconfigured state the kind tabs show: Active = Bundled with an empty variant list, and the
-    // encoded texture dropped so no live icon remains. Same shape as deleting the last artwork.
+    // A kind slot has no bundled default, so resetting it removes every variant and returns it
+    // to the unconfigured state the kind tabs show: Active = Bundled with an empty variant list,
+    // and the encoded texture dropped so no live icon remains. Same shape as deleting the last artwork.
     private void Unconfigure(ArtworkEdit edit)
     {
         foreach (var variant in edit.Catalog.Variants)
