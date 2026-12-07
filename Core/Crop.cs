@@ -124,17 +124,32 @@ internal static class Crop
     {
         var flipped = new SKBitmap(source.Info);
 
-        using (var canvas = new SKCanvas(flipped))
+        try
         {
-            // Mirror about the horizontal mid-line: y' = height - y.
-            canvas.Translate(0, source.Height);
-            canvas.Scale(1, -1);
-            canvas.DrawImage(SKImage.FromBitmap(source), new SKRect(0, 0, source.Width, source.Height),
-                new SKSamplingOptions(SKFilterMode.Nearest, SKMipmapMode.None));
+            DrawFlipped(source, flipped);
+            return flipped;
         }
+        catch
+        {
+            flipped.Dispose();
+            throw;
+        }
+        finally
+        {
+            source.Dispose();
+        }
+    }
 
-        source.Dispose();
-        return flipped;
+    private static void DrawFlipped(SKBitmap source, SKBitmap target)
+    {
+        using var image = SKImage.FromBitmap(source);
+        using var canvas = new SKCanvas(target);
+
+        // Mirror about the horizontal mid-line: y' = height - y.
+        canvas.Translate(0, source.Height);
+        canvas.Scale(1, -1);
+        canvas.DrawImage(image, new SKRect(0, 0, source.Width, source.Height),
+            new SKSamplingOptions(SKFilterMode.Nearest, SKMipmapMode.None));
     }
 
     // SKBitmap.Decode ignores EXIF orientation, so phone photos would otherwise import rotated.
