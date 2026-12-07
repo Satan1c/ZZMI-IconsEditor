@@ -232,7 +232,9 @@ internal sealed partial class ModWorkspace
 
     private static void ValidateTexture(Slot slot, ReadOnlySpan<byte> png)
     {
-        if (!PngChunks.ReadHeader(png, out var width, out var height) || width != slot.Width || height != slot.Height)
+        // Kind slots accept the 2x render size next to the game reference size (Slot.AcceptsTextureSize);
+        // the error text names the reference size, the sizes the game contract keys on.
+        if (!PngChunks.ReadHeader(png, out var width, out var height) || !slot.AcceptsTextureSize(width, height))
             throw new ModException(
                 "textureSize", $"Texture {slot.Key} must be a {slot.Width} × {slot.Height} PNG.",
                 ("slot", slot.Key), ("width", slot.Width), ("height", slot.Height));

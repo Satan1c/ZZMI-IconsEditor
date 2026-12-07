@@ -163,4 +163,61 @@ public sealed class ShapeIconTests : IDisposable
         Assert.Equal(catalog.Variants[0].Id, catalog.Active);
         Assert.True(File.Exists(Path.Combine(_directory, "icons", "default", "female", "alice", "default", "default.circle.dds")));
     }
+
+    [Fact]
+    public void A_kind_slot_accepts_both_the_roster_size_and_twice_it()
+    {
+        WriteDefault("female/alice/default/default.7bf57b2b.png", 32);
+        var workspace = ModWorkspace.Open(_directory);
+        var circle = workspace.Slots.Single(slot => slot.Kind == IconKind.Circle);
+
+        // Zip imports convert to the roster dims and the editor renders at 2x; both must save.
+        workspace.SaveArtwork(circle, TestImages.SolidPng(256, SKColors.Red));
+        var atRenderSize = workspace.SaveArtwork(circle, TestImages.SolidPng(512, SKColors.Blue), null, n => $"Custom {n}", asNew: true);
+
+        Assert.Equal(2, atRenderSize.Variants.Count);
+    }
+
+    [Fact]
+    public void A_kind_slot_still_rejects_a_size_between_the_roster_size_and_twice_it()
+    {
+        WriteDefault("female/alice/default/default.7bf57b2b.png", 32);
+        var workspace = ModWorkspace.Open(_directory);
+        var circle = workspace.Slots.Single(slot => slot.Kind == IconKind.Circle);
+
+        var error = Assert.Throws<ModException>(() => workspace.SaveArtwork(circle, TestImages.SolidPng(320, SKColors.Red)));
+
+        Assert.Equal("textureSize", error.MessageKey);
+    }
+
+    [Fact]
+    public void A_menu_slot_rejects_the_render_size_even_when_a_kind_would_accept_it()
+    {
+        WriteDefault("female/alice/default/default.7bf57b2b.png", 32);
+        var workspace = ModWorkspace.Open(_directory);
+        var menu = workspace.Slots.Single(slot => slot.Kind == IconKind.Menu);
+
+        // The menu slot's card art is the interop frame: no 2x acceptance there.
+        var error = Assert.Throws<ModException>(() => workspace.SaveArtwork(menu, TestImages.SolidPng(64, SKColors.Red)));
+
+        Assert.Equal("textureSize", error.MessageKey);
+    }
+
+    [Fact]
+    public void A_2x_kind_texture_survives_a_reopen_without_being_flagged_stale()
+    {
+        WriteDefault("female/alice/default/default.7bf57b2b.png", 32);
+        var workspace = ModWorkspace.Open(_directory);
+        var circle = workspace.Slots.Single(slot => slot.Kind == IconKind.Circle);
+
+        var png = TestImages.SolidPng(512, SKColors.Red);
+        workspace.SaveArtwork(circle, png);
+
+        // The staleness check must compare the DDS against the PNG it encoded from (2x), not the
+        // roster dims, or the reopen rebuild would re-encode at a different size forever.
+        var reopened = ModWorkspace.Open(_directory);
+        Assert.Empty(reopened.MigrationIssues);
+        var ddsPath = Path.Combine(_directory, "icons", "default", "female", "alice", "default", "default.circle.dds");
+        Assert.Equal(DdsWriter.FromPng(png), File.ReadAllBytes(ddsPath));
+    }
 }

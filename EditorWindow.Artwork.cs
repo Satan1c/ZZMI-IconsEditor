@@ -56,15 +56,20 @@ internal sealed partial class EditorWindow
     public Task LoadFullImage(Agent owner, Slot item, string path) => Run(() => EditCrop(item, owner, path, CropSeed.FullImage));
 
     // Bundled defaults are read-only, so this opens the crop dialog on a copy: the agent's full
-    // portrait when one exists, otherwise the bundled default for this slot. The save (via
-    // EditCrop) stores the seed as the new variant's source, making the copy re-croppable.
+    // portrait when one exists (upright), otherwise the bundled default for this slot (stored
+    // game-oriented, so it is normalized to upright at load). The save (via EditCrop) stores the
+    // seed as the new variant's source, making the copy re-croppable.
     public Task AdjustCopy(Slot item) => Run(async () =>
     {
         var current = RequireWorkspace();
-        var seed = current.PreferredKindSource(item)
-            ?? (item.HasArtworkSource ? current.GetDefaultTexture(item) : null)
-            ?? throw ModMessages.NoSlots();
-        await EditCrop(item, agent ?? throw ModMessages.UnknownAgent(), seed, CropSeed.Bundled);
+        var portrait = current.PreferredKindSource(item);
+        var seed = portrait ?? (item.HasArtworkSource ? current.GetDefaultTexture(item) : null);
+        if (seed is null)
+            throw ModMessages.NoSlots();
+
+        // The bundled-default fallback is the only game-oriented dialog source; a full portrait is
+        // an upright raw file.
+        await EditCrop(item, agent ?? throw ModMessages.UnknownAgent(), seed, CropSeed.Bundled, gameOrientedSource: portrait is null);
     });
 
     public Task ResetCharacter(Agent owner) => Restore(SlotsFor(owner).ToArray(), all: false);
@@ -85,9 +90,11 @@ internal sealed partial class EditorWindow
             using var bitmap = Crop.Load(source);
             using var mask = IconMask.Load(target.Kind);
             // Both stored sources are already in game orientation, so Render must not flip them
-            // again; the cubic pre-scale keeps the large downscale free of aliasing.
-            using var scaled = Crop.PreScale(bitmap, target.Width, target.Height);
-            return Crop.Render(scaled, mask, target.Width, target.Height, Framing.Centered, gameOrientation: SeedGameOrientation);
+            // again; the cubic pre-scale keeps the large downscale free of aliasing. Kind slots
+            // render at twice the game reference size (Slot.RenderSize); menu slots stay 1x.
+            var (width, height) = target.RenderSize;
+            using var scaled = Crop.PreScale(bitmap, width, height);
+            return Crop.Render(scaled, mask, width, height, Framing.Centered, gameOrientation: SeedGameOrientation);
         });
         await Task.Run(() => current.SaveArtwork(
             target, png, ExpectedIcon, n => text.Format("customArtworkName", ("number", n)), asNew: true));

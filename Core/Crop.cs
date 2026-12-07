@@ -107,6 +107,36 @@ internal static class Crop
             throw ModMessages.ImageTooLarge(limitBytes / ByteUnits.Megabyte);
     }
 
+    // The orientation contract: stored PNGs (editor/variants, editor/defaults) are game-oriented, so
+    // they look upside-down to a person, while dialog sources must be upright - pan operates in
+    // source space, so the preview needs no flip, and the save render flips exactly once. A
+    // game-oriented source is therefore normalized to upright right after Load; Upright (the
+    // thumbnail path) flips for display instead, leaving stored bytes untouched.
+    internal static SKBitmap LoadUpright(string path, bool gameOriented, bool import = false)
+    {
+        var source = Load(path, import);
+        return gameOriented ? Flipped(source) : source;
+    }
+
+    // Returns a new, vertically flipped copy and disposes the input (the same shape as ApplyOrigin),
+    // so LoadUpright's caller disposes only its own result.
+    internal static SKBitmap Flipped(SKBitmap source)
+    {
+        var flipped = new SKBitmap(source.Info);
+
+        using (var canvas = new SKCanvas(flipped))
+        {
+            // Mirror about the horizontal mid-line: y' = height - y.
+            canvas.Translate(0, source.Height);
+            canvas.Scale(1, -1);
+            canvas.DrawImage(SKImage.FromBitmap(source), new SKRect(0, 0, source.Width, source.Height),
+                new SKSamplingOptions(SKFilterMode.Nearest, SKMipmapMode.None));
+        }
+
+        source.Dispose();
+        return flipped;
+    }
+
     // SKBitmap.Decode ignores EXIF orientation, so phone photos would otherwise import rotated.
     private static SKBitmap ApplyOrigin(SKBitmap source, SKEncodedOrigin origin)
     {

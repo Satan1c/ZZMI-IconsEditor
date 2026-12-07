@@ -9,6 +9,8 @@ internal static class CropPreview
     // The whole source is drawn dimmed on a canvas larger than the frame, then the part inside the frame again at full strength.
     // The icon mask only cuts the full-strength part, so the area the game would drop stays dimmed too.
     // A null mask (the rectangle kind) keeps the full frame inside the cut-out layer.
+    // The session source is always upright (game-oriented stored PNGs are normalized at load), so the
+    // preview draws it unflipped: pan operates in source space, and only the save render flips once.
     public static byte[] Render(
         SKBitmap source, SKBitmap? mask, (int Width, int Height) frame, (int Width, int Height) canvasSize, Framing framing, bool partial)
     {

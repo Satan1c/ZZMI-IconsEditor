@@ -54,13 +54,28 @@ internal sealed partial class ModWorkspace
     private bool IsTextureStale(Slot slot)
     {
         var path = TexturePath(slot);
-        if (!File.Exists(path) || !DdsWriter.IsCurrent(path, slot.Width, slot.Height))
+        // A kind slot's live texture carries the 2x render size, not the game reference dims: read
+        // the actual PNG dimensions the DDS was encoded from, so a 2x texture is never flagged stale.
+        var (width, height) = LiveTextureDimensions(slot, slot.Width, slot.Height);
+        if (!File.Exists(path) || !DdsWriter.IsCurrent(path, width, height))
             return true;
 
         if (slot.DefaultFile is null)
             return false;
 
         return File.GetLastWriteTimeUtc(ActiveTexturePath(slot)) > File.GetLastWriteTimeUtc(path);
+    }
+
+    // The PNG dimensions the slot's live texture DDS was encoded from: the active variant, or the
+    // bundled default. Reads through PngChunks.ReadHeader like every other PNG boundary check. A
+    // missing or header-less PNG falls back to the game reference dims, the previous behaviour.
+    private (int Width, int Height) LiveTextureDimensions(Slot slot, int fallbackWidth, int fallbackHeight)
+    {
+        var path = ActiveTexturePath(slot);
+        if (!File.Exists(path) || !PngChunks.ReadHeader(File.ReadAllBytes(path), out var width, out var height))
+            return (fallbackWidth, fallbackHeight);
+
+        return (width, height);
     }
 
     private string ActiveTexturePath(Slot slot)

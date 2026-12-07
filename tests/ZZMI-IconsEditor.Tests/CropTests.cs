@@ -72,6 +72,51 @@ public sealed class CropTests : IDisposable
     }
 
     [Fact]
+    public void LoadUpright_flips_a_game_oriented_source_exactly_once()
+    {
+        // The normalization contract: a stored game-oriented PNG (upside-down to a person) is
+        // flipped once at load, so the session bitmap shows the upright art: white top half on top.
+        var path = Path.Combine(_directory, "game-oriented.png");
+        File.WriteAllBytes(path, TestImages.FlipVertical(TestImages.TopWhiteBottomBlackPng(32)));
+
+        using var upright = Crop.LoadUpright(path, gameOriented: true);
+
+        Assert.Equal(SKColors.White, upright.GetPixel(16, 8));
+        Assert.Equal(SKColors.Black, upright.GetPixel(16, 24));
+    }
+
+    [Fact]
+    public void LoadUpright_keeps_an_already_upright_source_untouched()
+    {
+        // Uploads and full portraits are upright raw files; the flag off means no flip happens.
+        var path = Path.Combine(_directory, "upright.png");
+        File.WriteAllBytes(path, TestImages.TopWhiteBottomBlackPng(32));
+
+        using var source = Crop.LoadUpright(path, gameOriented: false);
+
+        Assert.Equal(SKColors.White, source.GetPixel(16, 8));
+        Assert.Equal(SKColors.Black, source.GetPixel(16, 24));
+    }
+
+    [Fact]
+    public void Normalizing_a_game_oriented_source_then_saving_once_matches_the_upright_render()
+    {
+        // The dialog pipeline end to end: normalize the stored game-oriented file to upright, then
+        // apply the save render's single flip. The result must match the render of the stored
+        // file's upright equivalent - the orientation the bundled default is displayed at.
+        var upright = TestImages.TopWhiteBottomBlackPng(32);
+        var stored = Path.Combine(_directory, "stored.png");
+        File.WriteAllBytes(stored, TestImages.FlipVertical(upright));
+
+        using var normalized = Crop.LoadUpright(stored, gameOriented: true);
+        var saved = Crop.Render(normalized, null, 32, 32, Framing.Centered, gameOrientation: true);
+
+        using var rendered = SKBitmap.Decode(saved);
+        Assert.Equal(SKColors.Black, rendered.GetPixel(16, 8));   // upright bottom ends up on top
+        Assert.Equal(SKColors.White, rendered.GetPixel(16, 24));
+    }
+
+    [Fact]
     public void A_file_over_the_import_limit_is_refused_before_being_read_back()
     {
         // Over the shrunken 1 MB cap below; the bytes are never decoded, the length check is the whole test.

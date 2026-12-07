@@ -101,8 +101,9 @@ internal sealed class KindPreviews
                 {
                     var slot = row.Group.Slots[0]; // the kind's representative slot dimensions
                     var mask = masks[row.Group.Kind];
+                    var (width, height) = slot.RenderSize; // previews mirror the save render size
                     var png = await Task.Run(() => Crop.Render(
-                        source, mask, slot.Width, slot.Height, current, gameOrientation: true, usePartial));
+                        source, mask, width, height, current, gameOrientation: true, usePartial));
                     if (closed)
                         return;
                     Show(row, png);

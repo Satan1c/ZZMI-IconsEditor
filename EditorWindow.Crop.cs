@@ -20,11 +20,15 @@ internal sealed partial class EditorWindow
         Bundled,   // the bundled default for this slot; saved as a new copy, never edited in place
     }
 
-    private async Task EditCrop(Slot current, Agent owner, string path, CropSeed seed)
+    private async Task EditCrop(Slot current, Agent owner, string path, CropSeed seed, bool gameOrientedSource = false)
     {
         var expected = ExpectedIcon;
         // Only uploads get the import cap; stored portraits and bundled defaults are app-folder originals.
-        using var source = await Task.Run(() => Crop.Load(path, import: seed == CropSeed.Upload));
+        // A game-oriented seed (the bundled-default fallback) is normalized to upright right after
+        // load, so preview and pan work in source space and the save render's single flip lands the
+        // texture in game orientation. The save stores this same upright bitmap as the re-crop
+        // source, so RecropIcon renders it with exactly one flip like every other stored source.
+        using var source = await Task.Run(() => Crop.LoadUpright(path, gameOrientedSource, import: seed == CropSeed.Upload));
         using var mask = await Task.Run(() => IconMask.Load(current.Kind));
 
         // Bundled seeds open on the slot's recorded default crop (none on kind slots: FromCrop
@@ -35,7 +39,7 @@ internal sealed partial class EditorWindow
         var otherKinds = OtherKindsOf(owner, current.Kind);
 
         if (await ShowCrop(session, Path.GetFileName(path), current, otherKinds, L("cropAndFocus")))
-            await SaveCrop(session, path, current, owner, expected);
+            await SaveCrop(session, path, current, owner, expected, gameOrientedSource);
     }
 
     // Reopens the stored original of the active custom icon with the framing it was saved with.
@@ -78,7 +82,7 @@ internal sealed partial class EditorWindow
         }
     }
 
-    private async Task SaveCrop(CropSession session, string path, Slot current, Agent owner, string? expected)
+    private async Task SaveCrop(CropSession session, string path, Slot current, Agent owner, string? expected, bool gameOrientedSource = false)
     {
         var target = RequireWorkspace();
         var targets = session.ApplyToAll.IsChecked == true ? SlotsFor(owner, current.Kind).ToArray() : [current];
@@ -95,9 +99,13 @@ internal sealed partial class EditorWindow
         var name = ImportedArtworkName(path);
 
         // Every seed keeps its source: uploads always did; the full image and the bundled copy now
-        // do too, so any adjustment of a default is re-croppable. ReadCroppedSource re-checks the
-        // 40 MB cap at save time (the file may have been swapped after the dialog opened).
-        var upload = new CropUpload(await ReadCroppedSource(path), session.Framing, session.AllowPartial);
+        // do too, so any adjustment of a default is re-croppable. A game-oriented seed (the bundled
+        // fallback) stores its upright normalized bitmap instead of the stored file's raw bytes, so
+        // editor/sources keeps its "upright raw files" contract and the re-crop flips exactly once.
+        // ReadCroppedSource re-checks the 40 MB cap at save time (the file may have been swapped
+        // after the dialog opened).
+        var original = gameOrientedSource ? Crop.Encode(session.Source) : await ReadCroppedSource(path);
+        var upload = new CropUpload(original, session.Framing, session.AllowPartial);
 
         await Task.Run(() =>
         {

@@ -18,6 +18,11 @@ internal sealed record Slot(
     string? Gender = null,
     string? LegacyAlias = null)
 {
+    // The editor renders shape icons at twice the roster size so they stay sharp in the UI; the
+    // game contract stays the slot dimensions. Menu slots never scale: their card art IS the
+    // interop frame. Every render site and ValidateTexture reads the size from here.
+    internal const int KindRenderScale = 2;
+
     // Not serialized (Slot is never a JSON payload; state files store slot KEYS as dictionary keys).
     // Init-only, like the ModSwitches switch: discovery fills it after construction.
     internal IconKind Kind { get; init; }
@@ -26,6 +31,18 @@ internal sealed record Slot(
 
     // True when the slot has a bundled default PNG to fall back to; kind slots start without one.
     internal bool HasArtworkSource => DefaultFile is not null;
+
+    // The size an editor render of this slot must produce: the game reference dimensions for menu
+    // slots, twice them for kind slots (see KindRenderScale).
+    internal (int Width, int Height) RenderSize => Kind == IconKind.Menu
+        ? (Width, Height)
+        : (Width * KindRenderScale, Height * KindRenderScale);
+
+    // Whether a PNG of this size may be stored for the slot: menu slots only their game reference
+    // size; kind slots their reference size (zip imports convert to it) or the 2x render size.
+    // Strict equality — anything between the two is rejected, not clamped.
+    internal bool AcceptsTextureSize(int width, int height) =>
+        (width, height) == (Width, Height) || (Kind != IconKind.Menu && (width, height) == RenderSize);
 
     internal string Key => IsNamed
         ? Kind == IconKind.Menu

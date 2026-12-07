@@ -5,9 +5,9 @@ using ZZMI.IconsEditor.Core;
 namespace ZZMI.IconsEditor.Tests;
 
 // The "start from menu art" composition: load the character's menu texture, center-frame it, render
-// through the kind's mask at the kind's dimensions, and save it as a new custom variant. These tests
-// pin the pipeline the host action (EditorWindow.Artwork.cs SeedFromMenuArt) runs, which the Avalonia
-// window keeps untestable headlessly.
+// through the kind's mask at the kind's render size (Slot.RenderSize: 2x for kinds), and save it as
+// a new custom variant. These tests pin the pipeline the host action (EditorWindow.Artwork.cs
+// SeedFromMenuArt) runs, which the Avalonia window keeps untestable headlessly.
 public sealed class SeedArtworkTests : IDisposable
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("zzmi-seed-").FullName;
@@ -22,22 +22,24 @@ public sealed class SeedArtworkTests : IDisposable
         return ModWorkspace.Open(_directory);
     }
 
-    // Mirrors SeedFromMenuArt's source preference: full portrait when present, menu card otherwise.
+    // Mirrors SeedFromMenuArt's source preference and render size: full portrait when present,
+    // menu card otherwise, at the kind's render dimensions.
     private static byte[] Seed(ModWorkspace workspace, Slot target)
     {
         var menu = workspace.Slots.Single(slot => slot.Kind == IconKind.Menu);
         var sourcePath = workspace.PreferredKindSource(target) ?? workspace.GetLiveTexture(menu);
         using var source = Crop.Load(sourcePath);
         using var mask = IconMask.Load(target.Kind);
-        using var scaled = Crop.PreScale(source, target.Width, target.Height);
-        return Crop.Render(scaled, mask, target.Width, target.Height, Framing.Centered, gameOrientation: EditorWindow.SeedGameOrientation);
+        var (width, height) = target.RenderSize;
+        using var scaled = Crop.PreScale(source, width, height);
+        return Crop.Render(scaled, mask, width, height, Framing.Centered, gameOrientation: EditorWindow.SeedGameOrientation);
     }
 
     private void SeedSlot(ModWorkspace workspace, Slot target) =>
         workspace.SaveArtwork(target, Seed(workspace, target), null, n => $"Custom {n}", asNew: true);
 
     [Fact]
-    public void The_circle_seed_lands_at_kind_dimensions_with_masked_corners()
+    public void The_circle_seed_renders_at_twice_the_roster_size_with_masked_corners()
     {
         var workspace = OpenWithAlice();
         var circle = workspace.Slots.Single(slot => slot.Kind == IconKind.Circle);
@@ -49,14 +51,14 @@ public sealed class SeedArtworkTests : IDisposable
         Assert.Null(choice.Crop); // the seed keeps no stored source to re-crop from
 
         using var rendered = SKBitmap.Decode(File.ReadAllBytes(choice.ImagePath));
-        Assert.Equal(256, rendered.Width);
-        Assert.Equal(256, rendered.Height);
-        Assert.Equal(0, rendered.GetPixel(1, 1).Alpha);       // outside the circle: masked away
-        Assert.Equal(255, rendered.GetPixel(128, 128).Alpha); // center: kept
+        Assert.Equal(512, rendered.Width);  // 256 roster dims × KindRenderScale
+        Assert.Equal(512, rendered.Height);
+        Assert.Equal(0, rendered.GetPixel(2, 2).Alpha);       // outside the circle: masked away
+        Assert.Equal(255, rendered.GetPixel(256, 256).Alpha); // center: kept
     }
 
     [Fact]
-    public void The_rectangle_seed_keeps_the_full_frame_at_its_own_dimensions()
+    public void The_rectangle_seed_keeps_the_full_frame_at_twice_its_roster_size()
     {
         var workspace = OpenWithAlice();
         var rectangle = workspace.Slots.Single(slot => slot.Kind == IconKind.Rectangle);
@@ -65,10 +67,10 @@ public sealed class SeedArtworkTests : IDisposable
 
         var choice = Assert.Single(workspace.GetIconChoices(rectangle));
         using var rendered = SKBitmap.Decode(File.ReadAllBytes(choice.ImagePath));
-        Assert.Equal(128, rendered.Width);
-        Assert.Equal(64, rendered.Height);
-        Assert.Equal(255, rendered.GetPixel(1, 1).Alpha);
-        Assert.Equal(255, rendered.GetPixel(126, 62).Alpha);
+        Assert.Equal(256, rendered.Width);  // 128 roster dims × KindRenderScale
+        Assert.Equal(128, rendered.Height);
+        Assert.Equal(255, rendered.GetPixel(2, 2).Alpha);
+        Assert.Equal(255, rendered.GetPixel(252, 124).Alpha);
     }
 
     [Fact]
@@ -114,8 +116,99 @@ public sealed class SeedArtworkTests : IDisposable
 
         var choice = Assert.Single(workspace.GetIconChoices(rectangle));
         using var rendered = SKBitmap.Decode(File.ReadAllBytes(choice.ImagePath));
-        Assert.Equal(SKColors.Black, rendered.GetPixel(64, 4));   // stored (game-orientation) top stays on top
-        Assert.Equal(SKColors.White, rendered.GetPixel(64, 60));  // stored bottom stays at the bottom
+        Assert.Equal(SKColors.Black, rendered.GetPixel(128, 8));   // stored (game-orientation) top stays on top
+        Assert.Equal(SKColors.White, rendered.GetPixel(128, 120)); // stored bottom stays at the bottom
+    }
+
+    [Fact]
+    public void A_re_crop_of_a_seeded_variant_lands_on_the_same_orientation_as_the_seed()
+    {
+        // The orientation contract: stored variant PNGs are game-oriented and stored re-crop
+        // sources are raw/upright, so a re-crop renders the upright source through the one flip
+        // Crop.Render(gameOrientation: true) applies and must land on the seed's orientation -
+        // never on a second, inverted one.
+        var upright = TestImages.TopWhiteBottomBlackPng(64);
+        var card = Path.Combine(_directory, "editor", "defaults", "female", "alice", "default", "default.7bf57b2b.png");
+        Directory.CreateDirectory(Path.GetDirectoryName(card)!);
+        File.WriteAllBytes(card, TestImages.FlipVertical(upright));
+        var workspace = ModWorkspace.Open(_directory);
+        var rectangle = workspace.Slots.Single(slot => slot.Kind == IconKind.Rectangle);
+
+        // The first crop of an upload: the upright file, flipped once into a game-oriented texture.
+        var uploadPath = Path.Combine(_directory, "upload.png");
+        File.WriteAllBytes(uploadPath, upright);
+        using var upload = Crop.Load(uploadPath);
+        var cropped = Crop.Render(upload, null, 256, 128, Framing.Centered, gameOrientation: true);
+        using var expected = SKBitmap.Decode(cropped);
+        Assert.Equal(SKColors.Black, expected.GetPixel(128, 8));   // the upright file's bottom ends up on top
+        Assert.Equal(SKColors.White, expected.GetPixel(128, 120));
+
+        // The seed renders the game-oriented card without a second flip: the same rows as the crop.
+        SeedSlot(workspace, rectangle);
+        var choice = Assert.Single(workspace.GetIconChoices(rectangle));
+        using var seeded = SKBitmap.Decode(File.ReadAllBytes(choice.ImagePath));
+        Assert.Equal(expected.GetPixel(128, 8), seeded.GetPixel(128, 8));
+        Assert.Equal(expected.GetPixel(128, 120), seeded.GetPixel(128, 120));
+
+        // SaveCrop stores the upright file as the variant's source; RecropIcon re-renders it with
+        // the save render's flip and must return to the same orientation.
+        var storedSource = Path.Combine(_directory, "editor", "sources", "custom", "alice.default.rectangle", "seed.png");
+        Directory.CreateDirectory(Path.GetDirectoryName(storedSource)!);
+        File.WriteAllBytes(storedSource, upright);
+        workspace.SaveArtwork(rectangle, File.ReadAllBytes(choice.ImagePath), null, n => $"Custom {n}", asNew: true,
+            new CropUpload(upright, Framing.Centered, Partial: false));
+
+        using var reloaded = Crop.Load(storedSource);
+        var recropped = Crop.Render(reloaded, null, 256, 128, Framing.Centered, gameOrientation: true);
+
+        using var rendered = SKBitmap.Decode(recropped);
+        Assert.Equal(expected.GetPixel(128, 8), rendered.GetPixel(128, 8));
+        Assert.Equal(expected.GetPixel(128, 120), rendered.GetPixel(128, 120));
+    }
+
+    [Fact]
+    public void Adjusting_a_copy_of_a_bundled_default_lands_on_the_same_orientation_as_the_seed()
+    {
+        // The AdjustCopy-bundled-fallback pipeline: the bundled default is the one game-oriented
+        // dialog source, so EditCrop normalizes it to upright at load, the preview shows it upright
+        // (no flip), and the save render flips exactly once. The stored texture must match the
+        // bundled file's own orientation (pixel-row probe), not an inverted one.
+        var upright = TestImages.TopWhiteBottomBlackPng(64);
+        var card = Path.Combine(_directory, "editor", "defaults", "female", "alice", "default", "default.7bf57b2b.png");
+        Directory.CreateDirectory(Path.GetDirectoryName(card)!);
+        File.WriteAllBytes(card, TestImages.FlipVertical(upright));
+        var workspace = ModWorkspace.Open(_directory);
+        var menu = workspace.Slots.Single(slot => slot.Kind == IconKind.Menu);
+        var bundled = workspace.GetDefaultTexture(menu);
+
+        // The dialog load: the bundled default comes back upright (white top half on top).
+        using var normalized = Crop.LoadUpright(bundled, gameOriented: true);
+        Assert.Equal(SKColors.White, normalized.GetPixel(32, 16));
+        Assert.Equal(SKColors.Black, normalized.GetPixel(32, 48));
+
+        // The save render flips the upright source exactly once, like the crop dialog's save path;
+        // the save stores the upright bitmap (not the stored file's raw bytes) as the re-crop
+        // source, keeping editor/sources' "upright raw files" contract.
+        var png = Crop.Render(normalized, null, 64, 64, Framing.Centered, gameOrientation: true);
+        var source = Crop.Encode(normalized);
+        workspace.SaveArtwork(menu, png, null, n => $"Custom {n}", asNew: true,
+            new CropUpload(source, Framing.Centered, Partial: false));
+
+        var choice = Assert.Single(workspace.GetIconChoices(menu), candidate => !candidate.IsBundled);
+        using var stored = SKBitmap.Decode(File.ReadAllBytes(choice.ImagePath));
+        using var original = SKBitmap.Decode(File.ReadAllBytes(bundled));
+        for (var row = 0; row < 64; row++)
+            Assert.Equal(original.GetPixel(32, row), stored.GetPixel(32, row));
+
+        // The stored re-crop source is upright: RecropIcon loads it as-is (no normalization flag)
+        // and one render flip returns the same orientation as the original save.
+        var storedSource = Path.Combine(_directory, "editor", "sources", "custom", "female", "alice", "default", choice.Id + ".png");
+        Assert.Equal(source, File.ReadAllBytes(storedSource));
+        using var reloaded = Crop.Load(storedSource);
+        var recropped = Crop.Render(reloaded, null, 64, 64, Framing.Centered, gameOrientation: true);
+        using var reRendered = SKBitmap.Decode(recropped);
+        Assert.Equal(stored.GetPixel(32, 8), reRendered.GetPixel(32, 8));
+        Assert.Equal(stored.GetPixel(32, 56), reRendered.GetPixel(32, 56));
     }
 
     [Fact]
@@ -188,7 +281,7 @@ public sealed class SeedArtworkTests : IDisposable
 
         var choice = Assert.Single(workspace.GetIconChoices(rectangle));
         using var rendered = SKBitmap.Decode(File.ReadAllBytes(choice.ImagePath));
-        Assert.Equal(SKColors.Blue, rendered.GetPixel(64, 32)); // the portrait's blue, not the card's green
+        Assert.Equal(SKColors.Blue, rendered.GetPixel(128, 64)); // the portrait's blue, not the card's green
     }
 
     private string CircleTexturePath() => Path.Combine(_directory, "icons", "default", "female", "alice", "default", "default.circle.dds");

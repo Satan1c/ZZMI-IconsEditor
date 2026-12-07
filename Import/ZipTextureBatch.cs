@@ -56,6 +56,8 @@ internal sealed class ZipTextureBatch(ArchiveFiles files, Localizer text)
 
     private JobResult? Prepare(ZipTextureJob job, byte[] bytes, ParallelLoopState state)
     {
+        // Imports stay at the game reference size (slot.Width/Height), never the 2x editor render
+        // size: zip textures are game-interop artifacts, matched by the game's own dimensions.
         // Slots sharing a file and size (both Pyrois portraits) reuse one conversion.
         var converted = new Dictionary<(int Width, int Height), byte[]>();
         var matches = new List<ZipIconMatch>();
