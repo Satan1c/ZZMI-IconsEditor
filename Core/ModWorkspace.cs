@@ -84,14 +84,22 @@ internal sealed partial class ModWorkspace
         if (!Agents.Any(candidate => candidate.Id == agent.Id))
             throw ModMessages.UnknownAgent(agent.Id);
 
-        var source = agent.Id switch
+        string[] parts = agent.Id switch
         {
-            PyroisMale => _files.PathInside(ModLayout.Source("pyrois.png")),
-            PyroisFemale => _files.PathInside(ModLayout.Source("variants", "pyrois", "female.png")),
-            _ => _files.PathInside(ModLayout.Source($"{agent.Id}.png"))
+            PyroisMale => ["pyrois.png"],
+            PyroisFemale => ["variants", "pyrois", "female.png"],
+            _ => [$"{agent.Id}.png"]
         };
 
-        return File.Exists(source) ? source : null;
+        // A mod the legacy conversion has not moved yet still keeps its portraits under TextureEditor/sources.
+        // The fallback PathInside is built only when the current-layout file is missing: it walks the
+        // segments with symlink checks, which the common hit should not pay for.
+        var current = _files.PathInside(ModLayout.Source(parts));
+        if (File.Exists(current))
+            return current;
+
+        var legacy = _files.PathInside(LegacyLayout.Source(parts));
+        return File.Exists(legacy) ? legacy : null;
     }
 
     private Slot KnownSlot(Slot slot) => _slots.TryGetValue(slot.Key, out var actual)

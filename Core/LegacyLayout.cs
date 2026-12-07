@@ -21,6 +21,10 @@ internal static class LegacyLayout
         return [EditorDirectory, "defaults", .. variant, .. Png(slot.LegacyName!)];
     }
 
+    // Same relative layout the web editor kept under TextureEditor/sources; the conversion moves it
+    // under editor/sources, so the full-portrait probes mirror each other.
+    internal static string[] Source(params string[] parts) => [EditorDirectory, "sources", .. parts];
+
     internal static string[] Png(string name) => [Category, AssetsDirectory, $"{name}.png"];
 
     // The key the old state file used for a slot.
