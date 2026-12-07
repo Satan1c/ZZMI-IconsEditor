@@ -58,7 +58,8 @@ internal sealed class LegacyScan
         var source = _files.PathInside(path);
         var target = _files.PathInside(destination);
         if (File.Exists(target))
-            throw new IOException($"Cannot migrate {path} because {destination} already exists.");
+            throw new ModException("migrationConflict", $"Cannot migrate {path} because {destination} already exists.",
+                ("path", path), ("destination", destination));
 
         if (Path.GetFileName(path) == ModLayout.CatalogFile)
             Updates[target] = _map.RewriteCatalog(File.ReadAllBytes(source));

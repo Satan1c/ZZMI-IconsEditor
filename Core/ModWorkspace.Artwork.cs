@@ -1,12 +1,9 @@
-using System.Buffers.Binary;
 using System.Text.Json;
 
 namespace ZZMI.IconsEditor.Core;
 
 internal sealed partial class ModWorkspace
 {
-    private const int PngHeaderLength = 24;
-
     internal ArtworkCatalog GetArtwork(Slot slot)
     {
         using var access = _files.Acquire();
@@ -81,9 +78,9 @@ internal sealed partial class ModWorkspace
                 edits.Add(edit);
                 restored++;
             }
-            catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or ModException or JsonException)
+            catch (Exception error) when (IssueFilter.IsExpected(error))
             {
-                failures.Add(new(error.Message));
+                failures.Add(new(IssueText.From(error)));
             }
         }
 
@@ -120,7 +117,7 @@ internal sealed partial class ModWorkspace
         var edit = new ArtworkEdit(slot, directory, new());
 
         var metadata = _files.PathInside(directory, ModLayout.CatalogFile);
-        edit.HasCatalog = System.IO.File.Exists(metadata);
+        edit.HasCatalog = File.Exists(metadata);
         if (edit.HasCatalog)
         {
             edit.Catalog = ReadJson(metadata, ModCompactJson.Default.ArtworkCatalog);
@@ -151,12 +148,12 @@ internal sealed partial class ModWorkspace
 
         var variant = FindVariant(edit.Catalog, id);
         var path = ArtworkPath(edit, variant.Id);
-        return edit.Updates.GetValueOrDefault(path) ?? System.IO.File.ReadAllBytes(path);
+        return edit.Updates.GetValueOrDefault(path) ?? File.ReadAllBytes(path);
     }
 
     private byte[] DefaultBytes(Slot slot)
     {
-        var bytes = System.IO.File.ReadAllBytes(GetDefaultTexture(slot));
+        var bytes = File.ReadAllBytes(GetDefaultTexture(slot));
         ValidateTexture(slot, bytes);
         return bytes;
     }
@@ -214,10 +211,7 @@ internal sealed partial class ModWorkspace
 
     private static void ValidateTexture(Slot slot, ReadOnlySpan<byte> png)
     {
-        ReadOnlySpan<byte> signature = [137, 80, 78, 71, 13, 10, 26, 10];
-        if (png.Length < PngHeaderLength || !png.StartsWith(signature) || !png[12..16].SequenceEqual("IHDR"u8) ||
-            BinaryPrimitives.ReadInt32BigEndian(png[16..20]) != slot.Width ||
-            BinaryPrimitives.ReadInt32BigEndian(png[20..24]) != slot.Height)
+        if (!PngChunks.ReadHeader(png, out var width, out var height) || width != slot.Width || height != slot.Height)
             throw new ModException(
                 "textureSize", $"Texture {slot.Key} must be a {slot.Width} × {slot.Height} PNG.",
                 ("slot", slot.Key), ("width", slot.Width), ("height", slot.Height));

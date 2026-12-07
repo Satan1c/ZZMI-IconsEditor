@@ -77,7 +77,7 @@ internal sealed partial class ModWorkspace
 
     private static ArtworkVariant FindVariant(ArtworkCatalog catalog, string id) =>
         catalog.Variants.FirstOrDefault(variant => variant.Id == id)
-        ?? throw new ArgumentException("Unknown artwork variant.", nameof(id));
+        ?? throw new ModException("unknownVariant", "Unknown artwork variant.", ("id", id));
 
     private static string AddVariant(ArtworkEdit edit, string name)
     {

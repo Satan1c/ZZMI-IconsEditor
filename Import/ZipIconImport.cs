@@ -8,27 +8,27 @@ namespace ZZMI.IconsEditor.Import;
 internal sealed record ZipIconMatch(Slot Slot, string Hash, string ArchivePath, byte[] Png);
 
 internal sealed record ZipIconPlan(
-    IReadOnlyList<ZipIconMatch> Matches, IReadOnlyList<string> Issues, int Unmatched, int DisabledIniFiles);
+    IReadOnlyList<ZipIconMatch> Matches, IReadOnlyList<IssueText> Issues, int Unmatched, int DisabledIniFiles);
 
 internal static class ZipIconImport
 {
-    internal const int Megabyte = 1024 * 1024;
     internal const int MaxBatchMegabytes = 256;
-    internal const int MaxTextureBytes = 24 * Megabyte;
+    internal const int MaxTextureBytes = 24 * ByteUnits.Megabyte;
     private const int MaxZipMegabytes = 512;
     private const int MaxIniFiles = 128;
-    private const int MaxIniBytes = 256 * 1024;
+    private const int MaxIniKilobytes = 256;
+    private const int MaxIniBytes = MaxIniKilobytes * ByteUnits.Kilobyte;
     private const int HashDigits = 8;
 
     internal static ZipIconPlan Prepare(string zipPath, IReadOnlyList<Slot> slots, Localizer text)
     {
         using var stream = File.OpenRead(zipPath);
-        if (stream.Length > (long)MaxZipMegabytes * Megabyte)
+        if (stream.Length > MaxZipMegabytes * ByteUnits.Megabyte)
             throw text.Invalid("zipTooLarge", ("limit", MaxZipMegabytes));
 
         ArchiveFiles.EnsureEntryCount(stream, text);
         using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
-        var issues = new List<string>();
+        var issues = new List<IssueText>();
         var files = new ArchiveFiles(archive, issues, text);
         var documents = ReadIniFiles(files, issues, text, out var disabled);
         var candidates = new Dictionary<Slot, List<string>>();
@@ -38,7 +38,7 @@ internal static class ZipIconImport
         return new(matches, issues, unmatched, disabled);
     }
 
-    private static List<ModIni> ReadIniFiles(ArchiveFiles files, List<string> issues, Localizer text, out int disabled)
+    private static List<ModIni> ReadIniFiles(ArchiveFiles files, List<IssueText> issues, Localizer text, out int disabled)
     {
         var entries = files.IniFiles.ToArray();
         if (entries.Length > MaxIniFiles)
@@ -61,19 +61,19 @@ internal static class ZipIconImport
             catch (Exception exception)
             {
                 // The archive is untrusted: one bad INI becomes an issue in the review instead of failing the import.
-                issues.Add($"{path}: {exception.Message}");
+                issues.Add(ImportIssueText.From(exception, path));
             }
         }
 
         if (entries.Length == 0)
-            issues.Add(text["zipNoIni"]);
+            issues.Add(ImportIssueText.Localized(text["zipNoIni"]));
 
         return documents;
     }
 
     private static int CollectCandidates(
         List<ModIni> documents, ResourceLookup resolver, IReadOnlyList<Slot> slots,
-        Dictionary<Slot, List<string>> candidates, List<string> issues, Localizer text)
+        Dictionary<Slot, List<string>> candidates, List<IssueText> issues, Localizer text)
     {
         var slotsByHash = slots.ToLookup(slot => ParseHash(slot.Hash));
         var unmatched = 0;
@@ -85,7 +85,7 @@ internal static class ZipIconImport
             var hashes = section.Values("hash").ToArray();
             if (hashes.Length != 1 || ParseHash(hashes[0]) is not { } hash)
             {
-                issues.Add(text.Format("zipHashInvalid", ("path", document.Path), ("section", section.Name)));
+                issues.Add(ImportIssueText.Localized(text.Format("zipHashInvalid", ("path", document.Path), ("section", section.Name))));
                 continue;
             }
 
@@ -104,7 +104,7 @@ internal static class ZipIconImport
 
     private static void ResolveCandidate(
         ResourceLookup resolver, ModIni document, IniSection section, uint hash, Slot[] targets,
-        Dictionary<Slot, List<string>> candidates, List<string> issues)
+        Dictionary<Slot, List<string>> candidates, List<IssueText> issues)
     {
         try
         {
@@ -119,7 +119,8 @@ internal static class ZipIconImport
         }
         catch (Exception exception)
         {
-            issues.Add($"{hash:X8} · {document.Path} [{section.Name}]: {exception.Message}");
+            issues.Add(ImportIssueText.From(exception, document.Path,
+                hash.ToString("X8", CultureInfo.InvariantCulture), section.Name));
         }
     }
 
@@ -147,11 +148,11 @@ internal static class ZipIconImport
     }
 
     private static List<ZipIconMatch> PrepareMatches(
-        ArchiveFiles files, Dictionary<Slot, List<string>> candidates, List<string> issues, Localizer text) =>
+        ArchiveFiles files, Dictionary<Slot, List<string>> candidates, List<IssueText> issues, Localizer text) =>
         new ZipTextureBatch(files, text).Run(PlanJobs(candidates, issues, text), issues);
 
     private static List<ZipTextureJob> PlanJobs(
-        Dictionary<Slot, List<string>> candidates, List<string> issues, Localizer text)
+        Dictionary<Slot, List<string>> candidates, List<IssueText> issues, Localizer text)
     {
         var accepted = new List<(Slot Slot, string Path)>();
         foreach (var (slot, entries) in candidates)
@@ -159,12 +160,12 @@ internal static class ZipIconImport
             var paths = entries.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
             if (paths.Length > 1)
             {
-                issues.Add(text.Format("zipConflict", ("hash", slot.Hash), ("paths", string.Join(", ", paths))));
+                issues.Add(ImportIssueText.Localized(text.Format("zipConflict", ("hash", slot.Hash), ("paths", string.Join(", ", paths)))));
                 continue;
             }
 
             if (entries.Count > 1)
-                issues.Add(text.Format("zipDuplicate", ("hash", slot.Hash), ("path", paths[0])));
+                issues.Add(ImportIssueText.Localized(text.Format("zipDuplicate", ("hash", slot.Hash), ("path", paths[0]))));
 
             accepted.Add((slot, paths[0]));
         }

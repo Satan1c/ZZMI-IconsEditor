@@ -7,33 +7,39 @@ namespace ZZMI.IconsEditor.Core;
 
 internal enum DdsFormat { Bc3, Bc1 }
 
+// The DDS header layout in one place; both the writer and the zip-import reader reference it.
+internal static class DdsHeader
+{
+    internal const int BlockSize = 4;
+    internal const int Dx10HeaderLength = 148;
+    internal const uint HeaderSize = 124;
+    internal const uint PixelFormatSize = 32;
+    internal const uint PixelFormatFourCcFlag = 4;
+    internal const uint Dx10Texture2D = 3;
+    internal const int HeaderSizeOffset = 4;
+    internal const int HeightOffset = 12;
+    internal const int WidthOffset = 16;
+    internal const int PixelFormatSizeOffset = 76;
+    internal const int PixelFormatFlagsOffset = 80;
+    internal const int FourCcOffset = 84;
+    internal const int DxgiFormatOffset = 128;
+    internal const int Dx10DimensionOffset = 132;
+    internal const int Dx10ArraySizeOffset = 140;
+}
+
 /// <summary>Encodes a PNG as a single-mip sRGB DDS with a DX10 header.</summary>
 internal static class DdsWriter
 {
-    private const int BlockSize = 4;
     private const int HeaderLength = 148;
-    private const uint HeaderSize = 124;
-    private const uint PixelFormatSize = 32;
     private const uint FlagsCapsSizeFormatLinear = 0x000A1007;
-    private const uint PixelFormatFourCcFlag = 4;
     private const uint CapsTexture = 0x1000;
     private const uint Bc1UnormSrgb = 72;
     private const uint Bc3UnormSrgb = 78;
-    private const uint Dx10Texture2D = 3;
     private const uint SingleMip = 1;
-    private const int HeaderSizeOffset = 4;
-    private const int HeightOffset = 12;
-    private const int WidthOffset = 16;
     private const int LinearSizeOffset = 20;
     private const int DepthOffset = 24;
     private const int MipCountOffset = 28;
-    private const int PixelFormatSizeOffset = 76;
-    private const int PixelFormatFlagsOffset = 80;
-    private const int FourCcOffset = 84;
     private const int CapsOffset = 108;
-    private const int DxgiFormatOffset = 128;
-    private const int Dx10DimensionOffset = 132;
-    private const int Dx10ArraySizeOffset = 140;
 
     internal static bool IsCurrent(string path, int width, int height)
     {
@@ -41,18 +47,18 @@ internal static class DdsWriter
         Span<byte> header = stackalloc byte[HeaderLength];
         if (stream.ReadAtLeast(header, header.Length, throwOnEndOfStream: false) != header.Length
             || !header[..4].SequenceEqual("DDS "u8)
-            || !header[FourCcOffset..(FourCcOffset + 4)].SequenceEqual("DX10"u8)
-            || Get(header, HeaderSizeOffset) != HeaderSize
-            || Get(header, WidthOffset) != width
-            || Get(header, HeightOffset) != height
+            || !header[DdsHeader.FourCcOffset..(DdsHeader.FourCcOffset + 4)].SequenceEqual("DX10"u8)
+            || Get(header, DdsHeader.HeaderSizeOffset) != DdsHeader.HeaderSize
+            || Get(header, DdsHeader.WidthOffset) != width
+            || Get(header, DdsHeader.HeightOffset) != height
             || Get(header, MipCountOffset) != SingleMip
-            || Get(header, Dx10DimensionOffset) != Dx10Texture2D
-            || Get(header, Dx10ArraySizeOffset) != 1)
+            || Get(header, DdsHeader.Dx10DimensionOffset) != DdsHeader.Dx10Texture2D
+            || Get(header, DdsHeader.Dx10ArraySizeOffset) != 1)
         {
             return false;
         }
 
-        return Get(header, DxgiFormatOffset) switch
+        return Get(header, DdsHeader.DxgiFormatOffset) switch
         {
             Bc1UnormSrgb => stream.Length == Length(width, height, DdsFormat.Bc1),
             Bc3UnormSrgb => stream.Length == Length(width, height),
@@ -87,7 +93,7 @@ internal static class DdsWriter
     };
 
     private static int PayloadLength(int width, int height, int blockBytes) =>
-        (width + BlockSize - 1) / BlockSize * ((height + BlockSize - 1) / BlockSize) * blockBytes;
+        (width + DdsHeader.BlockSize - 1) / DdsHeader.BlockSize * ((height + DdsHeader.BlockSize - 1) / DdsHeader.BlockSize) * blockBytes;
 
     private static SKBitmap Decode(byte[] png)
     {
@@ -105,20 +111,20 @@ internal static class DdsWriter
     private static void WriteHeader(Span<byte> dds, int width, int height, uint dxgi, int payloadLength)
     {
         "DDS "u8.CopyTo(dds);
-        Put(dds, HeaderSizeOffset, HeaderSize);
+        Put(dds, DdsHeader.HeaderSizeOffset, DdsHeader.HeaderSize);
         Put(dds, 8, FlagsCapsSizeFormatLinear);
-        Put(dds, HeightOffset, (uint)height);
-        Put(dds, WidthOffset, (uint)width);
+        Put(dds, DdsHeader.HeightOffset, (uint)height);
+        Put(dds, DdsHeader.WidthOffset, (uint)width);
         Put(dds, LinearSizeOffset, (uint)payloadLength);
         Put(dds, DepthOffset, 1);
         Put(dds, MipCountOffset, SingleMip);
-        Put(dds, PixelFormatSizeOffset, PixelFormatSize);
-        Put(dds, PixelFormatFlagsOffset, PixelFormatFourCcFlag);
-        "DX10"u8.CopyTo(dds[FourCcOffset..]);
+        Put(dds, DdsHeader.PixelFormatSizeOffset, DdsHeader.PixelFormatSize);
+        Put(dds, DdsHeader.PixelFormatFlagsOffset, DdsHeader.PixelFormatFourCcFlag);
+        "DX10"u8.CopyTo(dds[DdsHeader.FourCcOffset..]);
         Put(dds, CapsOffset, CapsTexture);
-        Put(dds, DxgiFormatOffset, dxgi);
-        Put(dds, Dx10DimensionOffset, Dx10Texture2D);
-        Put(dds, Dx10ArraySizeOffset, 1);
+        Put(dds, DdsHeader.DxgiFormatOffset, dxgi);
+        Put(dds, DdsHeader.Dx10DimensionOffset, DdsHeader.Dx10Texture2D);
+        Put(dds, DdsHeader.Dx10ArraySizeOffset, 1);
     }
 
     private static uint Get(ReadOnlySpan<byte> bytes, int offset) => BinaryPrimitives.ReadUInt32LittleEndian(bytes[offset..]);

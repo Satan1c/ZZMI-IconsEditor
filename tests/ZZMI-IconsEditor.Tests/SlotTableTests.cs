@@ -181,7 +181,7 @@ public sealed class SlotTableTests : IDisposable
         var ini = Path.Combine(_directory, "Icons.ini");
         File.WriteAllText(ini, "original");
 
-        Assert.Throws<InvalidDataException>(() => ModWorkspace.Open(_directory));
+        Assert.Throws<ModException>(() => ModWorkspace.Open(_directory));
         Assert.Equal("original", File.ReadAllText(ini));
     }
 

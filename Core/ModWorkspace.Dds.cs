@@ -34,7 +34,7 @@ internal sealed partial class ModWorkspace
         {
             "bc1" => DdsFormat.Bc1,
             "bc3" => DdsFormat.Bc3,
-            _ => throw new InvalidDataException("Invalid DDS format preference.")
+            _ => throw new ModException("ddsFormatInvalid", "Invalid DDS format preference.")
         };
     }
 

@@ -36,7 +36,7 @@ internal sealed partial class EditorWindow
         commands.Children.Add(NeedsMod(CommandButton(L("importZip"), ImportZip)));
         commands.Children.Add(CommandButton(L("reloadSlots"), Reload));
         commands.Children.Add(CommandButton(L("installLanguage"), InstallLanguage));
-        commands.Children.Add(NeedsMod(CommandButton(L("resetAllDefaults"), () => Restore(workspace!.Slots, all: true))));
+        commands.Children.Add(NeedsMod(CommandButton(L("resetAllDefaults"), () => Restore(RequireWorkspace().Slots, all: true))));
         commands.Children.Add(ddsFormatButton);
         commands.Children.Add(migration);
         return commands;

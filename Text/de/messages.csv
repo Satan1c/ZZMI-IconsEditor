@@ -1,135 +1,43 @@
 key,text
-appTitle,Clean Icon Editor Lite
 language,Sprache
-localOnly,Läuft lokal
 reloadSlots,Aktualisieren
-ddsFormat,"DDS: {format}"
-ddsFormatHelp,"Ändere das Format für künftige DDS-Schreibvorgänge."
-ddsBc1Title,"BC1-Komprimierung aktivieren?"
-ddsBc1Warning,"BC1 kann schneller speichern und erzeugt kleinere DDS-Dateien. Pixel sind entweder ganz transparent oder ganz deckend und die Farbqualität kann sinken. Vorhandene DDS-Dateien bleiben erhalten. Aus den gespeicherten PNG-Quellen lässt sich BC3 neu erzeugen."
-characterLibrary,Agentenbibliothek
-manageByCharacter,Agenten-Avatar wählen
-overviewDescription,"Wähle einen Agenten und Skin, passe ein Bild im festen Rahmen an und speichere die passende Avatar-Textur."
-charactersGroups,Agenten
-skinForms,Avatar-Skins
-avatarSlots,Avatar-Slots
+ddsFormat,DDS: {format}
+ddsFormatHelp,Ändere das Format für künftige DDS-Schreibvorgänge.
+ddsBc1Title,BC1-Komprimierung aktivieren?
+ddsBc1Warning,BC1 kann schneller speichern und erzeugt kleinere DDS-Dateien. Pixel sind entweder ganz transparent oder ganz deckend und die Farbqualität kann sinken. Vorhandene DDS-Dateien bleiben erhalten. Aus den gespeicherten PNG-Quellen lässt sich BC3 neu erzeugen.
 searchCharacters,Namen oder Skins in jeder Sprache suchen
 characterFilters,Agentenfilter
-avatarNotice,"Übersichtskarten und die Seitenleisten-Vorschau zeigen die echten Texturen des MOD für die gewählte Kategorie. Standardbilder sind enthalten, um den Einstieg zu erleichtern. Die Charaktere von Zenless Zone Zero und zugehörige Spielressourcen sind Eigentum von miHoYo."
-skinFilters,Skin wählen
-iconPortrait,Auswahlportrait
-avatarLocation,Avatar-Position
-noAvatarSelected,Kein Avatar ausgewählt
-chooseCharacterToStart,"Wähle einen Agenten aus der Bibliothek, um zu beginnen"
 importImage,Bild hochladen
 loadFullImage,Vollbild laden
-loadingFullImage,Vollbild wird geladen…
-fullImageFailed,Vollbild konnte nicht geladen werden
-avatarPreview,Avatar-Vorschau
-editorCanvas,Avatar-Textur-Leinwand
-fixedOutput,Export mit fester Größe
-selectAvatarToStart,"Wähle einen Avatar, um zu starten"
-avatarHints,Standardbild im festen Rahmen anpassen
 iconAvatarHint,1024 × 1024 quadratische Textur; der schräge Außenbereich wird als transparente Pixel gespeichert
-outputSettings,Ausgabeeinstellungen
-exactSize,Exakte Abmessungen
 width,Breite
 height,Höhe
-exactSizeHelp,"Der Export erzeugt ein RGBA-PNG, das exakt zum Avatar-Slot passt – kein manuelles Skalieren nötig."
-currentFile,Aktuelle Datei
-exportReplace,Diesen Avatar bestätigen und ersetzen
-exportNotice,"Passe das Bild an und bestätige im Zuschnittfenster, um die passende Avatar-Datei zu überschreiben. Prüfe die Auswahl vor dem Bestätigen."
 resetCharacterDefaults,Standardwerte dieses Agenten wiederherstellen
 resetAllDefaults,Alle Standardwerte wiederherstellen
-defaultNotice,Die Wiederherstellung überschreibt alle Slots eines Agenten oder des gesamten MOD mit den mitgelieferten Standardbildern.
 confirmResetCharacter,"Alle Avatar-Slots von {name} auf die mitgelieferten Standardwerte zurücksetzen?
 
 Dies überschreibt die entsprechenden Texturdateien."
 confirmResetAll,"Alle {count} Avatar-Slots auf die mitgelieferten Standardwerte zurücksetzen?
 
 Dies überschreibt jede Avatar-Textur in diesem MOD."
-resettingCharacter,Agent wird wiederhergestellt…
-resettingAll,Alles wird wiederhergestellt…
-characterResetDone,{count} Avatar-Slot(s) für {name} wiederhergestellt.
 allResetDone,{count} Avatar-Slots wiederhergestellt.
-resetFailed,Wiederherstellung fehlgeschlagen
 resetPartial,{count} Slot(s) wiederhergestellt; {failed} fehlgeschlagen.
 cropAndFocus,Zuschnitt und Fokus anpassen
-closeCrop,Zuschnittfenster schließen
-fixedCropArea,Fester Zuschnittbereich
-imageToCrop,Bild zum Zuschneiden
-cropHints,Ziehen zum Verschieben · Scrollen zum Zoomen · Doppelklick für den Fokus
-cropFrameLabel,Fokusbereich
-cropFrameHelp,"Pfeiltasten zum Verschieben, Plus/Minus zum Zoomen, Enter zum Ersetzen, Escape zum Schließen."
-outputSize,Ausgabegröße
-cropRatioNotice,Der feste Rahmen entspricht dem Seitenverhältnis des Avatar-Slots
-imageSize,Bildgröße
-zoomOut,Verkleinern
-zoomIn,Vergrößern
-focusHorizontal,Fokus X
-focusVertical,Fokus Y
-centerFocus,Fokus zentrieren
 resetImage,Bild zurücksetzen
-framingPasteInvalid,Diese Rahmeneinstellungen sind ungültig oder unvollständig.
-cropTip,Inhalte außerhalb des Kategorienbereichs werden nicht exportiert. Der schräge Außenbereich des Auswahlrahmens wird transparent.
 allowPartialCrop,Übertreten erlauben
-partialCropHelp,"Bewege das Bild frei über den Rahmen hinaus, sogar komplett außerhalb. Nicht abgedeckte Bereiche im Rahmen werden als transparente Pixel exportiert."
 cancel,Abbrechen
-confirmExport,"Diesen Avatar bestätigen und ersetzen?
-
-{file}
-{width} × {height} px"
-avatarBadge,Agent
-filters.all,Alle Agenten
-filters.skins,Mehrere Skins
-agentKind,Agent
 noCharacters,Keine passenden Agenten
-editCharacter,Avatar von {name} bearbeiten
 skinCount,{count} Skins
-selectedMeta,{count} Avatar-Skins
-skinTitle,{name} · Avatar
-confirmSwitchCharacter,Der aktuelle Avatar hat ungespeicherte Änderungen. Trotzdem den Agenten wechseln?
-confirmSwitchSkin,Der aktuelle Avatar hat ungespeicherte Änderungen. Trotzdem den Skin wechseln?
-confirmSwitchCategory,Der aktuelle Avatar hat ungespeicherte Änderungen. Trotzdem die Avatar-Kategorie wechseln?
-categoryUnavailable,Dieser Agent hat keine {category}-Textur.
-confirmReload,Der aktuelle Avatar hat ungespeicherte Änderungen. Trotzdem die Liste neu laden?
 notAMod,Im App-Ordner wurden keine Standardporträts gefunden.
 defaultSkin,Standard
 numberedSkin,Skin {number}
-sourceImage,Quelle —
-sourceImageWithSize,Quelle {width} × {height} · {name}
-cannotReadSlotImage,Das gewählte Avatar-Bild konnte nicht gelesen werden
-imageTooLarge,Bilder dürfen 40 MB nicht überschreiten
-cropFileHint,"{name} · Ziehe das Bild im Rahmen, um den Fokus zu setzen"
-cropSourceSize,Quelle {width} × {height}
+imageTooLarge,Bilder dürfen {limit} MB nicht überschreiten
 processing,Verarbeitung…
-cannotGenerateCrop,Zugeschnittenes Bild konnte nicht erzeugt werden
-cropped,Zugeschnitten
-exporting,Export…
-exportFailed,Export fehlgeschlagen
 saved,{width} × {height} RGBA-PNG gespeichert
-currentImageReplacement,Aktuelle Bildersetzung
-offUsesOriginal,Bei Aus zeigt das Spiel die Originaltextur
 enableCharacter,MOD-Ersetzungen für {name} aktivieren
 disableCharacter,MOD-Ersetzungen für {name} deaktivieren
 enableSlot,Diese Bildersetzung aktivieren
 disableSlot,Diese Bildersetzung deaktivieren
-enableCategory,Alle Ersetzungen in {category} aktivieren
-disableCategory,Alle Ersetzungen in {category} deaktivieren
-categoryEnabled,Alle Ersetzungen in {category} sind aktiviert.
-categoryDisabled,Alle Ersetzungen in {category} sind deaktiviert; das Spiel verwendet die Originaltexturen.
-characterEnabled,MOD-Ersetzungen für {name} aktiviert.
-characterDisabled,MOD-Ersetzungen für {name} deaktiviert; das Spiel verwendet die Originaltexturen.
-characterPartial,{name} hat einige Bildersetzungen deaktiviert.
-slotEnabled,Diese Bildersetzung ist aktiviert.
-slotDisabled,Diese Bildersetzung ist deaktiviert; das Spiel verwendet die Originaltextur.
-toggleFailed,Schalterzustand konnte nicht gespeichert werden
-modOff,MOD OFF
-partialOff,PART OFF
-savingSwitch,Speichern…
-liteStartHint,Schneide eine mitgelieferte oder eigene Grafik zu
-addArtwork,Bild hinzufügen
-nameArtwork,Name des neuen Bildes
 renameArtwork,Umbenennen
 deleteArtwork,Löschen
 renameArtworkLabel,{name} umbenennen
@@ -138,20 +46,6 @@ confirmDeleteArtwork,„{name}“ für diesen Skin löschen?
 confirmDeleteActiveArtwork,„{name}“ für diesen Skin löschen? Für diesen Skin wird das mitgelieferte Bild aktiviert.
 bundledArtwork,Mitgeliefert
 editedArtwork,Bearbeitet
-artworkFailed,Bildoptionen konnten nicht geladen werden
-cannotReadImport,"Wähle ein lesbares PNG-, JPEG- oder WebP-Bild."
-guideButton,Anleitung
-closeGuide,Anleitung schließen
-categorySelectHelp,Schräges Portrait · 1024×1024
-guideStepOneTitle,1. Agenten und Skin wählen
-guideStepOne,"Öffne den Ordner der Icon-Mod (den mit Icons.ini), dann wähle einen Agenten und Skin. Jeder Skin verwendet ein einzelnes Bild. Der ON/OFF-Schalter neben der Kategorie steuert die gesamte Kategorie; beim Ausschalten werden die Originaltexturen wiederhergestellt."
-guideStepTwoTitle,2. Bild zuschneiden
-guideStepTwo,"Wähle mit „Bild hochladen“ eine PNG-, JPEG- oder WebP-Datei oder öffne mit „Vollbild laden“ die mitgelieferte Grafik. Ziehe zum Positionieren und zoome mit dem Mausrad oder +/−."
-guideStepThreeTitle,3. Ersetzung bestätigen
-guideStepThree,Klicke unterhalb des Rahmens auf Diesen Avatar bestätigen und ersetzen. Der schräge Außenbereich des Auswahlrahmens wird automatisch transparent.
-guideTroubleshooting,Fehlerbehebung
-guideOwnership,Die Spielcharaktere und zugehörigen Assets sind Eigentum von miHoYo.
-guideDone,Verstanden
 allAgents,Alle Agenten
 multipleSkins,Mehrere Skins
 female,Weiblich
@@ -159,28 +53,22 @@ male,Männlich
 enablePortraits,Auswahlporträts aktivieren
 theme,Design
 installLanguage,Sprachpaket installieren…
-languageManifest,Sprachpaket-Manifest
 languageInstalled,Sprachpaket installiert
-languagePacks,Sprachpakete
 portraitFilesHelp,Lege die Standardporträts unter editor/defaults neben der App ab.
 importZip,ZIP importieren…
 reviewZip,ZIP-Import prüfen
 applyImport,Passende Symbole importieren
-enableAgent,Agent aktivieren
-enableImage,Bild aktivieren
 saveCrop,Ausschnitt speichern
 applyAllSkins,Auf alle Skins anwenden
 noMatchingIcons,Keine kompatiblen Symbole gefunden.
 restoreBundled,Mitgeliefertes Bild wiederherstellen
 currentTexture,Aktuelle Textur
 confirm,Bestätigen
-artwork,Bilder
 cropZoom,Zoom
 previousArtwork,Vorhandene Bearbeitung
 parkedArtwork,Gespeicherte Bearbeitung
 zipSummary,{count} Treffer · {unmatched} Ersetzungen ohne Treffer · {disabled} deaktivierte INI-Dateien
 zipImported,Importierte Symbole: {count}.
-manageArtwork,Bilder verwalten
 enabledPortraits,Aktivierte Porträts: {count}
 copyFraming,Framing kopieren
 pasteFraming,Framing einfügen
@@ -194,6 +82,7 @@ themeStreet,Street
 themePlain,Plain
 operationFailed,Vorgang fehlgeschlagen: {message}
 themeReadFailed,Das gespeicherte Design konnte nicht gelesen werden: {message}
+themeUnknown,Unbekanntes gespeichertes Design „{message}“; auf das Standarddesign zurückgegriffen.
 issuesFound,Probleme gefunden ({count}): {details}
 languageRowUnknown,{key}: kein erkannter Nachrichtenschlüssel.
 languagePlaceholders,{key}: Platzhalter weichen vom englischen Text ab.
@@ -238,6 +127,7 @@ ddsIncomplete,Unvollständige DDS-Textur.
 ddsDx10,Nur 2D-DDS-Texturen mit einem einzelnen Bild werden unterstützt.
 ddsCompression,"Nicht unterstützte DDS-Kompression. Verwende BC1, BC2, BC3 oder BC7."
 textureDimensions,Die Texturabmessungen müssen zwischen 1 und {limit} Pixeln liegen.
+dataFolderMissing,Im App-Ordner fehlt der Datenordner.
 dataFolderNotWritable,"Einstellungen können nicht in {folder} gespeichert werden ({message}). Verschiebe die App in einen Ordner, in den du schreiben kannst."
 migrationIssues,{count} Symbol(e) konnten nicht in DDS umgewandelt werden und behalten vorerst die Spieltextur. Siehe Konvertierungsprobleme.
 modConverted,Die Mod wurde in das neue Ordnerlayout umgewandelt.
@@ -268,3 +158,31 @@ zipSelectAll,Alle auswählen
 zipSelectNone,Keine auswählen
 zipSelectedCount,{selected} von {total} ausgewählt
 zipImportedPartly,{count} Symbole importiert; {deselected} abgewählt.
+noSlots,This character has no selectable icons.
+conflictingDefaultIcons,Widersprüchliche Standardsymbole für Charakter: {agent}
+conflictingDefaultSlot,Widersprüchlicher Standardsymbol-Slot: {slot}
+ddsFormatInvalid,Ungültige DDS-Format-Einstellung.
+defaultIconPath,Ungültiger Pfad zum Standardsymbol: {path}
+defaultIconPng,Ungültige Standard-PNG-Datei: {path}
+defaultIconSize,Ungültige Standard-PNG-Größe: {path}
+duplicateDefaultSlot,Doppelter Standardsymbol-Slot: {slot}
+editorBusy,Der App-Ordner ist durch einen anderen Editor gesperrt.
+fileEmptyJson,Leere JSON-Datei: {path}
+journalBackupOutside,Sicherung außerhalb des Transaktionsverzeichnisses: {path}
+journalUnsupported,Nicht unterstütztes MOD-Transaktionsjournal.
+legacyMappingsMissing,Die legacy Icon-Zuordnungen fehlen.
+lockIsSymbolicLink,Die Sperrdatei ist ein symbolischer Link: {path}
+pathIsSymbolicLink,Eine App-Datei oder ein App-Ordner ist ein symbolischer Link: {path}
+pathOutsideApp,Pfad außerhalb des App-Ordners: {path}
+iconMaskDecodeFailed,Die eingebettete Auswahlmaske konnte nicht dekodiert werden.
+iconMaskMissing,Die eingebettete Auswahlmaske fehlt.
+switchSchemaUnsupported,Nicht unterstütztes Schema für Schalterzustände: {schemaVersion}
+unknownAgent,Unbekannter Charakter.
+unknownSlot,Unbekannter Textur-Slot.
+unknownSwitchAgent,Unbekannter Charakter im Schalterzustand: {id}
+unknownSwitchCategory,Unbekannte Kategorie im Schalterzustand: {category}
+unknownVariant,Unbekannte Kunstwerk-Variante.
+migrationConflict,"{path} kann nicht verschoben werden, weil {destination} bereits existiert."
+journalRecoveryFailed,{write} Die Wiederherstellung der vorherigen Dateien ist ebenfalls fehlgeschlagen: {recovery}
+missingAppFolder,Der App-Ordner fehlt: {path}
+zipUnsupportedEntryCount,"Die ZIP-Datei verwendet eine Eintragsanzahl, die dieser Editor nicht lesen kann."

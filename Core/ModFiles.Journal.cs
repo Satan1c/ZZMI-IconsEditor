@@ -80,7 +80,11 @@ internal sealed partial class ModFiles
         }
         catch (Exception recovery)
         {
-            throw new IOException($"{failure.Message} Restoring the previous files also failed: {recovery.Message}", recovery);
+            // The values keep both messages localizable; the recovery error stays the inner exception.
+            throw new ModException("journalRecoveryFailed",
+                $"{failure.Message} Restoring the previous files also failed: {recovery.Message}",
+                recovery,
+                [("write", failure.Message), ("recovery", recovery.Message)]);
         }
     }
 
@@ -111,7 +115,7 @@ internal sealed partial class ModFiles
         // Use the original editor's journal format so either editor can recover an interrupted write.
         var journal = JsonSerializer.Deserialize(File.ReadAllBytes(_journal), ModCompactJson.Default.TransactionJournal);
         if (journal?.Version != JournalVersion || journal.Entries.Any(entry => entry is null))
-            throw new InvalidDataException("Unsupported mod transaction journal.");
+            throw new ModException("journalUnsupported", "Unsupported mod transaction journal.");
 
         foreach (var entry in Enumerable.Reverse(journal.Entries))
         {
@@ -130,7 +134,7 @@ internal sealed partial class ModFiles
     {
         var backup = PathInside(path);
         if (!string.Equals(Path.GetDirectoryName(backup), _work, _pathComparison))
-            throw new InvalidDataException($"Backup outside the transaction directory: {path}");
+            throw new ModException("journalBackupOutside", $"Backup outside the transaction directory: {path}", ("path", path));
 
         return backup;
     }

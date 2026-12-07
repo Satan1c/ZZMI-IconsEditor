@@ -34,7 +34,7 @@ internal sealed partial class ModWorkspace
     {
         var files = new ModFiles(root);
         if (ModLayout.Detect(files.Root) == ModKind.None)
-            throw new ModException("notAMod", "No default portraits were found in the app folder.");
+            throw ModMessages.NotAMod();
 
         using var access = files.Acquire();
         var legacy = ModLayout.Detect(files.Root) == ModKind.Legacy;
@@ -71,7 +71,7 @@ internal sealed partial class ModWorkspace
     internal string? GetFullImage(Agent agent)
     {
         if (!Agents.Any(candidate => candidate.Id == agent.Id))
-            throw new ArgumentException("Unknown agent.", nameof(agent));
+            throw ModMessages.UnknownAgent(agent.Id);
 
         var source = agent.Id switch
         {
@@ -80,16 +80,17 @@ internal sealed partial class ModWorkspace
             _ => _files.PathInside(ModLayout.Source($"{agent.Id}.png"))
         };
 
-        return System.IO.File.Exists(source) ? source : null;
+        return File.Exists(source) ? source : null;
     }
 
     private Slot KnownSlot(Slot slot) => _slots.TryGetValue(slot.Key, out var actual)
         ? actual
-        : throw new ArgumentException("Unknown texture slot.", nameof(slot));
+        : throw new ModException("unknownSlot", "Unknown texture slot.", ("slot", slot.Key));
 
     private static T ReadJson<T>(string path, JsonTypeInfo<T> type)
     {
-        using var stream = System.IO.File.OpenRead(path);
-        return JsonSerializer.Deserialize(stream, type) ?? throw new InvalidDataException($"Empty JSON: {path}");
+        using var stream = File.OpenRead(path);
+        return JsonSerializer.Deserialize(stream, type)
+            ?? throw new ModException("fileEmptyJson", $"Empty JSON: {path}", ("path", path));
     }
 }

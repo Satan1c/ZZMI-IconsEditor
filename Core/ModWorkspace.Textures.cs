@@ -30,7 +30,7 @@ internal sealed partial class ModWorkspace
 
     // A disabled slot is not in the ini, so it only matters while an old PNG still has to be converted.
     private bool NeedsTexture(Slot slot, bool enabled) =>
-        System.IO.File.Exists(LegacyTexturePath(slot)) || (enabled && IsTextureStale(slot));
+        File.Exists(LegacyTexturePath(slot)) || (enabled && IsTextureStale(slot));
 
     private bool IsTextureStale(Slot slot)
     {
@@ -64,9 +64,9 @@ internal sealed partial class ModWorkspace
         {
             return NeedsTexture(slot, enabled) ? RebuildTexture(slot, format) : null;
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or ModException or JsonException)
+        catch (Exception error) when (IssueFilter.IsExpected(error))
         {
-            issues.Add(new(slot, error.Message));
+            issues.Add(new(slot, IssueText.From(error)));
             return null;
         }
     }

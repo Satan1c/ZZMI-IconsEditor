@@ -13,6 +13,20 @@ internal static class PngChunks
 
     private static readonly uint[] CrcTable = BuildCrcTable();
 
+    // Reads the signature, the IHDR chunk and the width/height it declares; a caller decides what to do with a rejection.
+    internal static bool ReadHeader(ReadOnlySpan<byte> png, out int width, out int height)
+    {
+        width = 0;
+        height = 0;
+        if (png.Length < 24 || !png[..8].SequenceEqual((ReadOnlySpan<byte>)[137, 80, 78, 71, 13, 10, 26, 10])
+            || !png.Slice(8, 8).SequenceEqual("\0\0\0\rIHDR"u8))
+            return false;
+
+        width = BinaryPrimitives.ReadInt32BigEndian(png[16..20]);
+        height = BinaryPrimitives.ReadInt32BigEndian(png[20..24]);
+        return true;
+    }
+
     public static byte[] Normalize(byte[] png)
     {
         using var output = new MemoryStream(png.Length + 32);

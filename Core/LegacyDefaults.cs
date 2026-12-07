@@ -38,13 +38,14 @@ internal static class LegacyDefaults
             if (namedSlots.TryGetValue(slot.Key, out var named))
             {
                 if (!SamePortrait(named, slot))
-                    throw new InvalidDataException($"Conflicting default icon slot: {slot.Key}");
+                    throw new ModException("conflictingDefaultSlot", $"Conflicting default icon slot: {slot.Key}",
+                        ("slot", slot.Key));
 
                 continue;
             }
 
             if (hasFlat && hasLegacy)
-                throw new InvalidDataException($"Duplicate default icon slot: {slot.Key}");
+                throw ModMessages.DuplicateDefaultSlot(slot.Key);
 
             var discovered = DefaultIcons.SizeFromPng(slot, hasFlat ? flatPath : legacyPath!);
             yield return (discovered, hasFlat);
@@ -54,7 +55,7 @@ internal static class LegacyDefaults
     private static IEnumerable<Slot> ReadKnownSlots()
     {
         using var stream = typeof(LegacyDefaults).Assembly.GetManifestResourceStream(CompatibilityResource)
-            ?? throw new InvalidOperationException("The legacy icon mappings are missing.");
+            ?? throw new ModException("legacyMappingsMissing", "The legacy icon mappings are missing.");
         using var reader = new StreamReader(stream);
 
         while (reader.ReadLine() is { } line)

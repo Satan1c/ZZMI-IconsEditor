@@ -11,28 +11,13 @@ namespace ZZMI.IconsEditor.Import;
 internal sealed class IconTexture(Localizer text)
 {
     private const int MaxDimension = 4096;
-    private const int BlockSize = 4;
     private const int Bc1BlockBytes = 8;
     private const int Bc2To7BlockBytes = 16;
     private const int DdsHeaderLength = 128;
-    private const int Dx10HeaderLength = 148;
-    private const uint DdsHeaderSize = 124;
-    private const uint DdsPixelFormatSize = 32;
-    private const uint PixelFormatFourCcFlag = 4;
     private const uint Caps2CubemapOrVolume = 0x00200200;
-    private const uint Dx10Texture2D = 3;
     private const uint Dx10CubeFlag = 4;
-    private const int HeaderSizeOffset = 4;
-    private const int HeightOffset = 12;
-    private const int WidthOffset = 16;
-    private const int PixelFormatSizeOffset = 76;
-    private const int PixelFormatFlagsOffset = 80;
-    private const int FourCcOffset = 84;
     private const int Caps2Offset = 112;
-    private const int DxgiFormatOffset = 128;
-    private const int Dx10DimensionOffset = 132;
     private const int Dx10MiscFlagOffset = 136;
-    private const int Dx10ArraySizeOffset = 140;
 
     private static readonly SKSamplingOptions Sampling = new(SKCubicResampler.Mitchell);
 
@@ -68,19 +53,19 @@ internal sealed class IconTexture(Localizer text)
 
     private SKBitmap DecodeDds(byte[] bytes)
     {
-        if (bytes.Length < DdsHeaderLength || UInt32(bytes, HeaderSizeOffset) != DdsHeaderSize ||
-            UInt32(bytes, PixelFormatSizeOffset) != DdsPixelFormatSize)
+        if (bytes.Length < DdsHeaderLength || UInt32(bytes, DdsHeader.HeaderSizeOffset) != DdsHeader.HeaderSize ||
+            UInt32(bytes, DdsHeader.PixelFormatSizeOffset) != DdsHeader.PixelFormatSize)
             throw text.Invalid("ddsHeader");
 
-        var height = (int)UInt32(bytes, HeightOffset);
-        var width = (int)UInt32(bytes, WidthOffset);
+        var height = (int)UInt32(bytes, DdsHeader.HeightOffset);
+        var width = (int)UInt32(bytes, DdsHeader.WidthOffset);
         ValidateDimensions(width, height);
         if ((UInt32(bytes, Caps2Offset) & Caps2CubemapOrVolume) != 0 ||
-            (UInt32(bytes, PixelFormatFlagsOffset) & PixelFormatFourCcFlag) == 0)
+            (UInt32(bytes, DdsHeader.PixelFormatFlagsOffset) & DdsHeader.PixelFormatFourCcFlag) == 0)
             throw text.Invalid("ddsLayout");
 
         var format = DdsFormat(bytes, out var offset, out var blockBytes);
-        var size = ((width + BlockSize - 1) / BlockSize) * ((height + BlockSize - 1) / BlockSize) * blockBytes;
+        var size = ((width + DdsHeader.BlockSize - 1) / DdsHeader.BlockSize) * ((height + DdsHeader.BlockSize - 1) / DdsHeader.BlockSize) * blockBytes;
         if (size > bytes.Length - offset)
             throw text.Invalid("ddsIncomplete");
 
@@ -93,17 +78,17 @@ internal sealed class IconTexture(Localizer text)
 
     private CompressionFormat DdsFormat(byte[] bytes, out int offset, out int blockBytes)
     {
-        var fourCc = bytes.AsSpan(FourCcOffset, 4);
+        var fourCc = bytes.AsSpan(DdsHeader.FourCcOffset, 4);
         offset = DdsHeaderLength;
 
         if (fourCc.SequenceEqual("DX10"u8))
         {
-            if (bytes.Length < Dx10HeaderLength || UInt32(bytes, Dx10DimensionOffset) != Dx10Texture2D ||
-                UInt32(bytes, Dx10ArraySizeOffset) != 1 || (UInt32(bytes, Dx10MiscFlagOffset) & Dx10CubeFlag) != 0)
+            if (bytes.Length < DdsHeader.Dx10HeaderLength || UInt32(bytes, DdsHeader.Dx10DimensionOffset) != DdsHeader.Dx10Texture2D ||
+                UInt32(bytes, DdsHeader.Dx10ArraySizeOffset) != 1 || (UInt32(bytes, Dx10MiscFlagOffset) & Dx10CubeFlag) != 0)
                 throw text.Invalid("ddsDx10");
 
-            offset = Dx10HeaderLength;
-            return BlockFormat(UInt32(bytes, DxgiFormatOffset), out blockBytes);
+            offset = DdsHeader.Dx10HeaderLength;
+            return BlockFormat(UInt32(bytes, DdsHeader.DxgiFormatOffset), out blockBytes);
         }
 
         blockBytes = fourCc.SequenceEqual("DXT1"u8) ? Bc1BlockBytes : Bc2To7BlockBytes;

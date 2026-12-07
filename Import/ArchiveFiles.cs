@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
+using ZZMI.IconsEditor.Core;
 using ZZMI.IconsEditor.Localization;
 
 namespace ZZMI.IconsEditor.Import;
@@ -17,7 +18,7 @@ internal sealed class ArchiveFiles
     private readonly Dictionary<string, ZipArchiveEntry?> _entries = new(StringComparer.OrdinalIgnoreCase);
     private readonly Localizer _text;
 
-    internal ArchiveFiles(ZipArchive archive, List<string> issues, Localizer text)
+    internal ArchiveFiles(ZipArchive archive, List<IssueText> issues, Localizer text)
     {
         _text = text;
         if (archive.Entries.Count > MaxEntries)
@@ -27,14 +28,14 @@ internal sealed class ArchiveFiles
         {
             if (Normalize("", entry.FullName) is not { } path)
             {
-                issues.Add(text.Format("zipInvalidPath", ("path", entry.FullName)));
+                issues.Add(ImportIssueText.Localized(text.Format("zipInvalidPath", ("path", entry.FullName))));
                 continue;
             }
 
             if (!_entries.TryAdd(path, entry))
             {
                 _entries[path] = null;
-                issues.Add(text.Format("zipDuplicatePath", ("path", path)));
+                issues.Add(ImportIssueText.Localized(text.Format("zipDuplicatePath", ("path", path))));
             }
         }
     }
@@ -57,7 +58,10 @@ internal sealed class ArchiveFiles
             return;
 
         var count = BinaryPrimitives.ReadUInt16LittleEndian(tail.AsSpan(start + EndRecordEntriesOffset));
-        if (count == Zip64EntryMarker || count > MaxEntries)
+        if (count == Zip64EntryMarker)
+            throw text.Invalid("zipUnsupportedEntryCount");
+
+        if (count > MaxEntries)
             throw text.Invalid("zipTooManyEntries", ("limit", MaxEntries));
     }
 

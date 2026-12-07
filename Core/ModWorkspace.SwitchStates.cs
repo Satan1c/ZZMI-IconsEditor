@@ -19,5 +19,6 @@ internal sealed partial class ModWorkspace
     internal ModSwitches SetCharacterEnabled(Agent agent, bool on) => SetCharacter(KnownAgent(agent).Id, on);
 
     private Agent KnownAgent(Agent agent) =>
-        Agents.FirstOrDefault(candidate => candidate.Id == agent.Id) ?? throw new ArgumentException("Unknown agent.", nameof(agent));
+        Agents.FirstOrDefault(candidate => candidate.Id == agent.Id)
+        ?? throw ModMessages.UnknownAgent(agent.Id);
 }

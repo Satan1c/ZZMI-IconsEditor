@@ -1,135 +1,43 @@
 key,text
-appTitle,Clean Icon 編輯器（精簡版）
 language,語言
-localOnly,僅在本機執行
 reloadSlots,重新整理
-ddsFormat,"DDS：{format}"
-ddsFormatHelp,"變更後續寫入 DDS 時使用的格式。"
-ddsBc1Title,"啟用 BC1 壓縮？"
-ddsBc1Warning,"BC1 可能加快儲存並縮小 DDS 檔案。像素只會完全透明或完全不透明，色彩品質也可能降低。現有 DDS 檔案會保留，且可用來源 PNG 重新產生 BC3。"
-characterLibrary,代理人庫
-manageByCharacter,選擇代理人頭像
-overviewDescription,選擇代理人與皮膚，在固定黑框內調整圖片的位置與大小，然後存成對應的頭像貼圖。
-charactersGroups,代理人
-skinForms,頭像皮膚
-avatarSlots,頭像槽位
+ddsFormat,DDS：{format}
+ddsFormatHelp,變更後續寫入 DDS 時使用的格式。
+ddsBc1Title,啟用 BC1 壓縮？
+ddsBc1Warning,BC1 可能加快儲存並縮小 DDS 檔案。像素只會完全透明或完全不透明，色彩品質也可能降低。現有 DDS 檔案會保留，且可用來源 PNG 重新產生 BC3。
 searchCharacters,搜尋任意語言的名稱或皮膚
 characterFilters,代理人篩選
-avatarNotice,總覽卡片與側欄預覽顯示目前 MOD 在所選分類下的實際貼圖。內建預設圖片方便你入門。《絕區零》角色及相關遊戲資源歸米哈遊所有。
-skinFilters,選擇皮膚
-iconPortrait,選擇介面肖像
-avatarLocation,頭像介面位置
-noAvatarSelected,尚未選擇頭像
-chooseCharacterToStart,從代理人庫中選擇一位代理人開始
 importImage,上傳圖片
 loadFullImage,載入完整圖像
-loadingFullImage,正在載入完整圖像…
-fullImageFailed,無法載入完整圖像
-avatarPreview,頭像預覽
-editorCanvas,頭像貼圖畫布
-fixedOutput,固定尺寸匯出
-selectAvatarToStart,選擇一個頭像即可開始
-avatarHints,在固定黑框內調整內建預設圖片
 iconAvatarHint,1024 × 1024 方形貼圖；斜切蒙版外會自動儲存為透明像素
-outputSettings,輸出設定
-exactSize,精確尺寸
 width,寬度
 height,高度
-exactSizeHelp,匯出會自動產生與頭像槽位完全符合的 RGBA PNG，不需要手動改尺寸。
-currentFile,目前檔案
-exportReplace,確認並替換此頭像
-exportNotice,調整圖片並在裁剪視窗中確認後，會直接覆蓋對應的頭像檔案，請確認選擇後再操作。
 resetCharacterDefaults,還原此角色預設
 resetAllDefaults,整體還原預設
-defaultNotice,還原會用內建預設圖像覆蓋對應的一個角色或全部槽位。
 confirmResetCharacter,"要將 {name} 的全部頭像槽位還原為內建預設嗎？
 
 這會覆蓋對應的貼圖檔案。"
 confirmResetAll,"要將全部 {count} 個頭像槽位還原為內建預設嗎？
 
 這會覆蓋本 MOD 的所有頭像貼圖。"
-resettingCharacter,正在還原角色…
-resettingAll,正在整體還原…
-characterResetDone,已為 {name} 還原 {count} 個頭像槽位。
 allResetDone,已還原 {count} 個頭像槽位。
-resetFailed,還原失敗
 resetPartial,已還原 {count} 個槽位；{failed} 個失敗。
 cropAndFocus,裁剪並調整焦點
-closeCrop,關閉裁剪視窗
-fixedCropArea,固定黑框裁剪區
-imageToCrop,要裁剪的圖片
-cropHints,拖動移動 · 滾輪縮放 · 雙擊設定焦點
-cropFrameLabel,裁剪焦點區域
-cropFrameHelp,方向鍵移動，加減鍵縮放，Enter 確認替換，Escape 關閉。
-outputSize,輸出尺寸
-cropRatioNotice,固定黑框與頭像槽位比例一致
-imageSize,圖片尺寸
-zoomOut,縮小
-zoomIn,放大
-focusHorizontal,焦點 X
-focusVertical,焦點 Y
-centerFocus,焦點置中
 resetImage,重設圖片
-framingPasteInvalid,這些取景參數無效或不完整。
-cropTip,分類區域外的內容不會匯出。選取框斜切區域外會變為透明。
 allowPartialCrop,允許圖片部分進入裁剪框
-partialCropHelp,可將圖片自由移出框外，甚至完全在框外。框內未覆蓋的區域會匯出為透明像素。
 cancel,取消
-confirmExport,"確認並替換此頭像？
-
-{file}
-{width} × {height} px"
-avatarBadge,代理人
-filters.all,全部代理人
-filters.skins,多皮膚
-agentKind,代理人
 noCharacters,沒有符合的代理人
-editCharacter,編輯 {name} 的頭像
 skinCount,{count} 個皮膚
-selectedMeta,{count} 個頭像皮膚
-skinTitle,{name} · 頭像
-confirmSwitchCharacter,目前頭像有未儲存的變更，仍要切換代理人嗎？
-confirmSwitchSkin,目前頭像有未儲存的變更，仍要切換皮膚嗎？
-confirmSwitchCategory,目前頭像有未儲存的變更，仍要切換頭像分類嗎？
-categoryUnavailable,此代理人沒有 {category} 貼圖。
-confirmReload,目前頭像有未儲存的變更，仍要重新載入清單嗎？
 notAMod,在應用程式資料夾內找不到預設肖像。
 defaultSkin,預設
 numberedSkin,造型 {number}
-sourceImage,原圖 —
-sourceImageWithSize,原圖 {width} × {height} · {name}
-cannotReadSlotImage,無法讀取所選頭像圖片
-imageTooLarge,圖片不能超過 40 MB
-cropFileHint,{name} · 在框內拖動圖片設定焦點
-cropSourceSize,原圖 {width} × {height}
+imageTooLarge,圖片不能超過 {limit} MB
 processing,處理中…
-cannotGenerateCrop,無法產生裁剪後的圖片
-cropped,已裁剪
-exporting,匯出中…
-exportFailed,匯出失敗
 saved,已儲存 {width} × {height} RGBA PNG
-currentImageReplacement,目前圖片替換
-offUsesOriginal,關閉後遊戲顯示原圖
 enableCharacter,開啟 {name} 的 MOD 替換
 disableCharacter,關閉 {name} 的 MOD 替換
 enableSlot,開啟此圖片替換
 disableSlot,關閉此圖片替換
-enableCategory,開啟 {category} 的全部替換
-disableCategory,關閉 {category} 的全部替換
-categoryEnabled,{category} 的全部替換已開啟。
-categoryDisabled,{category} 的全部替換已關閉，遊戲將顯示原圖。
-characterEnabled,已開啟 {name} 的 MOD 替換。
-characterDisabled,已關閉 {name} 的 MOD 替換，遊戲將顯示原圖。
-characterPartial,{name} 有部分圖片替換已關閉。
-slotEnabled,此圖片替換已開啟。
-slotDisabled,此圖片替換已關閉，遊戲將顯示原圖。
-toggleFailed,無法儲存開關狀態
-modOff,MOD OFF
-partialOff,PART OFF
-savingSwitch,儲存中…
-liteStartHint,可調整內建圖片或上傳自己的圖片
-addArtwork,新增圖片
-nameArtwork,為新圖片命名
 renameArtwork,重新命名
 deleteArtwork,刪除
 renameArtworkLabel,重新命名 {name}
@@ -138,20 +46,6 @@ confirmDeleteArtwork,要從此皮膚刪除「{name}」嗎？
 confirmDeleteActiveArtwork,要從此皮膚刪除「{name}」嗎？此皮膚會切換到內建圖片。
 bundledArtwork,內建圖片
 editedArtwork,已編輯圖片
-artworkFailed,無法載入圖片選項
-cannotReadImport,請選擇可讀取的 PNG、JPEG 或 WebP 圖片。
-guideButton,使用說明
-closeGuide,關閉說明
-categorySelectHelp,斜切肖像 · 1024×1024
-guideStepOneTitle,1. 選擇代理人與皮膚
-guideStepOne,先開啟圖示模組資料夾（含有 Icons.ini 的那個），再選擇代理人與皮膚。每個皮膚使用一張圖片。側欄類別旁的 ON/OFF 開關控制整個類別，關閉後顯示遊戲原圖。
-guideStepTwoTitle,2. 裁剪圖片
-guideStepTwo,點擊「上傳圖片」選擇 PNG、JPEG 或 WebP，或點擊「載入完整圖像」開啟內建圖片。拖動調整位置，使用滾輪或加減按鈕縮放。
-guideStepThreeTitle,3. 確認替換
-guideStepThree,點擊黑框正下方的「確認並替換此頭像」。選取框斜切區域外會自動透明。
-guideTroubleshooting,常見問題
-guideOwnership,遊戲角色及相關資源歸米哈遊所有。
-guideDone,我知道了
 character.anby,安比
 character.anton,安東
 character.ben,本
@@ -227,28 +121,22 @@ male,男性
 enablePortraits,啟用選角頭像
 theme,主題
 installLanguage,安裝語言包…
-languageManifest,語言包資訊檔
 languageInstalled,已安裝語言包
-languagePacks,語言包
 portraitFilesHelp,請將預設肖像放在應用程式旁的 editor/defaults 內。
 importZip,匯入 ZIP…
 reviewZip,確認 ZIP 匯入內容
 applyImport,匯入相符的圖示
-enableAgent,啟用代理人
-enableImage,啟用圖片
 saveCrop,儲存裁切結果
 applyAllSkins,套用至所有造型
 noMatchingIcons,未找到相容的圖示。
 restoreBundled,還原內建圖片
 currentTexture,目前的貼圖
 confirm,確認
-artwork,圖片集
 cropZoom,縮放
 previousArtwork,現有編輯版本
 parkedArtwork,已儲存的編輯版本
 zipSummary,{count} 個相符項目 · {unmatched} 個未配對的覆寫項目 · {disabled} 個停用的 INI
 zipImported,已匯入 {count} 個圖示。
-manageArtwork,管理圖片
 enabledPortraits,已啟用 {count} 張頭像
 copyFraming,複製取景
 pasteFraming,貼上取景
@@ -262,6 +150,7 @@ themeStreet,街頭
 themePlain,簡約
 operationFailed,操作失敗：{message}
 themeReadFailed,無法讀取已儲存的主題：{message}
+themeUnknown,無法辨識已儲存的主題「{message}」：已改用預設主題。
 issuesFound,發現問題（{count}）：{details}
 languageRowUnknown,{key}：不是可辨識的訊息鍵。
 languagePlaceholders,{key}：佔位符與英文文字不一致。
@@ -306,6 +195,7 @@ ddsIncomplete,DDS 貼圖不完整。
 ddsDx10,僅支援含單一圖像的 2D DDS 貼圖。
 ddsCompression,不支援的 DDS 壓縮格式。請使用 BC1、BC2、BC3 或 BC7。
 textureDimensions,貼圖尺寸必須介於 1 到 {limit} 像素之間。
+dataFolderMissing,程式資料夾缺少其資料資料夾。
 dataFolderNotWritable,無法在 {folder} 儲存設定（{message}）。請將應用程式移到可寫入的資料夾。
 migrationIssues,{count} 個圖示無法轉換為 DDS，暫時沿用遊戲原本的貼圖。請查看「轉換問題」。
 modConverted,已將模組轉換為新的資料夾結構。
@@ -336,3 +226,31 @@ zipSelectAll,全選
 zipSelectNone,全不選
 zipSelectedCount,已選取 {selected} / {total}
 zipImportedPartly,已匯入 {count} 個圖示；{deselected} 個未選取。
+noSlots,This character has no selectable icons.
+conflictingDefaultIcons,角色 {agent} 的預設圖示衝突
+conflictingDefaultSlot,預設圖示欄位衝突：{slot}
+ddsFormatInvalid,無效的 DDS 格式偏好設定。
+defaultIconPath,無效的預設圖示路徑：{path}
+defaultIconPng,無效的預設 PNG：{path}
+defaultIconSize,無效的預設 PNG 尺寸：{path}
+duplicateDefaultSlot,重複的預設圖示欄位：{slot}
+editorBusy,應用程式資料夾已被其他編輯器鎖定。
+fileEmptyJson,空的 JSON：{path}
+journalBackupOutside,備份位於交易目錄之外：{path}
+journalUnsupported,不支援的 MOD 交易記錄。
+legacyMappingsMissing,缺少舊版圖示對應。
+lockIsSymbolicLink,鎖定檔案是符號連結：{path}
+pathIsSymbolicLink,應用程式檔案或資料夾是符號連結：{path}
+pathOutsideApp,路徑位於應用程式資料夾之外：{path}
+iconMaskDecodeFailed,無法解譯內嵌的選取遮罩。
+iconMaskMissing,缺少內嵌的選取遮罩。
+switchSchemaUnsupported,不支援的開關狀態結構描述：{schemaVersion}
+unknownAgent,未知的角色。
+unknownSlot,未知的貼圖欄位。
+unknownSwitchAgent,開關狀態中有未知的角色：{id}
+unknownSwitchCategory,開關狀態中有未知的類別：{category}
+unknownVariant,未知的圖張變體。
+migrationConflict,因為 {destination} 已存在，無法搬移 {path}。
+journalRecoveryFailed,{write} 恢復先前檔案也失敗了：{recovery}
+missingAppFolder,缺少程式資料夾：{path}
+zipUnsupportedEntryCount,此 ZIP 使用本編輯器無法讀取的項目數量。

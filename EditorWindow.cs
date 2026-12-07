@@ -12,7 +12,8 @@ namespace ZZMI.IconsEditor;
 
 internal sealed partial class EditorWindow : Window, IEditorHost
 {
-    private const string FailureSeparator = " · ";
+    // The one status-bar separator: joins sticky failures, issue details and agent·slot labels.
+    private const string StatusSeparator = " · ";
     private const int MaxListedFiles = 5;
 
     private static readonly string[] ThemeIds = [Appearance.StreetId, Appearance.PlainId];

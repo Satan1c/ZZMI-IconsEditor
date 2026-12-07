@@ -8,9 +8,14 @@ internal sealed partial class EditorWindow
 {
     public Task OpenCharacter(Agent item) => Run(() =>
     {
+        if (workspace is not { } current || switches is not { } state)
+            throw new ModException("notAMod", "The mod was not found. Reload and try again.");
+
+        // A character without a selectable skin cannot be opened.
+        var slots = SlotsFor(item).ToArray();
         agent = item;
-        slot = SlotsFor(item).FirstOrDefault(candidate => switches!.Slots.GetValueOrDefault(candidate.Key, true))
-            ?? SlotsFor(item).First();
+        slot = slots.FirstOrDefault(candidate => state.Slots.GetValueOrDefault(candidate.Key, true))
+            ?? throw new ModException("noSlots", "This character has no selectable icons.");
         return Task.CompletedTask;
     });
 
@@ -28,19 +33,19 @@ internal sealed partial class EditorWindow
     });
 
     public Task SetCategory(bool enabled) => Run(() =>
-        ApplySwitches(() => workspace!.SetIcons(enabled)));
+        ApplySwitches(() => RequireWorkspace().SetIcons(enabled)));
 
     public Task SetCharacter(Agent item, bool enabled) => Run(() =>
-        ApplySwitches(() => workspace!.SetCharacterEnabled(item, enabled)));
+        ApplySwitches(() => RequireWorkspace().SetCharacterEnabled(item, enabled)));
 
     // Core enforces exclusivity (Pyrois), so every switch is re-read after the change.
     public Task SetSlot(Slot item, bool enabled) => Run(() =>
-        ApplySwitches(() => workspace!.SetSlot(item, enabled)));
+        ApplySwitches(() => RequireWorkspace().SetSlot(item, enabled)));
 
     private async Task<LibraryData> LoadLibrary()
     {
-        var current = workspace!;
-        var state = switches!;
+        var current = RequireWorkspace();
+        var state = RequireSwitches();
         var names = current.Agents.ToDictionary(item => item.Id, AgentName);
 
         var summary = text.Format("enabledPortraits", ("count", current.Slots.Count(state.IsEnabled)));
@@ -63,8 +68,8 @@ internal sealed partial class EditorWindow
 
     private async Task<EditorData> LoadEditor(Agent owner, Slot selected)
     {
-        var current = workspace!;
-        var state = switches!;
+        var current = RequireWorkspace();
+        var state = RequireSwitches();
         var broken = current.MigrationIssues.Select(issue => issue.Slot.Key).ToHashSet();
         var names = SlotsFor(owner).ToDictionary(item => item.Key, SlotName);
         var name = AgentName(owner);
@@ -77,4 +82,11 @@ internal sealed partial class EditorWindow
                 current.GetIconChoices(selected), current.GetFullImage(owner));
         });
     }
+
+    // Host actions may run before the first open; a ModException keeps that failure inside the localization pipeline.
+    private ModWorkspace RequireWorkspace() =>
+        workspace ?? throw new ModException("notAMod", "The mod was not found. Reload and try again.");
+
+    private ModSwitches RequireSwitches() =>
+        switches ?? throw new ModException("notAMod", "The mod was not found. Reload and try again.");
 }

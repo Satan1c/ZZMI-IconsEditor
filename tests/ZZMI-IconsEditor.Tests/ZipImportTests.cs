@@ -124,7 +124,7 @@ public sealed class ZipImportTests : IDisposable
         var plan = Prepare(_mod.Open(), (name, Ini(AnbyHash, "Anby", "anby.dds")), ("anby.dds", TestImages.Dds(8)));
 
         Assert.Empty(plan.Matches);
-        Assert.Contains(plan.Issues, issue => issue.Contains(name, StringComparison.Ordinal));
+        Assert.Contains(plan.Issues, issue => issue.Message.Contains(name, StringComparison.Ordinal));
     }
 
     [Fact]
@@ -145,7 +145,7 @@ public sealed class ZipImportTests : IDisposable
         var plan = Prepare(_mod.Open(), ("mod.ini", Ini(AnbyHash, "Anby", "anby.dds")), ("anby.dds", corrupt));
 
         Assert.Empty(plan.Matches);
-        Assert.Contains(plan.Issues, issue => issue.Contains("anby.dds", StringComparison.Ordinal));
+        Assert.Contains(plan.Issues, issue => issue.Message.Contains("anby.dds", StringComparison.Ordinal));
     }
 
     private ZipIconPlan Prepare(Core.ModWorkspace workspace, params (string Name, byte[] Content)[] entries)

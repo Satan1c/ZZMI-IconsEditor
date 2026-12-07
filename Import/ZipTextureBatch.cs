@@ -8,7 +8,7 @@ internal sealed record ZipTextureJob(string Path, IReadOnlyList<Slot> Slots);
 /// <summary>Reads each matched archive texture once and converts it on parallel workers, keeping every size guard.</summary>
 internal sealed class ZipTextureBatch(ArchiveFiles files, Localizer text)
 {
-    private const long MaxBatchBytes = (long)ZipIconImport.MaxBatchMegabytes * ZipIconImport.Megabyte;
+    private const long MaxBatchBytes = ZipIconImport.MaxBatchMegabytes * ByteUnits.Megabyte;
 
     private readonly IconTexture _textures = new(text);
     private readonly object _archiveLock = new();
@@ -16,9 +16,9 @@ internal sealed class ZipTextureBatch(ArchiveFiles files, Localizer text)
     private long _outputBytes;
     private volatile bool _overLimit;
 
-    private sealed record JobResult(List<ZipIconMatch> Matches, List<string> Issues);
+    private sealed record JobResult(List<ZipIconMatch> Matches, List<IssueText> Issues);
 
-    internal List<ZipIconMatch> Run(IReadOnlyList<ZipTextureJob> jobs, List<string> issues)
+    internal List<ZipIconMatch> Run(IReadOnlyList<ZipTextureJob> jobs, List<IssueText> issues)
     {
         var results = new JobResult?[jobs.Count];
         var options = new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount };
@@ -50,7 +50,7 @@ internal sealed class ZipTextureBatch(ArchiveFiles files, Localizer text)
         catch (Exception exception)
         {
             // The archive is untrusted: a bad texture becomes an issue per slot instead of failing the import.
-            return new([], [.. job.Slots.Select(slot => $"{slot.Hash} · {job.Path}: {exception.Message}")]);
+            return new([], [.. job.Slots.Select(slot => ImportIssueText.From(exception, job.Path, slot.Hash))]);
         }
     }
 

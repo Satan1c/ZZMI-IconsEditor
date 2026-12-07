@@ -10,7 +10,8 @@ internal static class IconMask
     internal static SKBitmap Load()
     {
         using var stream = typeof(IconMask).Assembly.GetManifestResourceStream(EmbeddedName)
-            ?? throw new InvalidOperationException("The embedded icon mask is missing.");
-        return SKBitmap.Decode(stream) ?? throw new InvalidDataException("The embedded icon mask could not be decoded.");
+            ?? throw new ModException("iconMaskMissing", "The embedded icon mask is missing.");
+        return SKBitmap.Decode(stream)
+            ?? throw new ModException("iconMaskDecodeFailed", "The embedded icon mask could not be decoded.");
     }
 }

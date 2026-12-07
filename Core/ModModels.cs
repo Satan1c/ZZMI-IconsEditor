@@ -82,9 +82,19 @@ internal enum SwitchState { On, Off, Partial }
 
 internal sealed record ArtworkCatalog(string Active, List<ArtworkVariant> Variants);
 
-internal sealed record SlotIssue(Slot Slot, string Reason);
+// The key + values of a failure the UI localizes; Message is the raw fallback when the error carries no key.
+internal sealed record IssueText(string? MessageKey, string Message, (string Name, object Value)[] Values)
+{
+    internal static IssueText From(Exception error) => error switch
+    {
+        ModException keyed => new(keyed.MessageKey, keyed.Message, [.. keyed.Values]),
+        _ => new(null, error.Message, [])
+    };
+}
 
-internal sealed record RestoreFailure(string Error);
+internal sealed record SlotIssue(Slot Slot, IssueText Reason);
+
+internal sealed record RestoreFailure(IssueText Error);
 
 internal sealed record RestoreResult(int Restored, IReadOnlyList<RestoreFailure> Failures);
 

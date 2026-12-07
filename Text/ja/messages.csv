@@ -1,135 +1,43 @@
 key,text
-appTitle,Clean Icon エディター ライト版
 language,言語
-localOnly,このPCでのみ動作
 reloadSlots,更新
-ddsFormat,"DDS：{format}"
-ddsFormatHelp,"今後の DDS 保存に使う形式を変更します。"
-ddsBc1Title,"BC1 圧縮を有効にしますか？"
-ddsBc1Warning,"BC1 は保存が速くなる場合があり、DDS ファイルが小さくなります。ピクセルは完全に透明か不透明になり、色の品質も低下することがあります。既存の DDS は保持され、元の PNG から BC3 を再生成できます。"
-characterLibrary,エージェントライブラリ
-manageByCharacter,エージェントのアバターを選択
-overviewDescription,エージェントとスキンを選び、画像を固定フレーム内で拡大縮小・移動して、対応するアバターテクスチャを保存します。
-charactersGroups,エージェント
-skinForms,アバタースキン
-avatarSlots,アバタースロット
+ddsFormat,DDS：{format}
+ddsFormatHelp,今後の DDS 保存に使う形式を変更します。
+ddsBc1Title,BC1 圧縮を有効にしますか？
+ddsBc1Warning,BC1 は保存が速くなる場合があり、DDS ファイルが小さくなります。ピクセルは完全に透明か不透明になり、色の品質も低下することがあります。既存の DDS は保持され、元の PNG から BC3 を再生成できます。
 searchCharacters,任意の言語で名前またはスキンを検索
 characterFilters,エージェントフィルター
-avatarNotice,一覧カードとサイドバーのプレビューは現在のMODの選択カテゴリの実際のテクスチャを表示します。既定画像は差し替え用の初期画像です。Zenless Zone Zeroのキャラクターと関連ゲームリソースは米哈游の財産です。
-skinFilters,スキンを選択
-iconPortrait,選択画面ポートレート
-avatarLocation,アバターの表示場所
-noAvatarSelected,アバターが未選択です
-chooseCharacterToStart,ライブラリからエージェントを選んで開始
 importImage,画像をアップロード
 loadFullImage,未切り抜き画像を読み込む
-loadingFullImage,未切り抜き画像を読み込み中…
-fullImageFailed,未切り抜き画像を読み込めません
-avatarPreview,アバタープレビュー
-editorCanvas,アバターテクスチャキャンバス
-fixedOutput,固定サイズで書き出し
-selectAvatarToStart,アバターを選んで開始
-avatarHints,固定フレーム内で画像を調整します
 iconAvatarHint,1024 × 1024 の正方形テクスチャ。斜めの外側は透明ピクセルとして保存されます
-outputSettings,出力設定
-exactSize,正確なサイズ
 width,幅
 height,高さ
-exactSizeHelp,アバタースロットと完全一致するRGBA PNGを自動生成するため、手動でサイズを変更する必要はありません。
-currentFile,現在のファイル
-exportReplace,確認してこのアバターを差し替え
-exportNotice,画像を調整し、切り抜きウィンドウで確認すると対応するアバターファイルを上書きします。確認の前に選択を確かめてください。
 resetCharacterDefaults,このエージェントの既定値に戻す
 resetAllDefaults,すべて既定値に戻す
-defaultNotice,復元すると1人のエージェントまたはMOD全体のスロットが内蔵の既定画像で上書きされます。
 confirmResetCharacter,"{name}のすべてのアバタースロットを内蔵の既定値に戻しますか？
 
 対応するテクスチャファイルを上書きします。"
 confirmResetAll,"すべての{count}アバタースロットを内蔵の既定値に戻しますか？
 
 このMODのすべてのアバターテクスチャを上書きします。"
-resettingCharacter,エージェントを復元中…
-resettingAll,すべて復元中…
-characterResetDone,{name}の{count}アバタースロットを復元しました。
 allResetDone,{count}アバタースロットを復元しました。
-resetFailed,復元に失敗しました
 resetPartial,{count}スロットを復元し、{failed}件失敗しました。
 cropAndFocus,切り抜きとフォーカス調整
-closeCrop,切り抜き画面を閉じる
-fixedCropArea,固定の黒枠切り抜きエリア
-imageToCrop,切り抜く画像
-cropHints,ドラッグで移動 · ホイールで拡大縮小 · ダブルクリックでフォーカス設定
-cropFrameLabel,クロップのフォーカス領域
-cropFrameHelp,矢印キーで移動、プラスまたはマイナスで拡大縮小、Enterで置換、Escで閉じます。
-outputSize,出力サイズ
-cropRatioNotice,固定枠の比率はアバタースロットと一致しています
-imageSize,画像サイズ
-zoomOut,縮小
-zoomIn,拡大
-focusHorizontal,フォーカスX
-focusVertical,フォーカスY
-centerFocus,フォーカスを中央に
 resetImage,画像をリセット
-framingPasteInvalid,フレーミング設定が無効または不完全です。
-cropTip,カテゴリ領域の外は出力されません。選択枠の斜めの外側は透明になります。
 allowPartialCrop,画像の部分入りを許可
-partialCropHelp,画像を枠の外へ自由に移動でき、完全に外へ出すこともできます。枠内に画像がない領域は透明で書き出されます。
 cancel,キャンセル
-confirmExport,"確認してこのアバターを差し替えますか？
-
-{file}
-{width} × {height} px"
-avatarBadge,アバター
-filters.all,すべてのエージェント
-filters.skins,複数スキン
-agentKind,エージェント
 noCharacters,一致するエージェントがありません
-editCharacter,{name}のアバターを編集
 skinCount,{count}スキン
-selectedMeta,{count}個のアバタースキン
-skinTitle,{name} · アバター
-confirmSwitchCharacter,現在のアバターには未保存の変更があります。エージェントを切り替えますか？
-confirmSwitchSkin,現在のアバターには未保存の変更があります。スキンを切り替えますか？
-confirmSwitchCategory,現在のアバターには未保存の変更があります。アバターカテゴリを切り替えますか？
-categoryUnavailable,このエージェントには{category}のテクスチャがありません。
-confirmReload,現在のアバターには未保存の変更があります。リストを更新しますか？
 notAMod,アプリのフォルダーに既定のポートレートが見つかりません。
 defaultSkin,デフォルト
 numberedSkin,スキン {number}
-sourceImage,元画像 —
-sourceImageWithSize,元画像 {width} × {height} · {name}
-cannotReadSlotImage,選択したアバター画像を読み込めませんでした
-imageTooLarge,画像は40 MB以下にしてください
-cropFileHint,{name} · 枠内で画像をドラッグしてフォーカスを設定
-cropSourceSize,元画像 {width} × {height}
+imageTooLarge,画像は{limit} MB以下にしてください
 processing,処理中…
-cannotGenerateCrop,切り抜き画像を生成できませんでした
-cropped,切り抜き済み
-exporting,書き出し中…
-exportFailed,書き出しに失敗しました
 saved,{width} × {height} RGBA PNGを保存しました
-currentImageReplacement,現在の画像差し替え
-offUsesOriginal,オフにするとゲームに元のテクスチャを表示します
 enableCharacter,{name} のMOD差し替えを有効化
 disableCharacter,{name} のMOD差し替えを無効化
 enableSlot,この画像の差し替えを有効化
 disableSlot,この画像の差し替えを無効化
-enableCategory,{category}のすべての差し替えを有効化
-disableCategory,{category}のすべての差し替えを無効化
-categoryEnabled,{category}のすべての差し替えを有効にしました。
-categoryDisabled,{category}のすべての差し替えを無効にしました。ゲームは元のテクスチャを表示します。
-characterEnabled,{name} のMOD差し替えを有効にしました。
-characterDisabled,{name} のMOD差し替えを無効にしました。ゲームは元のテクスチャを表示します。
-characterPartial,{name} の一部の画像差し替えが無効です。
-slotEnabled,この画像の差し替えを有効にしました。
-slotDisabled,この画像の差し替えを無効にしました。ゲームは元のテクスチャを表示します。
-toggleFailed,スイッチ状態を保存できませんでした
-modOff,MOD オフ
-partialOff,一部オフ
-savingSwitch,保存中…
-liteStartHint,同梱のイラストや自分の画像を切り抜けます
-addArtwork,画像を追加
-nameArtwork,新しい画像の名前
 renameArtwork,名前を変更
 deleteArtwork,削除
 renameArtworkLabel,{name} の名前を変更
@@ -138,20 +46,6 @@ confirmDeleteArtwork,このスキンから「{name}」を削除しますか？
 confirmDeleteActiveArtwork,このスキンから「{name}」を削除しますか？このスキンは同梱画像に戻ります。
 bundledArtwork,同梱画像
 editedArtwork,編集済み
-artworkFailed,画像の選択肢を読み込めませんでした
-cannotReadImport,読み込める PNG、JPEG、WebP 画像を選んでください。
-guideButton,使い方
-closeGuide,使い方を閉じる
-categorySelectHelp,斜めポートレート · 1024×1024
-guideStepOneTitle,1. エージェントとスキンを選ぶ
-guideStepOne,先にアイコンMODのフォルダー（Icons.iniがあるフォルダー）を開き、その後エージェントとスキンを選びます。各スキンは画像1枚を使います。サイドバーのカテゴリ横にあるON/OFFスイッチでカテゴリ全体を切り替え、オフにするとゲームの元のテクスチャを表示します。
-guideStepTwoTitle,2. 画像を切り抜く
-guideStepTwo,「画像をアップロード」で PNG、JPEG、WebP を選ぶか、「完全な画像を読み込む」で同梱イラストを開きます。ドラッグで位置を調整し、ホイールや＋／−で拡大・縮小します。
-guideStepThreeTitle,3. 置き換えを確定
-guideStepThree,黒い枠のすぐ下の「この肖像を確定して置き換える」を押します。選択枠の斜めの外側は自動的に透明になります。
-guideTroubleshooting,よくある問題
-guideOwnership,ゲームのキャラクターと関連素材はmiHoYoの財産です。
-guideDone,わかりました
 character.anby,アンビー・デマラ
 character.anton,アンドー・イワノフ
 character.ben,ベン・ビガー
@@ -227,28 +121,22 @@ male,男性
 enablePortraits,選択画面のポートレートを有効にする
 theme,テーマ
 installLanguage,言語パックをインストール…
-languageManifest,言語パックのマニフェスト
 languageInstalled,言語パックをインストールしました
-languagePacks,言語パック
 portraitFilesHelp,既定のポートレートをアプリと同じフォルダーの editor/defaults に置いてください。
 importZip,ZIP をインポート…
 reviewZip,ZIP のインポート内容を確認
 applyImport,一致するアイコンをインポート
-enableAgent,エージェントを有効にする
-enableImage,画像を有効にする
 saveCrop,トリミングを保存
 applyAllSkins,すべてのスキンに適用
 noMatchingIcons,対応するアイコンが見つかりません。
 restoreBundled,同梱画像に戻す
 currentTexture,現在のテクスチャ
 confirm,確認
-artwork,画像
 cropZoom,ズーム
 previousArtwork,既存の編集画像
 parkedArtwork,保存済みの編集画像
 zipSummary,一致 {count} 件 · 未一致のオーバーライド {unmatched} 件 · 無効な INI {disabled} 件
 zipImported,アイコンを {count} 個インポートしました。
-manageArtwork,画像を管理
 enabledPortraits,有効なポートレート {count} 件
 copyFraming,フレーミングをコピー
 pasteFraming,フレーミングを貼り付け
@@ -262,6 +150,7 @@ themeStreet,ストリート
 themePlain,プレーン
 operationFailed,操作に失敗しました：{message}
 themeReadFailed,保存されたテーマを読み込めませんでした：{message}
+themeUnknown,認識できない保存済みテーマ「{message}」：デフォルトのテーマに戻しました。
 issuesFound,問題が見つかりました（{count}件）：{details}
 languageRowUnknown,{key}：認識できないメッセージキーです。
 languagePlaceholders,{key}：プレースホルダーが英語のテキストと一致しません。
@@ -306,6 +195,7 @@ ddsIncomplete,DDS テクスチャが不完全です。
 ddsDx10,対応しているのは画像が 1 つの 2D DDS テクスチャのみです。
 ddsCompression,対応していない DDS 圧縮です。BC1、BC2、BC3 または BC7 を使用してください。
 textureDimensions,テクスチャの寸法は 1 から {limit} ピクセルの範囲で指定してください。
+dataFolderMissing,アプリフォルダーにデータフォルダーがありません。
 dataFolderNotWritable,{folder} に設定を保存できません（{message}）。書き込み可能なフォルダーにアプリを移動してください。
 migrationIssues,{count} 件のアイコンを DDS に変換できず、当面はゲームのテクスチャを使用します。「変換の問題」をご確認ください。
 modConverted,MODを新しいフォルダー構成に変換しました。
@@ -336,3 +226,31 @@ zipSelectAll,すべて選択
 zipSelectNone,選択を解除
 zipSelectedCount,{total} 件中 {selected} 件を選択
 zipImportedPartly,{count} 個のアイコンをインポートしました。未選択: {deselected} 個。
+noSlots,This character has no selectable icons.
+conflictingDefaultIcons,キャラクター {agent} のデフォルトアイコンが矛盾しています
+conflictingDefaultSlot,デフォルトアイコンスロットが矛盾しています: {slot}
+ddsFormatInvalid,DDS 形式の設定が無効です。
+defaultIconPath,デフォルトアイコンのパスが無効です: {path}
+defaultIconPng,デフォルト PNG が無効です: {path}
+defaultIconSize,デフォルト PNG のサイズが無効です: {path}
+duplicateDefaultSlot,デフォルトアイコンスロットが重複しています: {slot}
+editorBusy,アプリフォルダーは別のエディターによってロックされています。
+fileEmptyJson,空の JSON: {path}
+journalBackupOutside,バックアップがトランザクションディレクトリの外にあります: {path}
+journalUnsupported,サポートされていない MOD トランザクションジャーナルです。
+legacyMappingsMissing,レガシーのアイコンマッピングが見つかりません。
+lockIsSymbolicLink,ロックファイルがシンボリックリンクです: {path}
+pathIsSymbolicLink,アプリのファイルまたはフォルダーがシンボリックリンクです: {path}
+pathOutsideApp,アプリフォルダー外のパス: {path}
+iconMaskDecodeFailed,組み込みの選択マスクをデコードできませんでした。
+iconMaskMissing,組み込みの選択マスクが見つかりません。
+switchSchemaUnsupported,サポートされていないスイッチ状態のスキーマ: {schemaVersion}
+unknownAgent,不明なエージェントです。
+unknownSlot,不明なテクスチャスロットです。
+unknownSwitchAgent,スイッチ状態に不明なエージェントが含まれています: {id}
+unknownSwitchCategory,スイッチ状態に不明なカテゴリが含まれています: {category}
+unknownVariant,不明なアートワークのバリアントです。
+migrationConflict,{destination} が既に存在するため、{path} を移行できません。
+journalRecoveryFailed,{write} 前回のファイルの復元も失敗しました: {recovery}
+missingAppFolder,アプリフォルダがありません: {path}
+zipUnsupportedEntryCount,この ZIP はこのエディタが読み取れないエントリ数を使用しています。

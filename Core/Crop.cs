@@ -2,6 +2,13 @@ using SkiaSharp;
 
 namespace ZZMI.IconsEditor.Core;
 
+// The one owner of the byte units for size caps; every other layer references them rather than re-declaring them.
+internal static class ByteUnits
+{
+    internal const int Kilobyte = 1024;
+    internal const int Megabyte = 1024 * 1024;
+}
+
 internal readonly record struct Framing(double Zoom, double X, double Y)
 {
     public static Framing Centered => new(1, 0, 0);
@@ -65,9 +72,9 @@ internal readonly record struct Framing(double Zoom, double X, double Y)
 
 internal static class Crop
 {
-    private const long MaxImportBytes = 40 * 1024 * 1024;
+    internal const long MaxImportBytes = 40 * ByteUnits.Megabyte;
     private const long MillionPixels = 1_000_000;
-    private const long MaxPixels = 64 * MillionPixels;
+    internal const long MaxPixels = 64 * MillionPixels;
 
     internal static readonly SKSamplingOptions Sampling = new(SKFilterMode.Linear, SKMipmapMode.None);
 
@@ -77,19 +84,27 @@ internal static class Crop
     public static SKBitmap Load(string path, bool import = false)
     {
         using var stream = File.OpenRead(path);
-        if (import && stream.Length > MaxImportBytes)
-            throw new ModException("imageTooLarge", "Images cannot exceed 40 MB.");
+        if (import)
+            EnsureWithinImportLimit(stream.Length);
 
         using var codec = SKCodec.Create(stream);
         if (codec is null ||
             (import && codec.EncodedFormat is not (SKEncodedImageFormat.Png or SKEncodedImageFormat.Jpeg or SKEncodedImageFormat.Webp)))
-            throw new ModException("imageUnreadable", "Choose a readable PNG, JPEG or WebP image.");
+            throw ModMessages.ImageUnreadable();
 
         if ((long)codec.Info.Width * codec.Info.Height > MaxPixels)
-            throw new ModException("imageTooManyPixels", "The image exceeds 64 million pixels.", ("limit", MaxPixels / MillionPixels));
+            throw ModMessages.ImageTooManyPixels(MaxPixels / MillionPixels);
 
-        var decoded = SKBitmap.Decode(codec) ?? throw new ModException("imageDecodeFailed", "Could not decode the image.");
+        var decoded = SKBitmap.Decode(codec) ?? throw ModMessages.ImageDecodeFailed();
         return ApplyOrigin(decoded, codec.EncodedOrigin);
+    }
+
+    // The upload cap also guards a later re-read of a stored source (crop save); the limit parameter lets tests
+    // shrink the 40 MB production cap.
+    internal static void EnsureWithinImportLimit(long length, long limitBytes = MaxImportBytes)
+    {
+        if (length > limitBytes)
+            throw ModMessages.ImageTooLarge(limitBytes / ByteUnits.Megabyte);
     }
 
     // SKBitmap.Decode ignores EXIF orientation, so phone photos would otherwise import rotated.
@@ -168,7 +183,7 @@ internal static class Crop
             SKEncodedImageFormat.Png => ".png",
             SKEncodedImageFormat.Jpeg => ".jpg",
             SKEncodedImageFormat.Webp => ".webp",
-            _ => throw new ModException("imageUnreadable", "Choose a readable PNG, JPEG or WebP image.")
+            _ => throw ModMessages.ImageUnreadable()
         };
     }
 

@@ -10,7 +10,7 @@ internal sealed partial class ModWorkspace
             ValidateTexture(edit.Slot, png);
             var variant = FindVariant(edit.Catalog, id);
             if (SourcePath(edit, variant) is null || variant.Crop is not { } crop)
-                throw new ModException("cropSourceMissing", "This artwork has no stored source image to re-crop.");
+                throw ModMessages.CropSourceMissing();
 
             SetCrop(edit, variant, crop with { Zoom = framing.Zoom, X = framing.X, Y = framing.Y, Partial = partial });
             edit.Updates[ArtworkPath(edit, id)] = png;

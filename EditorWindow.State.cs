@@ -97,10 +97,10 @@ internal sealed partial class EditorWindow
     };
 
     private static string JoinFailures(string? previous, string detail) =>
-        previous is null ? detail : previous + FailureSeparator + detail;
+        previous is null ? detail : previous + StatusSeparator + detail;
 
     private string IssuesText(IReadOnlyList<string> issues) => text.Format("issuesFound",
-        ("count", issues.Count), ("details", string.Join(FailureSeparator, issues)));
+        ("count", issues.Count), ("details", string.Join(StatusSeparator, issues)));
 
     private void ReportStartupIssues(string? failure)
     {

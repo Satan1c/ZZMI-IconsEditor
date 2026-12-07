@@ -21,7 +21,7 @@ internal sealed partial class ModWorkspace
     internal ModSwitches SetCharacter(string agentId, bool enabled) => UpdateSwitches(state =>
     {
         if (!state.Characters.ContainsKey(agentId))
-            throw new ArgumentException("Unknown agent.", nameof(agentId));
+            throw ModMessages.UnknownAgent(agentId);
 
         state.Characters[agentId] = enabled;
         if (IsPyrois(agentId) && enabled)
@@ -53,7 +53,7 @@ internal sealed partial class ModWorkspace
             Slots.ToDictionary(slot => slot.Key, _ => true, StringComparer.OrdinalIgnoreCase));
 
         var path = SavedStatePath();
-        if (System.IO.File.Exists(path))
+        if (File.Exists(path))
             MergeSavedSwitches(state, ReadJson(path, ModJson.Default.SavedSwitches));
 
         NormalizePyrois(state);
@@ -64,7 +64,7 @@ internal sealed partial class ModWorkspace
     private string SavedStatePath()
     {
         var current = _files.PathInside(ModLayout.State);
-        return System.IO.File.Exists(current) ? current : _files.PathInside(LegacyLayout.StateFile);
+        return File.Exists(current) ? current : _files.PathInside(LegacyLayout.StateFile);
     }
 
     private static bool? SavedSlot(SavedSwitches saved, Slot slot)
@@ -88,7 +88,8 @@ internal sealed partial class ModWorkspace
     private void MergeSavedSwitches(ModSwitches state, SavedSwitches saved)
     {
         if (saved.SchemaVersion is < 1 or > CurrentSwitchSchema)
-            throw new InvalidDataException($"Unsupported switch state schema: {saved.SchemaVersion}");
+            throw new ModException("switchSchemaUnsupported", $"Unsupported switch state schema: {saved.SchemaVersion}",
+                ("schemaVersion", saved.SchemaVersion));
 
         var oldPyrois = saved.SchemaVersion <= LastSinglePyroisSchema;
         if (saved.Characters is not null)
@@ -99,7 +100,7 @@ internal sealed partial class ModWorkspace
                     continue;
 
                 if (oldPyrois && IsPyrois(id))
-                    throw new InvalidDataException($"Unknown agent in the switch state: {id}");
+                    throw new ModException("unknownSwitchAgent", $"Unknown agent in the switch state: {id}", ("id", id));
 
                 if (state.Characters.ContainsKey(id))
                     state.Characters[id] = value;
@@ -129,7 +130,8 @@ internal sealed partial class ModWorkspace
                 continue;
 
             if (category != LegacyLayout.Category)
-                throw new InvalidDataException($"Unknown category in the switch state: {category}");
+                throw new ModException("unknownSwitchCategory", $"Unknown category in the switch state: {category}",
+                    ("category", category));
 
             state.Icons = value;
         }
@@ -200,7 +202,7 @@ internal sealed partial class ModWorkspace
     }
 
     private static bool IsUnchanged(string path, byte[] bytes) =>
-        System.IO.File.Exists(path) && System.IO.File.ReadAllBytes(path).AsSpan().SequenceEqual(bytes);
+        File.Exists(path) && File.ReadAllBytes(path).AsSpan().SequenceEqual(bytes);
 
     private Dictionary<string, byte[]?> StateFiles(ModSwitches state, IReadOnlyList<SlotIssue> issues) => new()
     {
@@ -256,7 +258,7 @@ internal sealed partial class ModWorkspace
     {
         // A slot whose texture could not be built is left out so the game keeps its own icon;
         // the saved switch stays on, and the slot returns once the texture exists.
-        var missing = issues.Where(issue => !System.IO.File.Exists(TexturePath(issue.Slot))).Select(issue => issue.Slot.Key).ToHashSet();
+        var missing = issues.Where(issue => !File.Exists(TexturePath(issue.Slot))).Select(issue => issue.Slot.Key).ToHashSet();
         var enabled = Slots.Where(slot => state.IsEnabled(slot) && !missing.Contains(slot.Key)).ToArray();
         var ini = new StringBuilder("namespace = CleanIconPack\n");
         foreach (var slot in enabled)

@@ -11,6 +11,9 @@ namespace ZZMI.IconsEditor;
 
 internal sealed partial class EditorWindow
 {
+    private const double DetailsDialogWidth = 660;
+    private const double ListDialogHeight = 360;
+
     private Task<string?> Reload() => Run(async () =>
     {
         var opening = workspace is null;
@@ -26,11 +29,11 @@ internal sealed partial class EditorWindow
 
     private Task<string?> Restore(IReadOnlyList<Slot> items, bool all) => Run(async () =>
     {
-        var current = workspace!;
+        var current = RequireWorkspace();
         var title = L(all ? "resetAllDefaults" : "resetCharacterDefaults");
         var prompt = all
             ? text.Format("confirmResetAll", ("count", items.Count))
-            : text.Format("confirmResetCharacter", ("name", AgentName(agent!)));
+            : text.Format("confirmResetCharacter", ("name", AgentName(agent ?? throw ModMessages.UnknownAgent())));
         if (!await Confirm(title, prompt))
             return;
 
@@ -38,7 +41,7 @@ internal sealed partial class EditorWindow
         SetStatus(result.Failures.Count == 0
             ? text.Format("allResetDone", ("count", result.Restored))
             : $"{text.Format("resetPartial", ("count", result.Restored), ("failed", result.Failures.Count))} " +
-              string.Join(" · ", result.Failures.Select(failure => failure.Error)),
+              string.Join(StatusSeparator, result.Failures.Select(failure => DescribeIssue(failure.Error))),
             error: result.Failures.Count != 0);
     });
 
@@ -71,7 +74,7 @@ internal sealed partial class EditorWindow
     private Task ImportZip() => RunWithFile(L("importZip"), FileType("zipFileType", "*.zip"), async path =>
     {
         SetStatus(L("processing"));
-        var current = workspace!;
+        var current = RequireWorkspace();
         var plan = await Task.Run(() => ZipIconImport.Prepare(path, current.Slots, text));
         if (await ReviewZip(plan) is not { } chosen)
         {
@@ -90,24 +93,27 @@ internal sealed partial class EditorWindow
 
     private string SlotLabel(Slot item)
     {
-        var owner = workspace!.Agents.FirstOrDefault(candidate => candidate.Id == item.AgentId);
+        var owner = RequireWorkspace().Agents.FirstOrDefault(candidate => candidate.Id == item.AgentId);
         var name = owner is null ? item.AgentId : AgentName(owner);
-        return $"{name} · {SlotName(item)}";
+        return $"{name}{StatusSeparator}{SlotName(item)}";
     }
 
-    private async Task ShowMigrationIssues()
+    private string DescribeIssue(IssueText issue) =>
+        issue.MessageKey is { } key ? text.Format(key, issue.Values) : issue.Message;
+
+    private Task ShowMigrationIssues() => Run(async () =>
     {
-        var dialog = Dialog(L("migrationDetails"), 660);
-        var lines = workspace!.MigrationIssues.Select(issue => $"{SlotLabel(issue.Slot)}: {issue.Reason}").ToArray();
-        dialog.Content = Panel(Vertical(new ListBox { ItemsSource = lines, MaxHeight = 360 },
+        var dialog = Dialog(L("migrationDetails"), DetailsDialogWidth);
+        var lines = RequireWorkspace().MigrationIssues.Select(issue => $"{SlotLabel(issue.Slot)}: {DescribeIssue(issue.Reason)}").ToArray();
+        dialog.Content = Panel(Vertical(new ListBox { ItemsSource = lines, MaxHeight = ListDialogHeight },
             CommandButton(L("confirm"), () => Close(dialog, null), primary: true)));
         await dialog.ShowDialog(this);
-    }
+    });
 
     // Null when the user cancels; otherwise only the matches left checked.
     private async Task<IReadOnlyList<ZipIconMatch>?> ReviewZip(ZipIconPlan plan)
     {
-        var dialog = Dialog(L("reviewZip"), 660);
+        var dialog = Dialog(L("reviewZip"), DetailsDialogWidth);
         var content = Vertical(Caption(text.Format("zipSummary", ("count", plan.Matches.Count),
             ("unmatched", plan.Unmatched), ("disabled", plan.DisabledIniFiles))));
         if (plan.Matches.Count == 0)
@@ -137,7 +143,7 @@ internal sealed partial class EditorWindow
         Refresh();
         content.Children.Add(Row(CommandButton(L("zipSelectAll"), () => SelectAll(true)),
             CommandButton(L("zipSelectNone"), () => SelectAll(false)), count));
-        content.Children.Add(MakeReviewList(choices.Select(choice => choice.Box), plan.Issues));
+        content.Children.Add(MakeReviewList(choices.Select(choice => choice.Box), plan.Issues.Select(DescribeIssue)));
         content.Children.Add(Row(apply, CommandButton(L("cancel"), () => Close(dialog, false))));
         dialog.Content = Panel(content);
 

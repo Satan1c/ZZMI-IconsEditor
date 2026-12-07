@@ -24,7 +24,7 @@ internal sealed class SlotTable
             .OrderBy(slot => slot.Key, StringComparer.Ordinal).ToArray();
 
         if (slots.Length == 0)
-            throw new InvalidDataException("No default portraits were found in the app folder.");
+            throw ModMessages.NotAMod();
 
         CheckDuplicates(slots.Select(slot => slot.Override));
         CheckDuplicates(slots.Select(slot => slot.LegacyName).OfType<string>());
@@ -47,14 +47,14 @@ internal sealed class SlotTable
                 return named with { LegacyAlias = previous.LegacyName };
         }
 
-        throw new InvalidDataException($"Duplicate default icon slot: {group.Key}");
+        throw ModMessages.DuplicateDefaultSlot(group.Key);
     }
 
     private static void CheckDuplicates(IEnumerable<string> names)
     {
         var duplicate = names.GroupBy(name => name, StringComparer.OrdinalIgnoreCase).FirstOrDefault(group => group.Count() > 1);
         if (duplicate is not null)
-            throw new InvalidDataException($"Duplicate default icon slot: {duplicate.Key}");
+            throw ModMessages.DuplicateDefaultSlot(duplicate.Key);
     }
 
     private static Agent ToAgent(IGrouping<string, Slot> group)
@@ -63,7 +63,8 @@ internal sealed class SlotTable
         var skins = group.Select(slot => slot.SkinId).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.Ordinal).ToArray();
 
         if (group.Any(slot => slot.AgentId != group.Key || slot.Gender != gender) || group.Count() != skins.Length)
-            throw new InvalidDataException($"Conflicting default icons for character: {group.Key}");
+            throw new ModException("conflictingDefaultIcons", $"Conflicting default icons for character: {group.Key}",
+                ("agent", group.Key));
 
         return new Agent(group.Key, gender, [.. skins.Select(id => new Skin(id))]);
     }

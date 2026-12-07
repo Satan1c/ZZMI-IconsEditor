@@ -79,7 +79,7 @@ internal sealed partial class EditorWindow
         stack.Children.AddRange(rows);
         stack.Children.AddRange(issues.Select(issue => Caption(issue)));
 
-        var scroll = new ScrollViewer { MaxHeight = 360, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = stack };
+        var scroll = new ScrollViewer { MaxHeight = ListDialogHeight, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = stack };
         return new Border { Classes = { "well" }, Child = scroll };
     }
 }

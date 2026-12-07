@@ -51,7 +51,18 @@ internal sealed class Appearance
     private void WriteSaved(string id)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(settings)!);
-        File.WriteAllText(settings, id);
+
+        // A crash mid-write must not leave a truncated settings file: write a temp file, then move it into place.
+        var temporary = settings + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            File.WriteAllText(temporary, id);
+            File.Move(temporary, settings, overwrite: true);
+        }
+        finally
+        {
+            File.Delete(temporary);
+        }
     }
 
     // A broken settings file must not block startup: the street theme is used and the cause is shown through LoadError.

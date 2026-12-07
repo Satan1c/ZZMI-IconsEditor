@@ -34,12 +34,33 @@ internal sealed class CharacterEditorView : Grid
         this.host = host;
         strip = new IconStrip(host);
         characterPill = new PillSwitch(host.SwitchLabels);
-        restore = Ui.CommandButton(host.L("restoreBundled"), () => host.RestoreBundled(data!.Selected));
-        fullImage = Ui.CommandButton(host.L("loadFullImage"), () => host.LoadFullImage(data!.Agent, data.Selected, data.FullImage!));
-        editCrop = Ui.CommandButton(host.L("editCrop"), () => host.RecropIcon(data!.Selected));
+        // These handlers outlive the first Show, so the data is guarded inside each lambda.
+        restore = Ui.CommandButton(host.L("restoreBundled"), () =>
+        {
+            if (data is { } current) host.RestoreBundled(current.Selected);
+            return Task.CompletedTask;
+        });
+        fullImage = Ui.CommandButton(host.L("loadFullImage"), () =>
+        {
+            if (data is { } current) host.LoadFullImage(current.Agent, current.Selected, current.FullImage!);
+            return Task.CompletedTask;
+        });
+        editCrop = Ui.CommandButton(host.L("editCrop"), () =>
+        {
+            if (data is { } current) host.RecropIcon(current.Selected);
+            return Task.CompletedTask;
+        });
         ToolTip.SetShowOnDisabled(editCrop, true);
-        resetCharacter = Ui.CommandButton(host.L("resetCharacterDefaults"), () => host.ResetCharacter(data!.Agent));
-        characterPill.Click += async (_, _) => await host.SetCharacter(data!.Agent, PillSwitch.TurnsOn(characterPill.State));
+        resetCharacter = Ui.CommandButton(host.L("resetCharacterDefaults"), () =>
+        {
+            if (data is { } current) host.ResetCharacter(current.Agent);
+            return Task.CompletedTask;
+        });
+        characterPill.Click += async (_, _) =>
+        {
+            if (data is { } current)
+                await host.SetCharacter(current.Agent, PillSwitch.TurnsOn(characterPill.State));
+        };
 
         RowDefinitions = new RowDefinitions("Auto,*");
         RowSpacing = 14;

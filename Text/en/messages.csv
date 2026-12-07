@@ -1,135 +1,43 @@
 key,text
-appTitle,Clean Icon Editor Lite
 language,Language
-localOnly,Runs locally
 reloadSlots,Refresh
-ddsFormat,"DDS: {format}"
-ddsFormatHelp,"Change the format for future DDS writes."
-ddsBc1Title,"Enable BC1 compression?"
-ddsBc1Warning,"BC1 can save faster and produces smaller DDS files. It reduces alpha to fully transparent or fully opaque pixels and can reduce color quality. Existing DDS files stay as they are. Source PNGs are kept so you can regenerate BC3."
-characterLibrary,Agent library
-manageByCharacter,Choose an agent avatar
-overviewDescription,"Choose an agent and skin, crop an image inside the fixed frame, and save the matching avatar texture."
-charactersGroups,Agents
-skinForms,Avatar skins
-avatarSlots,Avatar slots
+ddsFormat,DDS: {format}
+ddsFormatHelp,Change the format for future DDS writes.
+ddsBc1Title,Enable BC1 compression?
+ddsBc1Warning,BC1 can save faster and produces smaller DDS files. It reduces alpha to fully transparent or fully opaque pixels and can reduce color quality. Existing DDS files stay as they are. Source PNGs are kept so you can regenerate BC3.
 searchCharacters,Search names or skins in any language
 characterFilters,Agent filters
-avatarNotice,Overview cards and the sidebar preview show the current MOD's actual textures for the selected category. Default images are included to help you get started. Zenless Zone Zero characters and related game assets are property of miHoYo.
-skinFilters,Choose skin
-iconPortrait,Icon portrait
-avatarLocation,Avatar location
-noAvatarSelected,No avatar selected
-chooseCharacterToStart,Choose an agent from the library to begin
 importImage,Upload image
 loadFullImage,Load full image
-loadingFullImage,Loading full image…
-fullImageFailed,Could not load the full image
-avatarPreview,Avatar preview
-editorCanvas,Avatar texture canvas
-fixedOutput,Fixed-size export
-selectAvatarToStart,Choose an avatar to start
-avatarHints,Reframe the built-in default image inside the fixed frame
 iconAvatarHint,1024 × 1024 square texture; the slanted outside area is saved as transparent pixels
-outputSettings,Output settings
-exactSize,Exact dimensions
 width,Width
 height,Height
-exactSizeHelp,"Export creates an RGBA PNG that exactly matches the avatar slot, so no manual resizing is needed."
-currentFile,Current file
-exportReplace,Confirm and replace this avatar
-exportNotice,Adjust the image and confirm in the crop window to overwrite the matching avatar file. Check your selection before confirming.
 resetCharacterDefaults,Restore this agent's defaults
 resetAllDefaults,Restore all defaults
-defaultNotice,Restore overwrites every slot for one agent or the entire MOD with the included default images.
 confirmResetCharacter,"Restore all avatar slots for {name} to the included defaults?
 
 This overwrites the matching texture files."
 confirmResetAll,"Restore all {count} avatar slots to the included defaults?
 
 This overwrites every avatar texture in this MOD."
-resettingCharacter,Restoring agent…
-resettingAll,Restoring all…
-characterResetDone,Restored {count} avatar slot(s) for {name}.
 allResetDone,Restored {count} avatar slots.
-resetFailed,Restore failed
 resetPartial,Restored {count} slot(s); {failed} failed.
 cropAndFocus,Crop and adjust focus
-closeCrop,Close crop window
-fixedCropArea,Fixed black-frame crop area
-imageToCrop,Image to crop
-cropHints,Drag to move · Scroll to zoom · Double-click to set focus
-cropFrameLabel,Crop focus area
-cropFrameHelp,"Use the arrow keys to move, plus or minus to zoom, Enter to replace, and Escape to close."
-outputSize,Output dimensions
-cropRatioNotice,The fixed frame matches the avatar slot ratio
-imageSize,Image size
-zoomOut,Zoom out
-zoomIn,Zoom in
-focusHorizontal,Focus X
-focusVertical,Focus Y
-centerFocus,Center focus
 resetImage,Reset image
-framingPasteInvalid,These framing settings are invalid or incomplete.
-cropTip,Content outside the category area is not exported. The slanted area outside the selection frame becomes transparent.
 allowPartialCrop,Allow partial overlap
-partialCropHelp,"Move the image freely beyond the frame, even completely outside. Uncovered areas inside the frame export as transparent pixels."
 cancel,Cancel
-confirmExport,"Confirm and replace this avatar?
-
-{file}
-{width} × {height} px"
-avatarBadge,Avatar
-filters.all,All agents
-filters.skins,Multiple skins
-agentKind,Agent
 noCharacters,No matching agents
-editCharacter,Edit avatar for {name}
 skinCount,{count} skins
-selectedMeta,{count} avatar skins
-skinTitle,{name} · avatar
-confirmSwitchCharacter,The current avatar has unsaved changes. Switch agents anyway?
-confirmSwitchSkin,The current avatar has unsaved changes. Switch skins anyway?
-confirmSwitchCategory,The current avatar has unsaved changes. Switch avatar categories anyway?
-categoryUnavailable,This agent has no {category} texture.
-confirmReload,The current avatar has unsaved changes. Reload the list anyway?
 notAMod,No default portraits were found in the app folder.
 defaultSkin,Default
 numberedSkin,Skin {number}
-sourceImage,Source —
-sourceImageWithSize,Source {width} × {height} · {name}
-cannotReadSlotImage,Could not read the selected avatar image
-imageTooLarge,Images cannot exceed 40 MB
-cropFileHint,{name} · Drag the image inside the frame to set the focus
-cropSourceSize,Source {width} × {height}
+imageTooLarge,Images cannot exceed {limit} MB.
 processing,Processing…
-cannotGenerateCrop,Could not generate the cropped image
-cropped,Cropped
-exporting,Exporting…
-exportFailed,Export failed
 saved,Saved {width} × {height} RGBA PNG
-currentImageReplacement,Current image replacement
-offUsesOriginal,"When off, the game shows the original texture"
 enableCharacter,Enable MOD replacements for {name}
 disableCharacter,Disable MOD replacements for {name}
 enableSlot,Enable this image replacement
 disableSlot,Disable this image replacement
-enableCategory,Enable all replacements in {category}
-disableCategory,Disable all replacements in {category}
-categoryEnabled,All replacements in {category} are enabled.
-categoryDisabled,All replacements in {category} are disabled; the game will use original textures.
-characterEnabled,MOD replacements enabled for {name}.
-characterDisabled,MOD replacements disabled for {name}; the game will use original textures.
-characterPartial,{name} has some image replacements disabled.
-slotEnabled,This image replacement is enabled.
-slotDisabled,This image replacement is disabled; the game will use the original texture.
-toggleFailed,Could not save the switch state
-modOff,MOD OFF
-partialOff,PART OFF
-savingSwitch,Saving…
-liteStartHint,Crop bundled artwork or upload your own image
-addArtwork,Add image
-nameArtwork,Name the new image
 renameArtwork,Rename
 deleteArtwork,Delete
 renameArtworkLabel,Rename {name}
@@ -138,20 +46,6 @@ confirmDeleteArtwork,Delete “{name}” from this skin?
 confirmDeleteActiveArtwork,Delete “{name}” from this skin? This skin will switch to the bundled image.
 bundledArtwork,Bundled
 editedArtwork,Edited
-artworkFailed,Could not load artwork options
-cannotReadImport,"Choose a readable PNG, JPEG or WebP image."
-guideButton,Guide
-closeGuide,Close guide
-categorySelectHelp,Angled portrait · 1024×1024
-guideStepOneTitle,1. Choose an agent and skin
-guideStepOne,"Open the icon mod's folder (the one with Icons.ini), then choose an agent and skin. Each skin uses one image. The ON/OFF switch beside the sidebar category controls that entire category; turning it off restores original textures."
-guideStepTwoTitle,2. Crop an image
-guideStepTwo,"Use Upload image to choose a PNG, JPEG or WebP, or Load full image to open the bundled artwork. Drag to position and use the wheel or +/− to zoom."
-guideStepThreeTitle,3. Confirm replacement
-guideStepThree,Click Confirm and replace this avatar directly below the frame. The area outside the slanted icon mask becomes transparent automatically.
-guideTroubleshooting,Troubleshooting
-guideOwnership,Game characters and related assets are property of miHoYo.
-guideDone,Got it
 character.anby,Anby
 character.anton,Anton
 character.ben,Ben
@@ -227,28 +121,22 @@ male,Male
 enablePortraits,Enable icon portraits
 theme,Theme
 installLanguage,Install language pack…
-languageManifest,Language pack manifest
 languageInstalled,Language installed
-languagePacks,Language packs
 portraitFilesHelp,Keep the default portraits in editor/defaults beside the app.
 importZip,Import ZIP…
 reviewZip,Review ZIP import
 applyImport,Import matched icons
-enableAgent,Enable agent
-enableImage,Enable image
 saveCrop,Save crop
 applyAllSkins,Apply to all skins
 noMatchingIcons,No compatible icons found.
 restoreBundled,Restore bundled image
 currentTexture,Current texture
 confirm,Confirm
-artwork,Artwork
 cropZoom,Zoom
 previousArtwork,Existing edit
 parkedArtwork,Saved edit
 zipSummary,{count} matched · {unmatched} unmatched overrides · {disabled} disabled INIs
 zipImported,Imported {count} icons.
-manageArtwork,Manage artwork
 enabledPortraits,{count} enabled portraits
 copyFraming,Copy framing
 pasteFraming,Paste framing
@@ -262,6 +150,7 @@ themeStreet,Street
 themePlain,Plain
 operationFailed,Operation failed: {message}
 themeReadFailed,Could not read the saved theme: {message}
+themeUnknown,"Unknown saved theme ""{message}""; falling back to the default theme."
 issuesFound,Problems found ({count}): {details}
 languageRowUnknown,{key}: not a recognized message key.
 languagePlaceholders,{key}: placeholders differ from the English text.
@@ -280,10 +169,11 @@ zipFileType,ZIP
 manifestFileType,manifest.json
 zipTooLarge,The ZIP exceeds {limit} MB.
 zipTooManyEntries,The ZIP contains more than {limit} entries.
+zipUnsupportedEntryCount,The ZIP uses an entry count this editor cannot read.
 zipTooManyInis,The ZIP contains more than {limit} INI files.
 zipNoIni,The ZIP contains no INI files with texture mappings.
 zipHashInvalid,{path} [{section}]: Expected one eight-digit texture hash.
-zipConflict,"{hash}: Conflicting resources ({paths}). Skipped."
+zipConflict,{hash}: Conflicting resources ({paths}). Skipped.
 zipDuplicate,{hash}: Duplicate references to {path}. Imported once.
 zipBatchTooLarge,The batch exceeds the {limit} MB texture budget.
 zipInvalidPath,Ignored invalid archive path: {path}
@@ -306,7 +196,8 @@ ddsIncomplete,Incomplete DDS texture.
 ddsDx10,Only 2D DDS textures with one image are supported.
 ddsCompression,"Unsupported DDS compression. Use BC1, BC2, BC3 or BC7."
 textureDimensions,Texture dimensions must be between 1 and {limit} pixels.
-dataFolderNotWritable,"Cannot save settings in {folder} ({message}). Move the app to a folder you can write to."
+dataFolderMissing,The app folder is missing its data folder.
+dataFolderNotWritable,Cannot save settings in {folder} ({message}). Move the app to a folder you can write to.
 migrationIssues,{count} icon(s) could not be converted to DDS and keep the game texture for now. See Conversion problems.
 modConverted,Converted the mod to the new folder layout.
 modConvertedLeftovers,Converted the mod to the new folder layout. {count} unrecognised file(s) were left in place: {files}
@@ -336,3 +227,30 @@ zipSelectAll,Select all
 zipSelectNone,Select none
 zipSelectedCount,{selected} of {total} selected
 zipImportedPartly,Imported {count} icons; {deselected} deselected.
+noSlots,This character has no selectable icons.
+conflictingDefaultIcons,Conflicting default icons for character: {agent}
+conflictingDefaultSlot,Conflicting default icon slot: {slot}
+ddsFormatInvalid,Invalid DDS format preference.
+defaultIconPath,Invalid default icon path: {path}
+defaultIconPng,Invalid default PNG: {path}
+defaultIconSize,Invalid default PNG size: {path}
+duplicateDefaultSlot,Duplicate default icon slot: {slot}
+editorBusy,The app folder is locked by another editor.
+fileEmptyJson,Empty JSON: {path}
+journalBackupOutside,Backup outside the transaction directory: {path}
+journalRecoveryFailed,{write} Restoring the previous files also failed: {recovery}
+journalUnsupported,Unsupported mod transaction journal.
+legacyMappingsMissing,The legacy icon mappings are missing.
+lockIsSymbolicLink,The lock file is a symbolic link: {path}
+migrationConflict,Cannot migrate {path} because {destination} already exists.
+missingAppFolder,The app folder is missing: {path}
+pathIsSymbolicLink,An app file or folder is a symbolic link: {path}
+pathOutsideApp,Path outside the app folder: {path}
+iconMaskDecodeFailed,The embedded icon mask could not be decoded.
+iconMaskMissing,The embedded icon mask is missing.
+switchSchemaUnsupported,Unsupported switch state schema: {schemaVersion}
+unknownAgent,Unknown agent.
+unknownSlot,Unknown texture slot.
+unknownSwitchAgent,Unknown agent in the switch state: {id}
+unknownSwitchCategory,Unknown category in the switch state: {category}
+unknownVariant,Unknown artwork variant.

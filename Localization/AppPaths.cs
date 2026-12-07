@@ -47,6 +47,7 @@ internal static class AppPaths
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            // A raw IO failure never says which folder failed: wrapping names the data root and keeps the original exception.
             throw new DataFolderNotWritableException(dataRoot, ex);
         }
     }

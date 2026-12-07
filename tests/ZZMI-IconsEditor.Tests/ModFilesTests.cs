@@ -39,7 +39,7 @@ public sealed class ModFilesTests : IDisposable
         File.WriteAllText(target, "kept");
         WriteJournal(files, new[] { (target, (string?)files.PathInside("Icons.ini")) });
 
-        Assert.Throws<InvalidDataException>(() => files.Acquire());
+        Assert.Throws<ModException>(() => files.Acquire());
 
         Assert.Equal("kept", File.ReadAllText(target));
     }
@@ -65,7 +65,7 @@ public sealed class ModFilesTests : IDisposable
         var files = new ModFiles(_mod.Root);
         var kept = files.PathInside("a.txt");
 
-        Assert.Throws<InvalidDataException>(() => files.Write(new Dictionary<string, byte[]?>
+        Assert.Throws<ModException>(() => files.Write(new Dictionary<string, byte[]?>
         {
             [kept] = [1],
             [Path.Combine(_mod.Root, "..", "outside.txt")] = [2]
@@ -92,9 +92,10 @@ public sealed class ModFilesTests : IDisposable
         var files = new ModFiles(_mod.Root) { LockTimeout = TimeSpan.FromMilliseconds(300) };
         using var holder = files.Acquire();
 
-        var error = Assert.Throws<IOException>(() => files.Acquire());
+        var error = Assert.Throws<ModException>(() => files.Acquire());
 
-        Assert.Contains("locked by another editor", error.Message, StringComparison.Ordinal);
+        Assert.StartsWith("The app folder is locked by another editor", error.Message, StringComparison.Ordinal);
+        Assert.IsType<IOException>(error.InnerException);
     }
 
     private static void WriteJournal(ModFiles files, IEnumerable<(string Target, string? Backup)> entries)
