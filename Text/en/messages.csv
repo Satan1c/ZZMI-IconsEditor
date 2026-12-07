@@ -254,3 +254,12 @@ unknownSlot,Unknown texture slot.
 unknownSwitchAgent,Unknown agent in the switch state: {id}
 unknownSwitchCategory,Unknown category in the switch state: {category}
 unknownVariant,Unknown artwork variant.
+kindMenu,Menu
+kindCircle,Circle
+kindRectangle,Rectangle
+kindCircleHint,256 × 256 or 128 × 128 square texture; the area outside the circle is saved as transparent pixels
+kindRectangleHint,"Landscape texture; the full frame is kept, nothing is cut out"
+kindUnconfigured,This icon has no artwork yet. Upload an image to add the first icon.
+shapeHeading,Shape
+shapeDefaultsMissing,The embedded shape defaults are missing.
+shapeDefaultsInvalid,The shape defaults roster has an invalid row.
