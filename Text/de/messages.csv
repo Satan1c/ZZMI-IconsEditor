@@ -154,7 +154,6 @@ skinsHeading,Skins
 iconsHeading,Icons
 editCrop,Zuschnitt bearbeiten
 adjustCopy,Eine Kopie von {slot} anpassen
-editCropBundledTip,Öffnet den Zuschnitt-Dialog auf einer Kopie des mitgelieferten Standards; die mitgelieferte Datei selbst wird nie geändert.
 editCropNoSourceTip,"Für dieses Icon ist kein Originalbild gespeichert, daher kann es nicht neu zugeschnitten werden. Icons aus einem ZIP-Import oder aus älteren Versionen haben keins."
 zipSelectAll,Alle auswählen
 zipSelectNone,Keine auswählen
@@ -194,7 +193,6 @@ kindRectangle,Rechteck
 kindCircleHint,Quadratische Textur (256 × 256 oder 128 × 128); der Bereich außerhalb des Kreises wird als transparente Pixel gespeichert
 kindRectangleHint,"Querformat-Textur; der vollständige Rahmen bleibt erhalten, nichts wird abgeschnitten"
 kindUnconfigured,"Dieses Symbol hat noch kein Artwork. Lade ein Bild hoch, um das erste Symbol hinzuzufügen."
-shapeHeading,Form
 shapeDefaultsMissing,Die integrierten Shape-Standardwerte fehlen.
 shapeDefaultsInvalid,Die Shape-Standardwerte enthalten eine ungültige Zeile.
 kindStarter,Von Menü-Artwork starten

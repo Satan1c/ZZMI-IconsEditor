@@ -223,7 +223,6 @@ skinsHeading,Skins
 iconsHeading,Icons
 editCrop,Edit crop
 adjustCopy,Adjust a copy of {slot}
-editCropBundledTip,Opens the crop dialog on a copy of the bundled default; the bundled file itself is never changed.
 editCropNoSourceTip,"This icon has no stored original image, so it cannot be re-cropped. Icons from a zip import or from older versions have none."
 zipSelectAll,Select all
 zipSelectNone,Select none
@@ -262,7 +261,6 @@ kindRectangle,Rectangle
 kindCircleHint,256 × 256 or 128 × 128 square texture; the area outside the circle is saved as transparent pixels
 kindRectangleHint,"Landscape texture; the full frame is kept, nothing is cut out"
 kindUnconfigured,This icon has no artwork yet. Upload an image to add the first icon.
-shapeHeading,Shape
 shapeDefaultsMissing,The embedded shape defaults are missing.
 shapeDefaultsInvalid,The shape defaults roster has an invalid row.
 kindStarter,Start from menu art

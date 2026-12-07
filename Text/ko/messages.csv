@@ -222,7 +222,6 @@ skinsHeading,스킨
 iconsHeading,아이콘
 editCrop,자르기 편집
 adjustCopy,{slot} 복사본 조정
-editCropBundledTip,기본 제공 이미지의 복사본으로 자르기 대화 상자를 엽니다. 기본 제공 파일 자체는 변경되지 않습니다.
 editCropNoSourceTip,이 아이콘에는 저장된 원본 이미지가 없어 다시 자를 수 없습니다. zip 가져오기나 이전 버전의 아이콘에는 원본이 없습니다.
 zipSelectAll,모두 선택
 zipSelectNone,선택 해제
@@ -262,7 +261,6 @@ kindRectangle,직사각형
 kindCircleHint,256 × 256 또는 128 × 128 정사각형 텍스처; 원 바깥 영역은 투명한 픽셀로 저장됩니다
 kindRectangleHint,가로형 텍스처; 전체 프레임을 유지하며 잘라내지 않습니다
 kindUnconfigured,이 아이콘에는 아직 아트워크가 없습니다. 이미지를 업로드하여 첫 번째 아이콘을 추가하세요.
-shapeHeading,모양
 shapeDefaultsMissing,내장 모양 데이터가 없습니다.
 shapeDefaultsInvalid,모양 데이터에 잘못된 행이 있습니다.
 kindStarter,메뉴 이미지에서 시작

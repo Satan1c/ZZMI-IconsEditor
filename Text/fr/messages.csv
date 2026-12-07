@@ -154,7 +154,6 @@ skinsHeading,Skins
 iconsHeading,Icônes
 editCrop,Modifier le recadrage
 adjustCopy,Ajuster une copie de {slot}
-editCropBundledTip,Ouvre la boîte de dialogue de recadrage sur une copie du visuel fourni ; le fichier fourni n’est jamais modifié.
 editCropNoSourceTip,Cette icône n’a pas d’image d’origine enregistrée : elle ne peut pas être recadrée à nouveau. Les icônes d’un import zip ou de versions antérieures n’en ont pas.
 zipSelectAll,Tout sélectionner
 zipSelectNone,Tout désélectionner
@@ -194,7 +193,6 @@ kindRectangle,Rectangle
 kindCircleHint,Texture carrée (256 × 256 ou 128 × 128) ; la zone hors du cercle est enregistrée en pixels transparents
 kindRectangleHint,"Texture paysage ; le cadre complet est conservé, rien n'est recadré"
 kindUnconfigured,Cette icône n'a pas encore d'illustration. Téléversez une image pour ajouter la première.
-shapeHeading,Forme
 shapeDefaultsMissing,Les formes intégrées sont manquantes.
 shapeDefaultsInvalid,Le formulaire de formes intégré contient une ligne invalide.
 kindStarter,Partir de l’illustration du menu

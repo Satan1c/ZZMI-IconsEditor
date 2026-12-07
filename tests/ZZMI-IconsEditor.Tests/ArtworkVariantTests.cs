@@ -170,6 +170,18 @@ public sealed class ArtworkVariantTests : IDisposable
         Assert.Equal("fileTooLarge", error.MessageKey);
     }
 
+    [Fact]
+    public void An_oversized_catalog_fails_with_the_keyed_cap_error()
+    {
+        _workspace.CreateArtwork(_slot, "A");
+        var catalog = _mod.PathOf("editor", "variants", ModFixture.AnbySlot, "catalog.json");
+        File.WriteAllBytes(catalog, new byte[BoundedRead.MaxDataFileBytes + 1]);
+
+        var error = Assert.Throws<ModException>(() => _workspace.GetArtwork(_slot));
+
+        Assert.Equal("fileTooLarge", error.MessageKey);
+    }
+
     private string VariantPath(string id) =>
         _mod.PathOf("editor", "variants", ModFixture.AnbySlot, $"{id}.png");
 }

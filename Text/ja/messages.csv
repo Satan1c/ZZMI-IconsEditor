@@ -222,7 +222,6 @@ skinsHeading,スキン
 iconsHeading,アイコン
 editCrop,トリミングを編集
 adjustCopy,{slot} のコピーを調整
-editCropBundledTip,付属のデフォルトのコピーでトリミングダイアログを開きます。付属ファイル自体は変更されません。
 editCropNoSourceTip,このアイコンには元画像が保存されていないため、再トリミングできません。zip インポートや旧バージョンのアイコンには元画像がありません。
 zipSelectAll,すべて選択
 zipSelectNone,選択を解除
@@ -262,7 +261,6 @@ kindRectangle,長方形
 kindCircleHint,256 × 256 または 128 × 128 の正方形テクスチャ；円の外側は透明なピクセルとして保存されます
 kindRectangleHint,横向きテクスチャ；フレーム全体を保持し、切り取りません
 kindUnconfigured,このアイコンにはまだ画像がありません。画像をアップロードして最初のアイコンを追加してください。
-shapeHeading,シェイプ
 shapeDefaultsMissing,内蔵のシェイプデータが見つかりません。
 shapeDefaultsInvalid,シェイプデータに不正な行があります。
 kindStarter,メニュー画像から開始
