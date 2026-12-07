@@ -117,6 +117,59 @@ public sealed class ArtworkVariantTests : IDisposable
         Assert.DoesNotContain('\n', catalog);
     }
 
+    [Fact]
+    public void An_oversized_stored_variant_png_fails_with_the_keyed_cap_error()
+    {
+        var catalog = _workspace.CreateArtwork(_slot, "A");
+        var variant = VariantPath(catalog.Active);
+        var dds = _mod.PathOf("icons", $"{ModFixture.AnbySlot}.dds");
+        var before = File.ReadAllBytes(dds);
+
+        // The artwork cap is the 40 MB production constant and ReadArtwork is private with no shrink seam,
+        // so the honest over-cap fixture is transient: 40 MB + 1 byte, deleted with the fixture on dispose.
+        File.WriteAllBytes(variant, new byte[Crop.MaxImportBytes + 1]);
+
+        var error = Assert.Throws<ModException>(() => _workspace.ActivateArtwork(_slot, catalog.Active));
+
+        Assert.Equal("fileTooLarge", error.MessageKey);
+
+        // The exception carries the canonical (symlink-resolved) root, which is what the gate read against.
+        Assert.Equal(
+            ("path", Path.Combine(_workspace.Root, "editor", "variants", ModFixture.AnbySlot, $"{catalog.Active}.png")),
+            error.Values[0]);
+
+        // The gate fires inside ReadArtwork before any change is journaled, so the game-visible DDS is untouched.
+        Assert.Equal(before, File.ReadAllBytes(dds));
+    }
+
+    [Fact]
+    public void A_default_texture_over_the_cap_fails_before_validation()
+    {
+        // ResetArtwork collects per-slot failures instead of throwing (IssueFilter), so the gate shows in Failures.
+        File.WriteAllBytes(_workspace.GetDefaultTexture(_slot), new byte[Crop.MaxImportBytes + 1]);
+
+        var result = _workspace.ResetArtwork([_slot]);
+
+        Assert.Equal(0, result.Restored);
+        var failure = Assert.Single(result.Failures);
+
+        // The over-cap key proves DefaultBytes gated before ValidateTexture, which would report textureSize.
+        Assert.Equal("fileTooLarge", failure.Error.MessageKey);
+    }
+
+    [Fact]
+    public void An_oversized_parked_artwork_fails_with_the_keyed_cap_error()
+    {
+        // A slot without a catalog imports legacy edits through ReadOptional; the parked PNG is one of its reads.
+        var parked = _mod.PathOf("editor", "edited", $"{ModFixture.AnbySlot}.png");
+        Directory.CreateDirectory(Path.GetDirectoryName(parked)!);
+        File.WriteAllBytes(parked, new byte[Crop.MaxImportBytes + 1]);
+
+        var error = Assert.Throws<ModException>(() => _workspace.GetArtwork(_slot));
+
+        Assert.Equal("fileTooLarge", error.MessageKey);
+    }
+
     private string VariantPath(string id) =>
         _mod.PathOf("editor", "variants", ModFixture.AnbySlot, $"{id}.png");
 }

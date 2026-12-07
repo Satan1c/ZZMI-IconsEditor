@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using ZZMI.IconsEditor.Core;
 using ZZMI.IconsEditor.Localization;
 
 namespace ZZMI.IconsEditor;
@@ -72,6 +73,15 @@ internal sealed class Appearance
     {
         if (!File.Exists(settings))
             return StreetId;
+
+        // Cap before read: a swapped settings file must not buffer. The failure rides the same channel
+        // a corrupt file uses, with a detail that names the cap instead of a file exception.
+        if (new FileInfo(settings).Length > BoundedRead.MaxThemeBytes)
+        {
+            LoadError = new ThemeFailure("themeReadFailed",
+                $"The saved theme file is larger than {BoundedRead.MaxThemeBytes / ByteUnits.Kilobyte} KB.");
+            return StreetId;
+        }
 
         try
         {

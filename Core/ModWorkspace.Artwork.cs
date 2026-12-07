@@ -154,12 +154,12 @@ internal sealed partial class ModWorkspace
 
         var variant = FindVariant(edit.Catalog, id);
         var path = ArtworkPath(edit, variant.Id);
-        return edit.Updates.GetValueOrDefault(path) ?? File.ReadAllBytes(path);
+        return edit.Updates.GetValueOrDefault(path) ?? BoundedRead.ReadAllBytes(path, Crop.MaxImportBytes);
     }
 
     private byte[] DefaultBytes(Slot slot)
     {
-        var bytes = File.ReadAllBytes(GetDefaultTexture(slot));
+        var bytes = BoundedRead.ReadAllBytes(GetDefaultTexture(slot), Crop.MaxImportBytes);
         ValidateTexture(slot, bytes);
         return bytes;
     }
@@ -229,7 +229,8 @@ internal sealed partial class ModWorkspace
             updates.Add(path, bytes);
     }
 
-    private static byte[]? ReadOptional(string? path) => path is not null && File.Exists(path) ? File.ReadAllBytes(path) : null;
+    private static byte[]? ReadOptional(string? path) =>
+        path is not null && File.Exists(path) ? BoundedRead.ReadAllBytes(path, Crop.MaxImportBytes) : null;
 
     private static void ValidateTexture(Slot slot, ReadOnlySpan<byte> png)
     {

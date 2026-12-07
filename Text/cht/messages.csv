@@ -267,3 +267,4 @@ shapeDefaultsMissing,內建造型資料遺失。
 shapeDefaultsInvalid,造型資料包含無效的列。
 kindStarter,從選單美術開始
 cropOtherKinds,也將此取景儲存到其他形狀
+fileTooLarge,無法讀取 {path}：檔案超過 {limit}

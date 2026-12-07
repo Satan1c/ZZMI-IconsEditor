@@ -199,3 +199,4 @@ shapeDefaultsMissing,Les formes intégrées sont manquantes.
 shapeDefaultsInvalid,Le formulaire de formes intégré contient une ligne invalide.
 kindStarter,Partir de l’illustration du menu
 cropOtherKinds,Enregistrer aussi ce cadrage pour les autres formes
+fileTooLarge,Impossible de lire {path} : le fichier dépasse {limit}

@@ -67,4 +67,33 @@ public sealed class PortablePathsTests : IDisposable
 
         Assert.True(File.Exists(mod.PathOf("editor", ".lock")));
     }
+
+    [Fact]
+    public void An_oversized_theme_settings_file_falls_back_without_blocking_startup()
+    {
+        Directory.CreateDirectory(AppPaths.SettingsIn(_root));
+        File.WriteAllBytes(Path.Combine(AppPaths.SettingsIn(_root), "theme"), new byte[1025]);
+
+        var theme = new Appearance(_root);
+
+        Assert.Equal(Appearance.StreetId, theme.Id);
+        var failure = Assert.IsType<Appearance.ThemeFailure>(theme.LoadError);
+        Assert.Equal("themeReadFailed", failure.Key);
+        Assert.Contains("1 KB", failure.Detail);
+
+        var text = new Localizer(_root);
+        Assert.Contains(failure.Detail, text.Format(failure.Key, ("message", failure.Detail)));
+    }
+
+    [Fact]
+    public void A_theme_file_under_the_cap_still_loads()
+    {
+        Directory.CreateDirectory(AppPaths.SettingsIn(_root));
+        File.WriteAllText(Path.Combine(AppPaths.SettingsIn(_root), "theme"), "plain");
+
+        var theme = new Appearance(_root);
+
+        Assert.Equal(Appearance.PlainId, theme.Id);
+        Assert.Null(theme.LoadError);
+    }
 }

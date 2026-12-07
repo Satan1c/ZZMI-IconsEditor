@@ -99,6 +99,39 @@ public sealed class ModFilesTests : IDisposable
         Assert.IsType<IOException>(error.InnerException);
     }
 
+    [Fact]
+    public void An_oversized_journal_blocks_recovery_with_the_keyed_failure()
+    {
+        var files = new ModFiles(_mod.Root) { JournalCapBytes = 1024 };
+        var journal = files.PathInside("editor", ".transaction.json");
+        File.WriteAllBytes(journal, new byte[2048]);
+
+        var error = Assert.Throws<ModException>(() => files.Acquire());
+
+        Assert.Equal("fileTooLarge", error.MessageKey);
+
+        // The blocked recovery must not delete the journal: the oversized file is the evidence of the interrupted write.
+        Assert.True(File.Exists(journal));
+        Assert.Equal(2048, new FileInfo(journal).Length);
+    }
+
+    [Fact]
+    public void An_oversized_journal_backup_refuses_restore_with_the_keyed_failure()
+    {
+        var files = new ModFiles(_mod.Root) { BackupCapBytes = 1024 };
+        var existing = files.PathInside("notes.txt");
+        var backup = files.PathInside("editor", ".transaction-work", "backup-0");
+        Directory.CreateDirectory(Path.GetDirectoryName(backup)!);
+        File.WriteAllBytes(backup, new byte[2048]);
+        File.WriteAllText(existing, "half-written");
+        WriteJournal(files, new[] { (existing, (string?)backup) });
+
+        var error = Assert.Throws<ModException>(() => files.Acquire());
+
+        Assert.Equal("fileTooLarge", error.MessageKey);
+        Assert.Equal("half-written", File.ReadAllText(existing));
+    }
+
     private static void WriteJournal(ModFiles files, IEnumerable<(string Target, string? Backup)> entries) =>
         File.WriteAllBytes(
             files.PathInside("editor", ".transaction.json"),

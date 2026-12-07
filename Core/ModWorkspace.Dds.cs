@@ -33,7 +33,7 @@ internal sealed partial class ModWorkspace
         if (!File.Exists(path))
             return DdsFormat.Bc3;
 
-        return File.ReadAllText(path).Trim() switch
+        return BoundedRead.ReadAllText(path, BoundedRead.MaxMarkerBytes).Trim() switch
         {
             "bc1" => DdsFormat.Bc1,
             "bc3" => DdsFormat.Bc3,

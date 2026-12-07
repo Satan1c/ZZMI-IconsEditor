@@ -62,7 +62,10 @@ internal sealed class LegacyScan
                 ("path", path), ("destination", destination));
 
         if (Path.GetFileName(path) == ModLayout.CatalogFile)
+        {
+            BoundedRead.EnsureWithin(source, new FileInfo(source).Length, BoundedRead.MaxDataFileBytes);
             Updates[target] = _map.RewriteCatalog(File.ReadAllBytes(source));
+        }
         else
             Copies[target] = source;
 

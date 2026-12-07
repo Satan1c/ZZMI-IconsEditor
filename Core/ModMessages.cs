@@ -30,6 +30,15 @@ internal static class ModMessages
     internal static ModException ImageTooLarge(long limitMegabytes) =>
         new("imageTooLarge", "Images cannot exceed {limit} MB.", ("limit", limitMegabytes));
 
+    // The one capped-read failure across the mod files and settings; the fallback IS the CSV template.
+    internal static ModException FileTooLarge(string path, long limitBytes) =>
+        new("fileTooLarge", "Cannot read {path}: the file is larger than {limit}.",
+            ("path", path), ("limit", LimitText(limitBytes)));
+
+    // The cap carries its own unit so a sub-megabyte cap never reads as "0 MB".
+    private static string LimitText(long bytes) =>
+        bytes >= ByteUnits.Megabyte ? $"{bytes / ByteUnits.Megabyte} MB" : $"{bytes / ByteUnits.Kilobyte} KB";
+
     internal static ModException ImageUnreadable() =>
         new("imageUnreadable", "Choose a readable PNG, JPEG or WebP image.");
 

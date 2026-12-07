@@ -137,6 +137,24 @@ public sealed class DdsTextureTests : IDisposable
     }
 
     [Fact]
+    public void An_oversized_dds_format_preference_fails_with_the_keyed_cap_error()
+    {
+        // The marker is read during Open's texture sync, so the cap failure escapes Open itself.
+        File.WriteAllBytes(_mod.PathOf("editor", "dds-format"), new byte[1025]);
+
+        var error = Assert.Throws<ModException>(() => _mod.Open());
+
+        Assert.Equal("fileTooLarge", error.MessageKey);
+
+        // The carried path is the symlink-resolved one (ModFiles canonicalizes symlinks; macOS
+        // temp roots resolve /var to /private/var). Assert the shared tail the two spellings share.
+        Assert.EndsWith(Path.Combine("editor", "dds-format"),
+            (string)error.Values[0].Value, StringComparison.Ordinal);
+
+        Assert.Equal("1 KB", error.Values.Single(value => value.Name == "limit").Value);
+    }
+
+    [Fact]
     public void The_reopened_dds_stays_current_after_the_quality_change()
     {
         // IsCurrent is dimension/mip/format-based, so a quality change must not make an existing

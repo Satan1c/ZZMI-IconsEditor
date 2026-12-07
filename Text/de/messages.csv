@@ -199,3 +199,4 @@ shapeDefaultsMissing,Die integrierten Shape-Standardwerte fehlen.
 shapeDefaultsInvalid,Die Shape-Standardwerte enthalten eine ungültige Zeile.
 kindStarter,Von Menü-Artwork starten
 cropOtherKinds,Diese Rahmenanpassung auch für die anderen Formen speichern
+fileTooLarge,{path} kann nicht gelesen werden: die Datei ist größer als {limit}.

@@ -202,8 +202,11 @@ internal sealed partial class ModWorkspace
         MigrationIssues = issues;
     }
 
+    // Over the compare cap the existing file is "definitely changed": the comparison cannot be trusted,
+    // and treating it as changed is safe — the journaled rewrite path replaces the oversized file.
     private static bool IsUnchanged(string path, byte[] bytes) =>
-        File.Exists(path) && File.ReadAllBytes(path).AsSpan().SequenceEqual(bytes);
+        File.Exists(path) && new FileInfo(path).Length <= BoundedRead.MaxDataFileBytes
+            && File.ReadAllBytes(path).AsSpan().SequenceEqual(bytes);
 
     private Dictionary<string, byte[]?> StateFiles(ModSwitches state, IReadOnlyList<SlotIssue> issues) => new()
     {

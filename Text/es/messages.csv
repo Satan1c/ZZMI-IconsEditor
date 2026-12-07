@@ -199,3 +199,4 @@ shapeDefaultsMissing,Faltan los valores de forma integrados.
 shapeDefaultsInvalid,La lista de formas integradas tiene una fila no válida.
 kindStarter,Empezar desde el arte del menú
 cropOtherKinds,Guardar también este encuadre en las otras formas
+fileTooLarge,No se puede leer {path}: el archivo supera los {limit}

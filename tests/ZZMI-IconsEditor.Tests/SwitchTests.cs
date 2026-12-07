@@ -88,4 +88,36 @@ public sealed class SwitchTests : IDisposable
 
         Assert.Equal(expected, File.ReadAllBytes(iniPath));
     }
+
+    [Fact]
+    public void An_oversized_state_file_is_treated_as_changed_and_rewritten()
+    {
+        var expected = ClobberTheStateFileWithAnOversizedFiller();
+
+        _mod.Open();
+
+        Assert.Equal(expected, File.ReadAllBytes(_mod.PathOf("Icons.ini")));
+    }
+
+    [Fact]
+    public void An_oversized_file_is_treated_as_changed_not_thrown()
+    {
+        ClobberTheStateFileWithAnOversizedFiller();
+
+        Assert.Null(Record.Exception(() => _mod.Open()));
+    }
+
+    // IsUnchanged is private and its compare cap is a named production constant with no shrink seam,
+    // so the only honest way to reach the degradation branch is a genuinely oversized file; the
+    // 16 MB+1 filler is transient and the fixture directory deletes on dispose.
+    private byte[] ClobberTheStateFileWithAnOversizedFiller()
+    {
+        _mod.Open();
+
+        var iniPath = _mod.PathOf("Icons.ini");
+        var regenerated = File.ReadAllBytes(iniPath);
+        File.WriteAllBytes(iniPath, new byte[16 * 1024 * 1024 + 1]);
+
+        return regenerated;
+    }
 }

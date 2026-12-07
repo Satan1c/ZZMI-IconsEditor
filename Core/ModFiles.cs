@@ -29,6 +29,10 @@ internal sealed partial class ModFiles
     // The original editor blocks until the lock is free; a bounded wait keeps a stuck holder from hanging this app.
     internal TimeSpan LockTimeout { get; init; } = TimeSpan.FromSeconds(30);
 
+    // Caps gate the recovery reads before buffering; the init seam lets tests shrink them.
+    internal long JournalCapBytes { get; init; } = BoundedRead.MaxJournalBytes;
+    internal long BackupCapBytes { get; init; } = Crop.MaxImportBytes;
+
     internal string PathInside(params string[] parts)
     {
         var path = Path.GetFullPath(Path.Combine([Root, .. parts]));

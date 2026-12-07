@@ -109,6 +109,7 @@ internal sealed partial class ModWorkspace
     private static T ReadJson<T>(string path, JsonTypeInfo<T> type)
     {
         using var stream = File.OpenRead(path);
+        BoundedRead.EnsureWithin(path, stream.Length, BoundedRead.MaxDataFileBytes);
         return JsonSerializer.Deserialize(stream, type)
             ?? throw new ModException("fileEmptyJson", "Empty JSON: {path}", ("path", path));
     }

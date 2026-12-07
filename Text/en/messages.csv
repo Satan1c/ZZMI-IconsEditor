@@ -267,3 +267,4 @@ shapeDefaultsMissing,The embedded shape defaults are missing.
 shapeDefaultsInvalid,The shape defaults roster has an invalid row.
 kindStarter,Start from menu art
 cropOtherKinds,Also save this framing to the other shapes
+fileTooLarge,Cannot read {path}: the file is larger than {limit}.
