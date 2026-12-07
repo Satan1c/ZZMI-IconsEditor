@@ -27,6 +27,18 @@ internal static class PngChunks
         return true;
     }
 
+    // The 24-byte header straight from disk (the DefaultIcons pattern, extracted): a short file is
+    // "no header", never a buffered whole-file read.
+    internal static bool ReadHeaderFile(string path, out int width, out int height)
+    {
+        width = 0;
+        height = 0;
+        using var stream = File.OpenRead(path);
+        var header = new byte[24];
+        return stream.ReadAtLeast(header, header.Length, throwOnEndOfStream: false) == header.Length
+            && ReadHeader(header, out width, out height);
+    }
+
     public static byte[] Normalize(byte[] png)
     {
         using var output = new MemoryStream(png.Length + 32);

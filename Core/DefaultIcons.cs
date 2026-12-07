@@ -24,10 +24,7 @@ internal static class DefaultIcons
 
     internal static Slot SizeFromPng(Slot slot, string path)
     {
-        using var stream = File.OpenRead(path);
-        var header = new byte[24];
-        if (stream.ReadAtLeast(header, header.Length, throwOnEndOfStream: false) != header.Length
-            || !PngChunks.ReadHeader(header, out var width, out var height))
+        if (!PngChunks.ReadHeaderFile(path, out var width, out var height))
             throw new ModException("defaultIconPng", "Invalid default PNG: {path}", ("path", path));
 
         if (width <= 0 || height <= 0 || (long)width * height > Crop.MaxPixels) // Same 64M-pixel cap as uploads.

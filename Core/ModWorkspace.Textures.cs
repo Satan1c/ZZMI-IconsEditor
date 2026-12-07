@@ -68,12 +68,13 @@ internal sealed partial class ModWorkspace
     }
 
     // The PNG dimensions the slot's live texture DDS was encoded from: the active variant, or the
-    // bundled default. Reads through PngChunks.ReadHeader like every other PNG boundary check. A
-    // missing or header-less PNG falls back to the game reference dims, the previous behaviour.
+    // bundled default. The probe reads only the 24-byte header (the DefaultIcons model) so an
+    // oversized file never buffers. A missing or header-less PNG falls back to the game reference
+    // dims, the previous behaviour.
     private (int Width, int Height) LiveTextureDimensions(Slot slot, int fallbackWidth, int fallbackHeight)
     {
         var path = ActiveTexturePath(slot);
-        if (!File.Exists(path) || !PngChunks.ReadHeader(File.ReadAllBytes(path), out var width, out var height))
+        if (!File.Exists(path) || !PngChunks.ReadHeaderFile(path, out var width, out var height))
             return (fallbackWidth, fallbackHeight);
 
         return (width, height);
