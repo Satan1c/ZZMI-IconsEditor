@@ -45,6 +45,7 @@ deleteArtworkLabel,Supprimer {name}
 confirmDeleteArtwork,Supprimer « {name} » de ce skin ?
 confirmDeleteActiveArtwork,Supprimer « {name} » de ce skin ? Ce skin utilisera l’illustration incluse.
 bundledArtwork,Incluse
+bundledArtworkMissing,Cette icône n'a pas d'icône incluse à restaurer.
 editedArtwork,Modifiée
 allAgents,Tous les agents
 multipleSkins,Plusieurs tenues
@@ -152,7 +153,8 @@ back,Retour
 skinsHeading,Skins
 iconsHeading,Icônes
 editCrop,Modifier le recadrage
-editCropBundledTip,Sélectionnez une icône personnalisée pour modifier son recadrage. Le visuel fourni n’a pas d’image importée.
+adjustCopy,Ajuster une copie de {slot}
+editCropBundledTip,Ouvre la boîte de dialogue de recadrage sur une copie du visuel fourni ; le fichier fourni n’est jamais modifié.
 editCropNoSourceTip,Cette icône n’a pas d’image d’origine enregistrée : elle ne peut pas être recadrée à nouveau. Les icônes d’un import zip ou de versions antérieures n’en ont pas.
 zipSelectAll,Tout sélectionner
 zipSelectNone,Tout désélectionner

@@ -95,7 +95,8 @@ internal sealed class CharacterEditorView : Grid
             ? $"{selected.Width} × {selected.Height}{Ui.DetailSeparator}{selected.TextureFile}"
             : "";
         strip.Bind(value.Selected, value.Choices);
-        restore.IsEnabled = value.Active is { IsBundled: false };
+        // A kind slot has no bundled default, so there is nothing to restore it to.
+        restore.IsEnabled = value.Active is { IsBundled: false } && !value.Unconfigured;
         fullImage.IsEnabled = value.FullImage is not null;
         ShowEditCrop(value.Active);
         cropHint.Text = host.L(value.Unconfigured ? "kindUnconfigured" : HintKey(value.Kind));

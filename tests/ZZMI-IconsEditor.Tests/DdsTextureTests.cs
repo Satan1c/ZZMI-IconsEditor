@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using BCnEncoder.Decoder;
+using BCnEncoder.Encoder;
 using BCnEncoder.Shared;
 using SkiaSharp;
 using Xunit;
@@ -100,6 +101,56 @@ public sealed class DdsTextureTests : IDisposable
         var size = ModFixture.TextureSize;
         Assert.True(pixels[size / 2].r > 200 && pixels[size / 2].b < 60);
         Assert.True(pixels[(size - 1) * size + size / 2].b > 200 && pixels[(size - 1) * size + size / 2].r < 60);
+    }
+
+    [Fact]
+    public void Balanced_quality_changes_the_encoded_bytes_but_not_the_frame()
+    {
+        // BCnEncoder only lets the quality levels diverge on blocks with real color variance:
+        // on flat or two-tone blocks Fast's endpoints are already optimal, so Balanced returns
+        // identical bytes. A vertical gradient separates them, proving the writer's Balanced
+        // setting took effect without changing dimensions or format.
+        using var bitmap = new SKBitmap(ModFixture.TextureSize, ModFixture.TextureSize, SKColorType.Rgba8888, SKAlphaType.Opaque);
+        using (var canvas = new SKCanvas(bitmap))
+        using (var gradient = new SKPaint
+        {
+            Shader = SKShader.CreateLinearGradient(
+                new SKPoint(0, 0), new SKPoint(0, ModFixture.TextureSize),
+                [SKColors.White, SKColors.Black], null, SKShaderTileMode.Clamp)
+        })
+        {
+            canvas.DrawRect(0, 0, bitmap.Width, bitmap.Height, gradient);
+        }
+
+        var balanced = DdsWriter.FromPng(Crop.Encode(bitmap), DdsFormat.Bc3);
+
+        var encoder = new BcEncoder(CompressionFormat.Bc3);
+        encoder.OutputOptions.GenerateMipMaps = false;
+        encoder.OutputOptions.Quality = CompressionQuality.Fast;
+        var fast = encoder.EncodeToRawBytes(bitmap.GetPixelSpan(), bitmap.Width, bitmap.Height, PixelFormat.Rgba32, 0, out _, out _);
+
+        var payload = balanced[DdsHeader.Dx10HeaderLength..];
+        Assert.Equal(fast.Length, payload.Length);   // same format: identical block count
+        Assert.NotEqual(fast, payload);              // different quality: different bytes
+        Assert.Equal((uint)ModFixture.TextureSize, UInt32(balanced, 12));
+        Assert.Equal(Bc3UnormSrgb, UInt32(balanced, 128));
+    }
+
+    [Fact]
+    public void The_reopened_dds_stays_current_after_the_quality_change()
+    {
+        // IsCurrent is dimension/mip/format-based, so a quality change must not make an existing
+        // file look stale. No artwork is saved first: the staleness pass compares the active
+        // variant PNG's timestamp against the DDS and rewrites it whenever the PNG is newer,
+        // which would defeat the sentinel even with identical bytes.
+        var path = DdsPath();
+        var stamp = new DateTime(2001, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        File.SetLastWriteTimeUtc(path, stamp);
+
+        _mod.Open();
+
+        Assert.Equal(stamp, File.GetLastWriteTimeUtc(path));
+        Assert.True(DdsWriter.IsCurrent(path, ModFixture.TextureSize, ModFixture.TextureSize));
     }
 
     private string DdsPath() => _mod.PathOf("icons", "CI_Icon_001.dds");

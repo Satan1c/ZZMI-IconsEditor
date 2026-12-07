@@ -45,6 +45,7 @@ deleteArtworkLabel,{name} löschen
 confirmDeleteArtwork,„{name}“ für diesen Skin löschen?
 confirmDeleteActiveArtwork,„{name}“ für diesen Skin löschen? Für diesen Skin wird das mitgelieferte Bild aktiviert.
 bundledArtwork,Mitgeliefert
+bundledArtworkMissing,Dieses Symbol hat keinen mitgelieferten Standard, der wiederhergestellt werden kann.
 editedArtwork,Bearbeitet
 allAgents,Alle Agenten
 multipleSkins,Mehrere Skins
@@ -152,7 +153,8 @@ back,Zurück
 skinsHeading,Skins
 iconsHeading,Icons
 editCrop,Zuschnitt bearbeiten
-editCropBundledTip,"Wähle ein eigenes Icon, um seinen Zuschnitt zu bearbeiten. Mitgeliefertes Artwork hat kein hochgeladenes Bild."
+adjustCopy,Eine Kopie von {slot} anpassen
+editCropBundledTip,Öffnet den Zuschnitt-Dialog auf einer Kopie des mitgelieferten Standards; die mitgelieferte Datei selbst wird nie geändert.
 editCropNoSourceTip,"Für dieses Icon ist kein Originalbild gespeichert, daher kann es nicht neu zugeschnitten werden. Icons aus einem ZIP-Import oder aus älteren Versionen haben keins."
 zipSelectAll,Alle auswählen
 zipSelectNone,Keine auswählen

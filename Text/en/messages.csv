@@ -45,6 +45,7 @@ deleteArtworkLabel,Delete {name}
 confirmDeleteArtwork,Delete “{name}” from this skin?
 confirmDeleteActiveArtwork,Delete “{name}” from this skin? This skin will switch to the bundled image.
 bundledArtwork,Bundled
+bundledArtworkMissing,This icon has no bundled default to restore.
 editedArtwork,Edited
 character.anby,Anby
 character.anton,Anton
@@ -221,7 +222,8 @@ back,Back
 skinsHeading,Skins
 iconsHeading,Icons
 editCrop,Edit crop
-editCropBundledTip,Select a custom icon to edit its crop. Bundled artwork has no uploaded image.
+adjustCopy,Adjust a copy of {slot}
+editCropBundledTip,Opens the crop dialog on a copy of the bundled default; the bundled file itself is never changed.
 editCropNoSourceTip,"This icon has no stored original image, so it cannot be re-cropped. Icons from a zip import or from older versions have none."
 zipSelectAll,Select all
 zipSelectNone,Select none

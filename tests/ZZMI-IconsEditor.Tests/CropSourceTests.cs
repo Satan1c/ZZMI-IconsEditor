@@ -185,6 +185,42 @@ public sealed class CropSourceTests : IDisposable
         Assert.InRange(preview.GetPixel(15, 30).Alpha, 90, 115);
     }
 
+    [Fact]
+    public void A_full_image_seed_saved_as_new_is_re_croppable_like_an_upload()
+    {
+        // Mirrors LoadFullImage/AdjustCopy: the crop save path now always passes a CropUpload,
+        // even for stored (non-upload) sources, so the new variant must own a re-croppable source.
+        var original = TestImages.SolidPng(8, SKColors.Red);
+
+        var id = _workspace.SaveArtwork(
+            _slot, TestImages.SolidPng(ModFixture.TextureSize, SKColors.Red), null,
+            n => $"Custom {n}", asNew: true, new CropUpload(original, Framed, Partial: false)).Active;
+
+        var choice = _workspace.GetIconChoices(_slot).Single(candidate => candidate.Id == id);
+        Assert.NotNull(choice.SourcePath);
+        Assert.NotNull(choice.Crop);
+
+        // The stored original passes the ownership check and re-crops.
+        var catalog = _workspace.RecropArtwork(_slot, id, TestImages.SolidPng(ModFixture.TextureSize, SKColors.Blue), new Framing(3, 0.5, 0.5), partial: false);
+        Assert.Equal(id, catalog.Active);
+        Assert.Equal(new Framing(3, 0.5, 0.5), _workspace.GetIconChoices(_slot).Single(candidate => candidate.Id == id).Crop!.ToFraming());
+    }
+
+    [Fact]
+    public void The_bundled_fallback_seed_is_the_slots_own_default_png()
+    {
+        // Mirrors AdjustCopy's fallback branch: the bundled default for the exact slot, not the
+        // live card texture. Anby's slot ships one; it is the same file the bundled IconChoice shows.
+        var defaults = _workspace.GetDefaultTexture(_slot);
+        var bundledChoice = _workspace.GetIconChoices(_slot).Single(choice => choice.IsBundled);
+
+        // _workspace.Root, not _mod.Root: the app folder canonicalizes /var to /private/var through
+        // the temp-dir symlink, and the stored path is built from the canonicalized root.
+        Assert.StartsWith(Path.Combine(_workspace.Root, "editor", "defaults"), defaults, StringComparison.Ordinal);
+        Assert.True(File.Exists(defaults));
+        Assert.Equal(defaults, bundledChoice.ImagePath);
+    }
+
     private ArtworkCatalog Upload(byte[] original, bool partial = false) => _workspace.SaveArtwork(
         _slot, TestImages.SolidPng(ModFixture.TextureSize, SKColors.Red), null, n => $"Custom {n}", asNew: true,
         new CropUpload(original, Framed, partial));

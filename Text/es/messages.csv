@@ -45,6 +45,7 @@ deleteArtworkLabel,Eliminar {name}
 confirmDeleteArtwork,¿Eliminar «{name}» de este skin?
 confirmDeleteActiveArtwork,¿Eliminar «{name}» de este skin? Este skin volverá a la imagen incluida.
 bundledArtwork,Incluida
+bundledArtworkMissing,Este icono no tiene un icono incluido que restaurar.
 editedArtwork,Editada
 allAgents,Todos los agentes
 multipleSkins,Varias apariencias
@@ -152,7 +153,8 @@ back,Atrás
 skinsHeading,Skins
 iconsHeading,Iconos
 editCrop,Editar recorte
-editCropBundledTip,Selecciona un icono personalizado para editar su recorte. El arte incluido no tiene imagen subida.
+adjustCopy,Ajustar una copia de {slot}
+editCropBundledTip,Abre el diálogo de recorte sobre una copia del ajuste incluido; el archivo incluido nunca se modifica.
 editCropNoSourceTip,"Este icono no tiene imagen original guardada, así que no se puede volver a recortar. Los iconos de una importación zip o de versiones anteriores no la tienen."
 zipSelectAll,Seleccionar todo
 zipSelectNone,Deseleccionar todo

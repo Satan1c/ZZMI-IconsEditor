@@ -11,19 +11,31 @@ internal sealed partial class EditorWindow
     private EditorData RequireEditorData() =>
         editorData ?? throw ModMessages.NotAMod();
 
-    private async Task EditCrop(Slot current, Agent owner, string path, bool bundled)
+    // Where a crop dialog's source image comes from. Every seed keeps its source on save, so the
+    // cropped variant is re-croppable like an upload; only uploads go through the import cap.
+    private enum CropSeed
+    {
+        Upload,    // user-picked file; import caps apply
+        FullImage, // the agent's full portrait; uncropped framing to start
+        Bundled,   // the bundled default for this slot; saved as a new copy, never edited in place
+    }
+
+    private async Task EditCrop(Slot current, Agent owner, string path, CropSeed seed)
     {
         var expected = ExpectedIcon;
-        using var source = await Task.Run(() => Crop.Load(path, import: !bundled));
+        // Only uploads get the import cap; stored portraits and bundled defaults are app-folder originals.
+        using var source = await Task.Run(() => Crop.Load(path, import: seed == CropSeed.Upload));
         using var mask = await Task.Run(() => IconMask.Load(current.Kind));
 
-        var initial = bundled ? Framing.FromCrop(source, current) : Framing.Centered;
+        // Bundled seeds open on the slot's recorded default crop (none on kind slots: FromCrop
+        // returns Centered there); uploads and full images start centered.
+        var initial = seed == CropSeed.Bundled ? Framing.FromCrop(source, current) : Framing.Centered;
         var session = NewCropSession(source, mask, current, initial);
         session.CanApplyToAll = SlotsFor(owner, current.Kind).Skip(1).Any();
         var otherKinds = OtherKindsOf(owner, current.Kind);
 
         if (await ShowCrop(session, Path.GetFileName(path), current, otherKinds, L("cropAndFocus")))
-            await SaveCrop(session, path, current, owner, expected, keepSource: !bundled);
+            await SaveCrop(session, path, current, owner, expected);
     }
 
     // Reopens the stored original of the active custom icon with the framing it was saved with.
@@ -66,7 +78,7 @@ internal sealed partial class EditorWindow
         }
     }
 
-    private async Task SaveCrop(CropSession session, string path, Slot current, Agent owner, string? expected, bool keepSource)
+    private async Task SaveCrop(CropSession session, string path, Slot current, Agent owner, string? expected)
     {
         var target = RequireWorkspace();
         var targets = session.ApplyToAll.IsChecked == true ? SlotsFor(owner, current.Kind).ToArray() : [current];
@@ -82,9 +94,10 @@ internal sealed partial class EditorWindow
 
         var name = ImportedArtworkName(path);
 
-        var upload = keepSource
-            ? new CropUpload(await ReadCroppedSource(path), session.Framing, session.AllowPartial)
-            : null;
+        // Every seed keeps its source: uploads always did; the full image and the bundled copy now
+        // do too, so any adjustment of a default is re-croppable. ReadCroppedSource re-checks the
+        // 40 MB cap at save time (the file may have been swapped after the dialog opened).
+        var upload = new CropUpload(await ReadCroppedSource(path), session.Framing, session.AllowPartial);
 
         await Task.Run(() =>
         {

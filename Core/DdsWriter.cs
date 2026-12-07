@@ -80,9 +80,12 @@ internal static class DdsWriter
         using var bitmap = Decode(png);
 
         var info = FormatInfo(format);
+        // Balanced is the library's own default; Fast ("low quality, especially bad with
+        // gradients") was the visible blemish on the small shape textures. BestQuality is too
+        // slow to run inside every save. Single-mip stays: the DX10 header contract is frozen.
         var encoder = new BcEncoder(info.Compression);
         encoder.OutputOptions.GenerateMipMaps = false;
-        encoder.OutputOptions.Quality = CompressionQuality.Fast;
+        encoder.OutputOptions.Quality = CompressionQuality.Balanced;
         var payload = encoder.EncodeToRawBytes(bitmap.GetPixelSpan(), bitmap.Width, bitmap.Height, PixelFormat.Rgba32, 0, out _, out _);
 
         var dds = new byte[DdsHeader.Dx10HeaderLength + payload.Length];

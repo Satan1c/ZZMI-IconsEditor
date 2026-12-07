@@ -15,6 +15,40 @@ internal static class TestImages
         return data.ToArray();
     }
 
+    /// <summary>A PNG whose top half is white and bottom half black, so a vertical flip is detectable.</summary>
+    internal static byte[] TopWhiteBottomBlackPng(int size)
+    {
+        using var bitmap = new SKBitmap(size, size, SKColorType.Rgba8888, SKAlphaType.Opaque);
+        using (var canvas = new SKCanvas(bitmap))
+        {
+            using var white = new SKPaint { Color = SKColors.White };
+            using var black = new SKPaint { Color = SKColors.Black };
+            canvas.DrawRect(0, 0, size, size / 2f, white);
+            canvas.DrawRect(0, size / 2f, size, size - size / 2f, black);
+        }
+
+        using var data = bitmap.Encode(SKEncodedImageFormat.Png, 100);
+        return data.ToArray();
+    }
+
+    /// <summary>The same image vertically flipped, mirroring how a stored game-orientation texture looks.</summary>
+    internal static byte[] FlipVertical(byte[] png)
+    {
+        using var source = SKBitmap.Decode(png);
+        using var flipped = new SKBitmap(source.Width, source.Height, SKColorType.Rgba8888, SKAlphaType.Opaque);
+        using (var canvas = new SKCanvas(flipped))
+        {
+            // Mirror about the horizontal mid-line: y' = height - y.
+            canvas.Translate(0, source.Height);
+            canvas.Scale(1, -1);
+            canvas.DrawImage(SKImage.FromBitmap(source), new SKRect(0, 0, source.Width, source.Height),
+                new SKSamplingOptions(SKFilterMode.Nearest, SKMipmapMode.None));
+        }
+
+        using var data = flipped.Encode(SKEncodedImageFormat.Png, 100);
+        return data.ToArray();
+    }
+
     /// <summary>A JPEG whose left half is red and right half blue, tagged with the given EXIF orientation.</summary>
     internal static byte[] TwoToneJpeg(int width, int height, ushort orientation)
     {

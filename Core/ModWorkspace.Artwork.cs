@@ -73,7 +73,10 @@ internal sealed partial class ModWorkspace
             try
             {
                 var edit = LoadArtwork(slot);
-                Activate(edit, Bundled, DefaultBytes(slot));
+                if (slot.HasArtworkSource)
+                    Activate(edit, Bundled, DefaultBytes(slot));
+                else
+                    Unconfigure(edit);
                 WriteCatalog(edit);
                 edits.Add(edit);
                 restored++;
@@ -144,7 +147,9 @@ internal sealed partial class ModWorkspace
     private byte[] ReadArtwork(ArtworkEdit edit, string id)
     {
         if (id == Bundled)
-            return DefaultBytes(edit.Slot);
+            return edit.Slot.HasArtworkSource
+                ? DefaultBytes(edit.Slot)
+                : throw ModMessages.BundledArtworkMissing();
 
         var variant = FindVariant(edit.Catalog, id);
         var path = ArtworkPath(edit, variant.Id);
@@ -169,6 +174,22 @@ internal sealed partial class ModWorkspace
         ValidateTexture(edit.Slot, bytes);
         edit.Catalog = edit.Catalog with { Active = id };
         edit.ActivePng = bytes;
+    }
+
+    // A kind slot has no bundled default, so resetting it removes every variant and returns it to the
+    // unconfigured state the kind tabs show: Active = Bundled with an empty variant list, and the
+    // encoded texture dropped so no live icon remains. Same shape as deleting the last artwork.
+    private void Unconfigure(ArtworkEdit edit)
+    {
+        foreach (var variant in edit.Catalog.Variants)
+            DropSource(edit, variant);
+
+        foreach (var variant in edit.Catalog.Variants)
+            edit.Updates[ArtworkPath(edit, variant.Id)] = null;
+
+        edit.Catalog = edit.Catalog with { Active = Bundled, Variants = [] };
+        edit.ActivePng = null;
+        edit.Updates[TexturePath(edit.Slot)] = null;
     }
 
     // Block compression dominates a batch, so the edits are encoded in parallel before one journaled write.

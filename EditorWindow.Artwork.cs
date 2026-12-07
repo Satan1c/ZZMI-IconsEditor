@@ -12,6 +12,11 @@ internal sealed partial class EditorWindow
     private const string PreviousArtwork = ModWorkspace.PreviousVariant;
     private const string ParkedArtwork = ModWorkspace.ParkedVariant;
 
+    // The stored menu texture is already in game orientation, so the seed renders it without flipping
+    // it again. SeedArtworkTests reads this same constant, so an accidental change fails the suite
+    // instead of silently inverting every seeded icon.
+    internal const bool SeedGameOrientation = false;
+
     // Every change passes the id it saw as active, so Core rejects it if the catalog changed meanwhile.
     private string? ExpectedIcon => editorData?.Active?.Id;
 
@@ -46,25 +51,31 @@ internal sealed partial class EditorWindow
 
     public Task AddIcon(Slot item) => RunWithFile(L("importImage"),
         FileType("imageFileType", "*.png", "*.jpg", "*.jpeg", "*.webp"),
-        path => EditCrop(item, agent ?? throw ModMessages.UnknownAgent(), path, bundled: false));
+        path => EditCrop(item, agent ?? throw ModMessages.UnknownAgent(), path, CropSeed.Upload));
 
-    public Task LoadFullImage(Agent owner, Slot item, string path) => Run(() => EditCrop(item, owner, path, bundled: true));
+    public Task LoadFullImage(Agent owner, Slot item, string path) => Run(() => EditCrop(item, owner, path, CropSeed.FullImage));
 
     public Task ResetCharacter(Agent owner) => Restore(SlotsFor(owner).ToArray(), all: false);
 
-    // Seeds an unconfigured kind slot from the character's library-card menu art: centered framing,
-    // the kind's own mask at the kind's dimensions, saved as a new custom variant. No stored source
-    // is kept — the menu artwork is already on disk — so re-cropping stays available only after a
-    // real upload, exactly as before this action existed.
+    // Seeds an unconfigured kind slot, preferring the agent's full portrait when it exists (the
+    // uncropped original keeps the most detail) and falling back to the live menu-card texture.
+    // Centered framing, the kind's own mask at the kind's dimensions, saved as a new custom
+    // variant. No stored source is kept — seeds are one-shot by design; uploads and the
+    // adjust-a-copy path are the re-croppable ones.
     public Task SeedFromMenuArt(Agent owner, Slot target) => Run(async () =>
     {
         var current = RequireWorkspace();
-        var source = CardImage(current, RequireSwitches(), owner) ?? throw ModMessages.NoSlots();
+        var source = current.PreferredKindSource(target)
+            ?? CardImage(current, RequireSwitches(), owner)
+            ?? throw ModMessages.NoSlots();
         var png = await Task.Run(() =>
         {
             using var bitmap = Crop.Load(source);
             using var mask = IconMask.Load(target.Kind);
-            return Crop.Render(bitmap, mask, target.Width, target.Height, Framing.Centered, gameOrientation: true);
+            // Both stored sources are already in game orientation, so Render must not flip them
+            // again; the cubic pre-scale keeps the large downscale free of aliasing.
+            using var scaled = Crop.PreScale(bitmap, target.Width, target.Height);
+            return Crop.Render(scaled, mask, target.Width, target.Height, Framing.Centered, gameOrientation: SeedGameOrientation);
         });
         await Task.Run(() => current.SaveArtwork(
             target, png, ExpectedIcon, n => text.Format("customArtworkName", ("number", n)), asNew: true));
@@ -96,7 +107,7 @@ internal sealed partial class EditorWindow
         target.AddHandler(DragDrop.DropEvent, async (_, e) =>
         {
             if (slot is { } item && !busy && e.DataTransfer.TryGetFiles()?.FirstOrDefault()?.TryGetLocalPath() is { } path)
-                await Run(() => EditCrop(item, agent ?? throw ModMessages.UnknownAgent(), path, bundled: false));
+                await Run(() => EditCrop(item, agent ?? throw ModMessages.UnknownAgent(), path, CropSeed.Upload));
         });
     }
 }

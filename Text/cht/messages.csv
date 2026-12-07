@@ -45,6 +45,7 @@ deleteArtworkLabel,刪除 {name}
 confirmDeleteArtwork,要從此皮膚刪除「{name}」嗎？
 confirmDeleteActiveArtwork,要從此皮膚刪除「{name}」嗎？此皮膚會切換到內建圖片。
 bundledArtwork,內建圖片
+bundledArtworkMissing,此圖示沒有可還原的內建預設圖。
 editedArtwork,已編輯圖片
 character.anby,安比
 character.anton,安東
@@ -220,7 +221,8 @@ back,返回
 skinsHeading,皮膚
 iconsHeading,圖示
 editCrop,編輯裁切
-editCropBundledTip,請選擇自訂圖示以編輯其裁切。內建圖片沒有上傳的原圖。
+adjustCopy,調整 {slot} 的複本
+editCropBundledTip,在內建預設圖示的複本上開啟裁切對話方塊；內建檔案本身永不變更。
 editCropNoSourceTip,此圖示沒有儲存原圖，因此無法重新裁切。來自 zip 匯入或舊版本的圖示沒有原圖。
 zipSelectAll,全選
 zipSelectNone,全不選

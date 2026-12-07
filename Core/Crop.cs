@@ -154,6 +154,21 @@ internal static class Crop
         return Encode(output);
     }
 
+    // The seed downscale is deliberate and large (a 1024 px menu card to a 128-256 px icon), so the
+    // source is pre-scaled with the cubic sampler the legacy "High" filter quality maps to; Render's
+    // own draw then works near 1:1 and its plain linear sampling no longer aliases.
+    internal static SKBitmap PreScale(SKBitmap source, int width, int height)
+    {
+        var scale = Math.Min(1.0, Math.Min((double)width / source.Width, (double)height / source.Height));
+        if (scale >= 1)
+            return source;
+
+        return source.Resize(new SKSizeI(
+            Math.Max(1, (int)Math.Round(source.Width * scale)),
+            Math.Max(1, (int)Math.Round(source.Height * scale))), new SKSamplingOptions(SKCubicResampler.Mitchell))
+            ?? source;
+    }
+
     // A null mask (the rectangle kind) keeps the full frame: no cut-out is applied.
     public static byte[] Render(
         SKBitmap source, SKBitmap? mask, int width, int height, Framing framing, bool gameOrientation, bool partial = false)

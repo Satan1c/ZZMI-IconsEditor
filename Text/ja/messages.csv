@@ -45,6 +45,7 @@ deleteArtworkLabel,{name} を削除
 confirmDeleteArtwork,このスキンから「{name}」を削除しますか？
 confirmDeleteActiveArtwork,このスキンから「{name}」を削除しますか？このスキンは同梱画像に戻ります。
 bundledArtwork,同梱画像
+bundledArtworkMissing,このアイコンには復元する同梱のデフォルトがありません。
 editedArtwork,編集済み
 character.anby,アンビー・デマラ
 character.anton,アンドー・イワノフ
@@ -220,7 +221,8 @@ back,戻る
 skinsHeading,スキン
 iconsHeading,アイコン
 editCrop,トリミングを編集
-editCropBundledTip,カスタムアイコンを選択すると、そのトリミングを編集できます。付属アートにはアップロード画像がありません。
+adjustCopy,{slot} のコピーを調整
+editCropBundledTip,付属のデフォルトのコピーでトリミングダイアログを開きます。付属ファイル自体は変更されません。
 editCropNoSourceTip,このアイコンには元画像が保存されていないため、再トリミングできません。zip インポートや旧バージョンのアイコンには元画像がありません。
 zipSelectAll,すべて選択
 zipSelectNone,選択を解除
