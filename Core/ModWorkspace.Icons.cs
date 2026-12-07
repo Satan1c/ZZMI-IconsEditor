@@ -11,10 +11,14 @@ internal sealed partial class ModWorkspace
         var edit = LoadArtwork(KnownSlot(slot));
         var active = edit.Catalog.Active;
 
-        var bundled = new IconChoice(Bundled, null, true, active == Bundled, GetDefaultTexture(edit.Slot));
-        var custom = edit.Catalog.Variants.Select(variant => CustomChoice(edit, variant, active));
+        // A kind slot with no bundled default lists only its custom variants; the UI shows the
+        // unconfigured caption while the list is empty.
+        var bundled = edit.Slot.HasArtworkSource
+            ? new IconChoice(Bundled, null, true, active == Bundled, GetDefaultTexture(edit.Slot))
+            : null;
+        var custom = edit.Catalog.Variants.Select(variant => CustomChoice(edit, variant, active)).ToArray();
 
-        return [bundled, .. custom];
+        return bundled is null ? custom : [bundled, .. custom];
     }
 
     private IconChoice CustomChoice(ArtworkEdit edit, ArtworkVariant variant, string active)

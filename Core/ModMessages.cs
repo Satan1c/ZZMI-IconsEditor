@@ -16,6 +16,9 @@ internal static class ModMessages
     internal static ModException DuplicateDefaultSlot(string slot) =>
         new("duplicateDefaultSlot", $"Duplicate default icon slot: {slot}", ("slot", slot));
 
+    internal static ModException NoSlots() =>
+        new("noSlots", "This character has no selectable icons.");
+
     internal static ModException CropSourceMissing() =>
         new("cropSourceMissing", "This artwork has no stored source image to re-crop.");
 

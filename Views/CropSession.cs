@@ -22,7 +22,7 @@ internal sealed class CropSession
     private const int OutlineThickness = 2;
 
     private readonly SKBitmap source;
-    private readonly SKBitmap mask;
+    private readonly SKBitmap? mask;
     private readonly Framing initial;
     private readonly Func<string, string> label;
     private readonly Action<Exception> onError;
@@ -34,7 +34,7 @@ internal sealed class CropSession
     private bool closed;
 
     public CropSession(
-        SKBitmap source, SKBitmap mask, Slot slot, Framing initial, TextBlock note,
+        SKBitmap source, SKBitmap? mask, Slot slot, Framing initial, TextBlock note,
         Func<string, string> label, Action<Exception> onError)
     {
         this.source = source;

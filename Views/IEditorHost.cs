@@ -19,6 +19,7 @@ internal interface IEditorHost
     Task OpenCharacter(Agent agent);
     Task ShowLibrary();
     Task SelectSlot(Slot slot);
+    Task SelectKind(Agent agent, IconKind kind);
 
     Task SetCategory(bool enabled);
     Task SetCharacter(Agent agent, bool enabled);

@@ -15,11 +15,11 @@ internal sealed partial class EditorWindow
     {
         var expected = ExpectedIcon;
         using var source = await Task.Run(() => Crop.Load(path, import: !bundled));
-        using var mask = await Task.Run(IconMask.Load);
+        using var mask = await Task.Run(() => IconMask.Load(current.Kind));
 
         var initial = bundled ? Framing.FromCrop(source, current) : Framing.Centered;
         var session = NewCropSession(source, mask, current, initial);
-        session.CanApplyToAll = SlotsFor(owner).Skip(1).Any();
+        session.CanApplyToAll = SlotsFor(owner, current.Kind).Skip(1).Any();
 
         if (await ShowCrop(session, Path.GetFileName(path), current, L("cropAndFocus")))
             await SaveCrop(session, path, current, owner, expected, keepSource: !bundled);
@@ -28,14 +28,14 @@ internal sealed partial class EditorWindow
     // Reopens the stored original of the active custom icon with the framing it was saved with.
     public Task RecropIcon(Slot current) => Run(async () =>
     {
-        var choice = RequireEditorData().Active;
+        var choice = RequireEditorData().Active ?? throw ModMessages.NoSlots();
         var crop = choice.Crop ?? throw ModMessages.CropSourceMissing();
         if (choice.SourcePath is not { } sourcePath)
             throw ModMessages.CropSourceMissing();
 
         var expected = ExpectedIcon;
         using var source = await Task.Run(() => Crop.Load(sourcePath));
-        using var mask = await Task.Run(IconMask.Load);
+        using var mask = await Task.Run(() => IconMask.Load(current.Kind));
 
         var session = NewCropSession(source, mask, current, crop.ToFraming());
         session.Partial.IsChecked = crop.Partial;
@@ -45,7 +45,7 @@ internal sealed partial class EditorWindow
             await SaveRecrop(session, current, choice, expected);
     });
 
-    private CropSession NewCropSession(SKBitmap source, SKBitmap mask, Slot current, Framing initial) =>
+    private CropSession NewCropSession(SKBitmap source, SKBitmap? mask, Slot current, Framing initial) =>
         new(source, mask, current, initial, Caption(""), key => L(key), ex => SetStatus(Describe(ex), error: true));
 
     private async Task<bool> ShowCrop(CropSession session, string caption, Slot current, string title)
@@ -67,7 +67,7 @@ internal sealed partial class EditorWindow
     private async Task SaveCrop(CropSession session, string path, Slot current, Agent owner, string? expected, bool keepSource)
     {
         var target = RequireWorkspace();
-        var targets = session.ApplyToAll.IsChecked == true ? SlotsFor(owner).ToArray() : [current];
+        var targets = session.ApplyToAll.IsChecked == true ? SlotsFor(owner, current.Kind).ToArray() : [current];
         var output = await session.RenderAsync(targets);
         var name = ImportedArtworkName(path);
 

@@ -8,17 +8,23 @@ internal sealed record LibraryData(string Summary, bool CategoryOn, IReadOnlyLis
 
 internal sealed record SkinEntry(Slot Slot, string Name, bool Broken, bool Enabled, string? ThumbPath);
 
-// One loaded character: its skins, and the icon choices of the selected skin (whose active one is previewed).
+// One loaded character: its skins for the selected kind, and the icon choices of the selected skin
+// (whose active one is previewed). Kinds lists the shapes this character actually has slots for.
 internal sealed record EditorData(
     Agent Agent,
     string Name,
     SwitchState State,
+    IconKind Kind,
+    IReadOnlyList<IconKind> Kinds,
     IReadOnlyList<SkinEntry> Skins,
     Slot Selected,
     IReadOnlyList<IconChoice> Choices,
     string? FullImage)
 {
-    internal IconChoice Active => Choices.First(choice => choice.IsActive);
+    // Null while a kind slot is unconfigured (no choices at all); every reader null-checks.
+    internal IconChoice? Active => Choices.FirstOrDefault(choice => choice.IsActive) ?? Choices.FirstOrDefault();
+
+    internal bool Unconfigured => Choices.Count == 0;
 
     internal IEnumerable<string> ThumbPaths => Choices.Select(choice => choice.ImagePath)
         .Concat(Skins.Where(skin => skin.ThumbPath is not null).Select(skin => skin.ThumbPath!));

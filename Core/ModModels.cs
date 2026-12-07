@@ -18,19 +18,40 @@ internal sealed record Slot(
     string? Gender = null,
     string? LegacyAlias = null)
 {
+    // Not serialized (Slot is never a JSON payload; state files store slot KEYS as dictionary keys).
+    // Init-only, like the ModSwitches switch: discovery fills it after construction.
+    internal IconKind Kind { get; init; }
+
     internal bool IsNamed => Gender is not null;
 
-    internal string Key => IsNamed ? $"{AgentId}.{SkinId}" : Name;
+    // True when the slot has a bundled default PNG to fall back to; kind slots start without one.
+    internal bool HasArtworkSource => DefaultFile is not null;
 
-    internal string? LegacyName => IsNamed ? LegacyAlias : Name;
+    internal string Key => IsNamed
+        ? Kind == IconKind.Menu
+            ? $"{AgentId}.{SkinId}"
+            : $"{AgentId}.{SkinId}.{Kind.Suffix()}"
+        : Name;
 
-    private string IniSuffix => IsNamed ? $".{IniName(AgentId)}.{IniName(SkinId)}" : Name;
+    // Kind slots are never legacy: null makes every legacy path (LegacyMap, parked fallback, alias
+    // lookups) skip them with one guard each, all of which already test this property.
+    internal string? LegacyName => IsNamed && Kind == IconKind.Menu ? LegacyAlias : Kind == IconKind.Menu ? Name : null;
+
+    private string IniSuffix => IsNamed
+        ? Kind == IconKind.Menu
+            ? $".{IniName(AgentId)}.{IniName(SkinId)}"
+            : $".{IniName(AgentId)}.{IniName(SkinId)}.{Kind.IniSegment()}"
+        : Name;
 
     internal string Override => $"TextureOverride{IniSuffix}";
 
     internal string Resource => $"Resource{IniSuffix}";
 
-    internal string TextureFile => IsNamed ? $"{SkinId}.dds" : $"{Name}.dds";
+    internal string TextureFile => !IsNamed
+        ? $"{Name}.dds"
+        : Kind == IconKind.Menu
+            ? $"{SkinId}.dds"
+            : $"{SkinId}.{Kind.Suffix()}.dds";
 
     private static string IniName(string id) => string.Join('-', id.Split('-', StringSplitOptions.RemoveEmptyEntries)
         .Select(part => char.ToUpperInvariant(part[0]) + part[1..]));

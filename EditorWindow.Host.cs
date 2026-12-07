@@ -11,11 +11,12 @@ internal sealed partial class EditorWindow
         if (workspace is not { } current || switches is not { } state)
             throw ModMessages.NotAMod();
 
-        // A character without a selectable skin cannot be opened.
-        var slots = SlotsFor(item).ToArray();
+        var menuSlots = current.Slots.Where(candidate => candidate.AgentId == item.Id && candidate.Kind == IconKind.Menu).ToArray();
+        kind = KindsOf(current, item).First();
         agent = item;
-        slot = slots.FirstOrDefault(candidate => state.Slots.GetValueOrDefault(candidate.Key, true))
-            ?? throw new ModException("noSlots", "This character has no selectable icons.");
+        slot = menuSlots.FirstOrDefault(candidate => state.Slots.GetValueOrDefault(candidate.Key, true))
+            ?? menuSlots.FirstOrDefault()
+            ?? throw ModMessages.NoSlots();
         return Task.CompletedTask;
     });
 
@@ -29,6 +30,14 @@ internal sealed partial class EditorWindow
     public Task SelectSlot(Slot item) => Run(() =>
     {
         slot = item;
+        return Task.CompletedTask;
+    });
+
+    public Task SelectKind(Agent item, IconKind selected) => Run(() =>
+    {
+        kind = selected;
+        slot = SlotsFor(item, selected).FirstOrDefault(candidate => switches?.Slots.GetValueOrDefault(candidate.Key, true) ?? true)
+            ?? SlotsFor(item, selected).FirstOrDefault();
         return Task.CompletedTask;
     });
 
@@ -58,10 +67,10 @@ internal sealed partial class EditorWindow
         return new LibraryData(summary, ModWorkspace.CategoryState(state) == SwitchState.On, entries);
     }
 
-    // The first enabled skin, as the game shows it; otherwise the first one.
+    // The first enabled menu skin, as the game shows it; otherwise the first menu one.
     private static string? CardImage(ModWorkspace current, ModSwitches state, Agent item)
     {
-        var slots = current.Slots.Where(candidate => candidate.AgentId == item.Id).ToArray();
+        var slots = current.Slots.Where(candidate => candidate.AgentId == item.Id && candidate.Kind == IconKind.Menu).ToArray();
         var shown = slots.FirstOrDefault(candidate => state.Slots.GetValueOrDefault(candidate.Key, true)) ?? slots.FirstOrDefault();
         return shown is null ? null : current.GetLiveTexture(shown);
     }
@@ -73,14 +82,26 @@ internal sealed partial class EditorWindow
         var broken = current.MigrationIssues.Select(issue => issue.Slot.Key).ToHashSet();
         var names = SlotsFor(owner).ToDictionary(item => item.Key, SlotName);
         var name = AgentName(owner);
+        var kinds = KindsOf(current, owner);
 
         return await Task.Run(() =>
         {
-            var skins = current.Slots.Where(item => item.AgentId == owner.Id).Select(item => new SkinEntry(item, names[item.Key], broken.Contains(item.Key),
-                state.Slots.GetValueOrDefault(item.Key, true), current.GetLiveTexture(item))).ToArray();
-            return new EditorData(owner, name, current.CharacterState(state, owner), skins, selected,
+            var skins = current.Slots
+                .Where(item => item.AgentId == owner.Id && item.Kind == selected.Kind)
+                .Select(item => new SkinEntry(item, names[item.Key], broken.Contains(item.Key),
+                    state.Slots.GetValueOrDefault(item.Key, true), current.TryGetLiveTexture(item)))
+                .ToArray();
+            return new EditorData(owner, name, current.CharacterState(state, owner), selected.Kind, kinds, skins, selected,
                 current.GetIconChoices(selected), current.GetFullImage(owner));
         });
+    }
+
+    // Kinds the character actually has slots for, menu first.
+    private static IReadOnlyList<IconKind> KindsOf(ModWorkspace current, Agent owner)
+    {
+        static int Rank(IconKind kind) => kind switch { IconKind.Menu => 0, IconKind.Circle => 1, _ => 2 };
+
+        return [.. current.Slots.Where(slot => slot.AgentId == owner.Id).Select(slot => slot.Kind).Distinct().OrderBy(Rank)];
     }
 
     // Host actions may run before the first open; a ModException keeps that failure inside the localization pipeline.

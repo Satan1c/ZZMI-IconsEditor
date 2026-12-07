@@ -22,7 +22,10 @@ internal sealed partial class EditorWindow
 
         (workspace, switches, ddsFormat) = await OpenWorkspace(AppPaths.DataRoot);
         agent = workspace.Agents.FirstOrDefault(item => item.Id == agentId);
-        slot = agent is null ? null : SlotsFor(agent).FirstOrDefault(item => item.Key == key) ?? SlotsFor(agent).FirstOrDefault();
+        slot = agent is null ? null
+            : SlotsFor(agent).FirstOrDefault(item => item.Kind == kind && item.Key == key)
+              ?? SlotsFor(agent).FirstOrDefault(item => item.Kind == kind)
+              ?? SlotsFor(agent).FirstOrDefault();
 
         ShowWorkspaceStatus(opened: opening);
     });

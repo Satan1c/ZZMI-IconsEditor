@@ -19,8 +19,9 @@ internal sealed class SlotTable
             .GroupBy(slot => slot.Key, StringComparer.OrdinalIgnoreCase)
             .Select(ResolveDefault)
             .ToDictionary(slot => slot.Key, StringComparer.OrdinalIgnoreCase);
-        var numbered = LegacyDefaults.Discover(files, legacy, namedSlots).ToArray();
-        var slots = namedSlots.Values.Concat(numbered.Select(item => item.Slot))
+        var withKinds = AttachKindSlots(namedSlots);
+        var numbered = LegacyDefaults.Discover(files, legacy, withKinds).ToArray();
+        var slots = withKinds.Values.Concat(numbered.Select(item => item.Slot))
             .OrderBy(slot => slot.Key, StringComparer.Ordinal).ToArray();
 
         if (slots.Length == 0)
@@ -31,6 +32,35 @@ internal sealed class SlotTable
 
         var agents = slots.GroupBy(slot => slot.AgentId, StringComparer.OrdinalIgnoreCase).Select(ToAgent).ToArray();
         return new SlotTable(agents, slots, [.. numbered.Where(item => item.IsFlat).Select(item => item.Slot)]);
+    }
+
+    // Kind slots are derived from the embedded roster and join a discovered named slot by (agent, skin);
+    // roster rows for unknown characters or skins are inert. Kind slots are never flat and never legacy-aliased,
+    // and their distinct derivations keep the duplicate checks above passing.
+    private static Dictionary<string, Slot> AttachKindSlots(Dictionary<string, Slot> named)
+    {
+        var result = new Dictionary<string, Slot>(named, StringComparer.OrdinalIgnoreCase);
+        foreach (var row in ShapeDefaults.Load())
+        {
+            var menuKey = row.AgentId + "." + row.SkinId;
+            if (!named.TryGetValue(menuKey, out var menu))
+                continue;
+
+            var kindKey = menu.Key + "." + row.Kind.Suffix();
+            var duplicate = result.Values.FirstOrDefault(slot =>
+                slot.AgentId == row.AgentId && slot.SkinId == row.SkinId && slot.Kind == row.Kind);
+            if (duplicate is not null)
+                throw new ModException("conflictingDefaultSlot", $"Conflicting default icon slot: {duplicate.Key}",
+                    ("slot", duplicate.Key));
+
+            result[kindKey] = new Slot(kindKey, row.Hash, row.AgentId, row.SkinId, row.Width, row.Height,
+                null, null, menu.Gender)
+            {
+                Kind = row.Kind
+            };
+        }
+
+        return result;
     }
 
     private static Slot ResolveDefault(IGrouping<string, Slot> group)
@@ -57,12 +87,15 @@ internal sealed class SlotTable
             throw ModMessages.DuplicateDefaultSlot(duplicate.Key);
     }
 
+    // One slot per skin per kind: kind slots multiply every skin, so the uniqueness invariant counts within a kind.
     private static Agent ToAgent(IGrouping<string, Slot> group)
     {
         var gender = group.First().Gender!;
-        var skins = group.Select(slot => slot.SkinId).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.Ordinal).ToArray();
+        var skins = group.Where(slot => slot.Kind == IconKind.Menu)
+            .Select(slot => slot.SkinId).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.Ordinal).ToArray();
 
-        if (group.Any(slot => slot.AgentId != group.Key || slot.Gender != gender) || group.Count() != skins.Length)
+        if (group.Any(slot => slot.AgentId != group.Key || slot.Gender != gender)
+            || group.Count(slot => slot.Kind == IconKind.Menu) != skins.Length)
             throw new ModException("conflictingDefaultIcons", $"Conflicting default icons for character: {group.Key}",
                 ("agent", group.Key));
 

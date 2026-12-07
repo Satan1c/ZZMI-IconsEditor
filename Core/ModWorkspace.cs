@@ -62,6 +62,17 @@ internal sealed partial class ModWorkspace
         return edit.Catalog.Active == Bundled ? GetDefaultTexture(slot) : ArtworkPath(edit, edit.Catalog.Active);
     }
 
+    // Null until the user adds the first artwork to a kind slot: there is no bundled default to fall back to.
+    // TryGetLiveTexture holds no lock; a per-card lock retry would freeze the window.
+    internal string? TryGetLiveTexture(Slot slot)
+    {
+        var edit = LoadArtwork(KnownSlot(slot));
+        if (edit.Catalog.Active == Bundled)
+            return edit.Slot.HasArtworkSource ? GetDefaultTexture(slot) : null;
+
+        return ArtworkPath(edit, edit.Catalog.Active);
+    }
+
     internal string GetDefaultTexture(Slot slot)
     {
         var actual = KnownSlot(slot);

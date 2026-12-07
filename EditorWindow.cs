@@ -25,6 +25,7 @@ internal sealed partial class EditorWindow : Window, IEditorHost
     private ModSwitches? switches;
     private Agent? agent;
     private Slot? slot;
+    private IconKind kind = IconKind.Menu;
     private EditorData? editorData;
     private LibraryView? library;
     private CharacterEditorView? editor;
@@ -74,6 +75,9 @@ internal sealed partial class EditorWindow : Window, IEditorHost
     private string SlotName(Slot item) => PortraitLabels.SkinNames(item.SkinId, key => [L(key)]).First();
 
     private IEnumerable<Slot> SlotsFor(Agent item) => RequireWorkspace().Slots.Where(candidate => candidate.AgentId == item.Id);
+
+    private IEnumerable<Slot> SlotsFor(Agent item, IconKind kind) =>
+        RequireWorkspace().Slots.Where(candidate => candidate.AgentId == item.Id && candidate.Kind == kind);
 
     private void Build()
     {

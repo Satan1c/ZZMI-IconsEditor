@@ -154,21 +154,25 @@ internal static class Crop
         return Encode(output);
     }
 
+    // A null mask (the rectangle kind) keeps the full frame: no cut-out is applied.
     public static byte[] Render(
-        SKBitmap source, SKBitmap mask, int width, int height, Framing framing, bool gameOrientation, bool partial = false)
+        SKBitmap source, SKBitmap? mask, int width, int height, Framing framing, bool gameOrientation, bool partial = false)
     {
         using var output = new SKBitmap(width, height, SKColorType.Rgba8888, SKAlphaType.Premul);
         using var canvas = new SKCanvas(output);
         using var destinationIn = new SKPaint { BlendMode = SKBlendMode.DstIn };
         using var sourceImage = SKImage.FromBitmap(source);
-        using var maskImage = SKImage.FromBitmap(mask);
         canvas.Clear(SKColors.Transparent);
 
         if (gameOrientation)
             canvas.Scale(1, -1, 0, height / 2f);
 
         canvas.DrawImage(sourceImage, framing.Place(source.Width, source.Height, width, height, partial), Sampling);
-        canvas.DrawImage(maskImage, new SKRect(0, 0, width, height), Sampling, destinationIn);
+        if (mask is not null)
+        {
+            using var maskImage = SKImage.FromBitmap(mask);
+            canvas.DrawImage(maskImage, new SKRect(0, 0, width, height), Sampling, destinationIn);
+        }
 
         return Encode(output);
     }

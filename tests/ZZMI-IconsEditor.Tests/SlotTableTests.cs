@@ -25,7 +25,7 @@ public sealed class SlotTableTests : IDisposable
         Assert.Equal("female", agent.Gender);
         Assert.Equal(new[] { "default", "skin1" }, agent.Skins.Select(skin => skin.Id).Order());
 
-        var first = Assert.Single(workspace.Slots, slot => slot.SkinId == "default");
+        var first = Assert.Single(workspace.Slots.Where(slot => slot.Kind == IconKind.Menu), slot => slot.SkinId == "default");
         Assert.Equal((32, 32), (first.Width, first.Height));
         Assert.Equal("alice.default", first.Key);
         Assert.Equal(new[] { 1, 2, 31, 32 }, first.DefaultSourceCrop);
@@ -42,7 +42,7 @@ public sealed class SlotTableTests : IDisposable
         workspace.SetSlot(first, false);
         var reopened = ModWorkspace.Open(_directory);
 
-        Assert.Equal(2, reopened.Slots.Count);
+        Assert.Equal(6, reopened.Slots.Count);
         Assert.False(reopened.GetSwitches().Slots[first.Key]);
         Assert.DoesNotContain("7bf57b2b", File.ReadAllText(Path.Combine(_directory, "Icons.ini")));
     }
@@ -79,7 +79,7 @@ public sealed class SlotTableTests : IDisposable
         workspace.SetSlot(workspace.Slots.Single(slot => slot.SkinId == "extra"), false);
 
         File.Delete(secondPath);
-        Assert.Single(ModWorkspace.Open(_directory).Slots);
+        Assert.Equal(3, ModWorkspace.Open(_directory).Slots.Count);
 
         WriteDefault(second, 32);
         var replacement = TestImages.SolidPng(32, SKColors.Red);
@@ -111,7 +111,8 @@ public sealed class SlotTableTests : IDisposable
 
         var workspace = ModWorkspace.Open(_directory);
 
-        var slot = Assert.Single(workspace.Slots);
+        Assert.Equal(3, workspace.Slots.Count);
+        var slot = workspace.Slots.Single(item => item.Key == "anby.default");
         var actual = workspace.GetDefaultTexture(slot);
         Assert.EndsWith(Path.Combine("female", "anby", "default", Path.GetFileName(named)), actual, StringComparison.Ordinal);
         Assert.Equal(TestImages.SolidPng(32, SKColors.Green), File.ReadAllBytes(actual));
@@ -140,7 +141,7 @@ public sealed class SlotTableTests : IDisposable
             """{"schema_version":11,"slots":{"CI_Icon_001":false}}""");
 
         var workspace = ModWorkspace.Open(_directory);
-        var slot = Assert.Single(workspace.Slots);
+        var slot = workspace.Slots.Single(item => item.Key == "anby.default");
 
         Assert.Equal("anby.default", slot.Key);
         Assert.False(workspace.GetSwitches().Slots[slot.Key]);
