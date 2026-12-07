@@ -31,6 +31,7 @@ internal interface IEditorHost
     Task DeleteIcon(Slot slot, IconChoice choice);
     Task RestoreBundled(Slot slot);
     Task RecropIcon(Slot slot);
+    Task AdjustCopy(Slot slot);
     Task SeedFromMenuArt(Agent owner, Slot slot);
     Task LoadFullImage(Agent owner, Slot slot, string path);
     Task ResetCharacter(Agent agent);

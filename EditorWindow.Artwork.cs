@@ -55,6 +55,18 @@ internal sealed partial class EditorWindow
 
     public Task LoadFullImage(Agent owner, Slot item, string path) => Run(() => EditCrop(item, owner, path, CropSeed.FullImage));
 
+    // Bundled defaults are read-only, so this opens the crop dialog on a copy: the agent's full
+    // portrait when one exists, otherwise the bundled default for this slot. The save (via
+    // EditCrop) stores the seed as the new variant's source, making the copy re-croppable.
+    public Task AdjustCopy(Slot item) => Run(async () =>
+    {
+        var current = RequireWorkspace();
+        var seed = current.PreferredKindSource(item)
+            ?? (item.HasArtworkSource ? current.GetDefaultTexture(item) : null)
+            ?? throw ModMessages.NoSlots();
+        await EditCrop(item, agent ?? throw ModMessages.UnknownAgent(), seed, CropSeed.Bundled);
+    });
+
     public Task ResetCharacter(Agent owner) => Restore(SlotsFor(owner).ToArray(), all: false);
 
     // Seeds an unconfigured kind slot, preferring the agent's full portrait when it exists (the

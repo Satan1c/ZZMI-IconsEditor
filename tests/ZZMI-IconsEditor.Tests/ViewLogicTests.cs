@@ -158,4 +158,27 @@ public sealed class ViewLogicTests : IDisposable
         Assert.False(Shows(null, []));
         Assert.False(Shows("menu.dds", [new IconChoice("c1", "Custom 1", false, true, "icons/x.png")]));
     }
+
+    [Fact]
+    public void The_edit_crop_button_becomes_adjust_a_copy_only_on_a_bundled_active_choice()
+    {
+        // Mirrors ShowEditCrop: bundled active -> "Adjust a copy" (always enabled; the host
+        // action resolves portrait-first, bundled fallback); custom active -> enabled only with a
+        // stored source; null active (unconfigured kind slot) -> disabled.
+        static bool IsAdjustMode(IconChoice? active) => active is { IsBundled: true };
+        static bool IsEnabled(IconChoice? active) =>
+            active is { IsBundled: true } || active?.SourcePath is not null;
+
+        var bundled = new IconChoice("bundled", null, true, true, "editor/defaults/x.png");
+        var custom = new IconChoice("c1", "Custom 1", false, true, "icons/x.png", "editor/sources/custom/c1.png");
+        var sourceless = new IconChoice("c2", "Custom 2", false, true, "icons/x.png");
+
+        Assert.True(IsAdjustMode(bundled));
+        Assert.True(IsEnabled(bundled));
+        Assert.False(IsAdjustMode(custom));
+        Assert.True(IsEnabled(custom));
+        Assert.False(IsEnabled(sourceless));
+        Assert.False(IsAdjustMode(null));
+        Assert.False(IsEnabled(null));
+    }
 }

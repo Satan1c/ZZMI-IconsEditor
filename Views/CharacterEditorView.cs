@@ -51,7 +51,12 @@ internal sealed class CharacterEditorView : Grid
         });
         editCrop = Ui.CommandButton(host.L("editCrop"), () =>
         {
-            if (data is { } current) host.RecropIcon(current.Selected);
+            if (data is not { } current)
+                return Task.CompletedTask;
+            if (current.Active is { IsBundled: true })
+                host.AdjustCopy(current.Selected);
+            else
+                host.RecropIcon(current.Selected);
             return Task.CompletedTask;
         });
         ToolTip.SetShowOnDisabled(editCrop, true);
@@ -98,7 +103,7 @@ internal sealed class CharacterEditorView : Grid
         // A kind slot has no bundled default, so there is nothing to restore it to.
         restore.IsEnabled = value.Active is { IsBundled: false } && !value.Unconfigured;
         fullImage.IsEnabled = value.FullImage is not null;
-        ShowEditCrop(value.Active);
+        ShowEditCrop(value);
         cropHint.Text = host.L(value.Unconfigured ? "kindUnconfigured" : HintKey(value.Kind));
         seedFromMenu.IsVisible = value.Unconfigured && value.MenuThumb is not null;
     }
@@ -110,11 +115,25 @@ internal sealed class CharacterEditorView : Grid
         _ => "iconAvatarHint"
     };
 
-    private void ShowEditCrop(IconChoice? active)
+    private void ShowEditCrop(EditorData value)
     {
+        var active = value.Active;
+        if (active is { IsBundled: true })
+        {
+            // The bundled default has no source of its own: the same button becomes "Adjust a
+            // copy", enabled when there is something to seed from (the full portrait; the bundled
+            // fallback needs neither, but a kind slot's bundled arm is unreachable when
+            // unconfigured — Active is null there and the button stays disabled below).
+            editCrop.Content = host.Text.Format("adjustCopy", ("slot", value.Selected.Name));
+            editCrop.IsEnabled = true;
+            ToolTip.SetTip(editCrop, null);
+            return;
+        }
+
+        editCrop.Content = host.L("editCrop");
         var enabled = active?.SourcePath is not null;
         editCrop.IsEnabled = enabled;
-        ToolTip.SetTip(editCrop, enabled ? null : host.L(active is { IsBundled: true } ? "editCropBundledTip" : "editCropNoSourceTip"));
+        ToolTip.SetTip(editCrop, enabled ? null : host.L("editCropNoSourceTip"));
     }
 
     private Grid Header()
