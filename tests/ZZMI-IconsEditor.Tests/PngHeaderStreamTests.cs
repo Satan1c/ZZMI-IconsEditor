@@ -46,6 +46,17 @@ public sealed class PngHeaderStreamTests : IDisposable
         Assert.Equal((64, 64), (width, height));
     }
 
+    [Fact]
+    public void A_header_declaring_a_negative_size_is_reported_raw_for_the_caller_to_reject()
+    {
+        var header = TestImages.SolidPng(64, SKColors.Red)[..24];
+        header[16] = 0xFF; // width 0xFF000040 as a signed int is negative
+
+        Assert.True(PngChunks.ReadHeader(header, out var width, out var height));
+        Assert.True(width < 0);
+        Assert.Equal(64, height);
+    }
+
     private string Write(string name, byte[] bytes)
     {
         var path = Path.Combine(_directory, name);

@@ -37,32 +37,48 @@ internal sealed class KindPreviews
         this.partial = partial;
         this.onError = onError;
 
+        LoadMasks(groups);
+
         foreach (var group in groups)
         {
-            masks[group.Kind] = IconMask.Load(group.Kind);
-
             var preview = new Image
             {
                 Width = PreviewWidth,
                 Height = (int)Math.Round((double)PreviewWidth * group.Slots[0].Height / group.Slots[0].Width),
                 Stretch = Stretch.Uniform
             };
-            var check = new CheckBox { Content = label(KindKey(group.Kind)) };
+            var check = new CheckBox { Content = label(group.Kind.LabelKey()) };
+            var row = new Row(group, check, preview);
             check.IsCheckedChanged += (_, _) =>
             {
                 if (check.IsChecked == true)
                     Draw();
                 else
-                    Clear(preview); // unchecking stops redrawing and clears the last frame
+                    Clear(row);
             };
 
-            rows.Add(new Row(group, check, preview));
+            rows.Add(row);
         }
 
         Surface = Ui.Vertical([.. rows.Select(row => Ui.Row(row.Check, row.Preview))]);
     }
 
     internal StackPanel Surface { get; }
+
+    // A later failing decode must not leak the masks already loaded, since no instance is returned to dispose them.
+    private void LoadMasks(IReadOnlyList<CropKindGroup> groups)
+    {
+        try
+        {
+            foreach (var group in groups)
+                masks[group.Kind] = IconMask.Load(group.Kind);
+        }
+        catch
+        {
+            DisposeMasks();
+            throw;
+        }
+    }
 
     internal IReadOnlyList<CropKindGroup> CheckedGroups() =>
         [.. rows.Where(row => row.Check.IsChecked == true).Select(row => row.Group)];
@@ -85,6 +101,11 @@ internal sealed class KindPreviews
             row.Bitmap = null;
         }
 
+        DisposeMasks();
+    }
+
+    private void DisposeMasks()
+    {
         foreach (var mask in masks.Values)
             mask?.Dispose();
     }
@@ -125,17 +146,13 @@ internal sealed class KindPreviews
         row.Bitmap = next;
     }
 
-    private static void Clear(Image preview)
+    // Releases the frame with the image: the bitmap would otherwise stay held until the dialog closes.
+    private static void Clear(Row row)
     {
-        preview.Source = null;
+        row.Preview.Source = null;
+        row.Bitmap?.Dispose();
+        row.Bitmap = null;
     }
-
-    private static string KindKey(IconKind kind) => kind switch
-    {
-        IconKind.Circle => "kindCircle",
-        IconKind.Rectangle => "kindRectangle",
-        _ => "kindMenu"
-    };
 
     private sealed class Row(CropKindGroup group, CheckBox check, Image preview)
     {

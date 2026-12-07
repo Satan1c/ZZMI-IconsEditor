@@ -7,21 +7,22 @@ internal enum IconKind { Menu, Circle, Rectangle }
 internal static class IconKindExtensions
 {
     // The roster CSV stores the shape as the literal column value; anything else is a broken roster.
-    internal static string RosterValue(this IconKind kind) => kind switch
+    internal static bool TryFromRosterValue(string value, out IconKind kind)
     {
-        IconKind.Circle => "circle",
-        IconKind.Rectangle => "rectangle",
-        _ => throw new ArgumentOutOfRangeException(nameof(kind))
-    };
+        kind = value switch
+        {
+            "circle" => IconKind.Circle,
+            "rectangle" => IconKind.Rectangle,
+            _ => IconKind.Menu
+        };
 
-    internal static IconKind FromRosterValue(string value) => value switch
-    {
-        "circle" => IconKind.Circle,
-        "rectangle" => IconKind.Rectangle,
-        _ => throw new ArgumentOutOfRangeException(nameof(value))
-    };
+        return kind != IconKind.Menu;
+    }
 
-    // The kind suffix in file/key positions (lowercase, matching the roster and the texture file name).
+    internal static IconKind FromRosterValue(string value) =>
+        TryFromRosterValue(value, out var kind) ? kind : throw new ArgumentOutOfRangeException(nameof(value));
+
+    // The kind suffix in file/key positions and the roster column (lowercase, matching the texture file name).
     internal static string Suffix(this IconKind kind) => kind switch
     {
         IconKind.Circle => "circle",
@@ -35,5 +36,13 @@ internal static class IconKindExtensions
         IconKind.Circle => "Circle",
         IconKind.Rectangle => "Rectangle",
         _ => throw new ArgumentOutOfRangeException(nameof(kind))
+    };
+
+    // The localization key of the shape's name; Menu is the implicit default.
+    internal static string LabelKey(this IconKind kind) => kind switch
+    {
+        IconKind.Circle => "kindCircle",
+        IconKind.Rectangle => "kindRectangle",
+        _ => "kindMenu"
     };
 }

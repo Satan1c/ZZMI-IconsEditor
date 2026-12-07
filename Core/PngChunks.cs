@@ -6,6 +6,9 @@ namespace ZZMI.IconsEditor.Core;
 internal static class PngChunks
 {
     private const int SignatureLength = 8;
+    private const int HeaderLength = 24;
+    private const int WidthOffset = 16;
+    private const int HeightOffset = 20;
     private const uint Gamma = 45455;
     private const int ChunkOverheadBytes = 12;
     private const uint CrcInitial = 0xFFFFFFFF;
@@ -13,28 +16,32 @@ internal static class PngChunks
 
     private static readonly uint[] CrcTable = BuildCrcTable();
 
+    private static ReadOnlySpan<byte> Signature => [137, 80, 78, 71, 13, 10, 26, 10];
+
+    private static ReadOnlySpan<byte> IhdrChunkStart => "\0\0\0\rIHDR"u8;
+
     // Reads the signature, the IHDR chunk and the width/height it declares; a caller decides what to do with a rejection.
     internal static bool ReadHeader(ReadOnlySpan<byte> png, out int width, out int height)
     {
         width = 0;
         height = 0;
-        if (png.Length < 24 || !png[..8].SequenceEqual((ReadOnlySpan<byte>)[137, 80, 78, 71, 13, 10, 26, 10])
-            || !png.Slice(8, 8).SequenceEqual("\0\0\0\rIHDR"u8))
+        if (png.Length < HeaderLength || !png[..SignatureLength].SequenceEqual(Signature)
+            || !png.Slice(SignatureLength, IhdrChunkStart.Length).SequenceEqual(IhdrChunkStart))
             return false;
 
-        width = BinaryPrimitives.ReadInt32BigEndian(png[16..20]);
-        height = BinaryPrimitives.ReadInt32BigEndian(png[20..24]);
+        width = BinaryPrimitives.ReadInt32BigEndian(png[WidthOffset..]);
+        height = BinaryPrimitives.ReadInt32BigEndian(png[HeightOffset..]);
         return true;
     }
 
-    // The 24-byte header straight from disk (the DefaultIcons pattern, extracted): a short file is
+    // The header straight from disk (the DefaultIcons pattern, extracted): a short file is
     // "no header", never a buffered whole-file read.
     internal static bool ReadHeaderFile(string path, out int width, out int height)
     {
         width = 0;
         height = 0;
         using var stream = File.OpenRead(path);
-        var header = new byte[24];
+        Span<byte> header = stackalloc byte[HeaderLength];
         return stream.ReadAtLeast(header, header.Length, throwOnEndOfStream: false) == header.Length
             && ReadHeader(header, out width, out height);
     }

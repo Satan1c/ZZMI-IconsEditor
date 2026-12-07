@@ -57,7 +57,7 @@ internal sealed partial class ModWorkspace
         var path = TexturePath(slot);
         // A kind slot's live texture carries the 2x render size, not the game reference dims: read
         // the actual PNG dimensions the DDS was encoded from, so a 2x texture is never flagged stale.
-        var (width, height) = LiveTextureDimensions(slot, slot.Width, slot.Height);
+        var (width, height) = LiveTextureDimensions(slot);
         if (!File.Exists(path) || !DdsWriter.IsCurrent(path, width, height))
             return true;
 
@@ -71,11 +71,11 @@ internal sealed partial class ModWorkspace
     // bundled default. The probe reads only the 24-byte header (the DefaultIcons model) so an
     // oversized file never buffers. A missing or header-less PNG falls back to the game reference
     // dims, the previous behaviour.
-    private (int Width, int Height) LiveTextureDimensions(Slot slot, int fallbackWidth, int fallbackHeight)
+    private (int Width, int Height) LiveTextureDimensions(Slot slot)
     {
         var path = ActiveTexturePath(slot);
         if (!File.Exists(path) || !PngChunks.ReadHeaderFile(path, out var width, out var height))
-            return (fallbackWidth, fallbackHeight);
+            return (slot.Width, slot.Height);
 
         return (width, height);
     }

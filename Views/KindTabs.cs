@@ -28,7 +28,7 @@ internal sealed class KindTabs : StackPanel
         IsVisible = kinds.Count > 1;
         foreach (var kind in kinds)
         {
-            var button = Ui.CommandButton(KindLabel(kind), () =>
+            var button = Ui.CommandButton(host.L(kind.LabelKey()), () =>
             {
                 select(kind);
                 return Task.CompletedTask;
@@ -37,11 +37,4 @@ internal sealed class KindTabs : StackPanel
             Children.Add(button);
         }
     }
-
-    private string KindLabel(IconKind kind) => kind switch
-    {
-        IconKind.Circle => host.L("kindCircle"),
-        IconKind.Rectangle => host.L("kindRectangle"),
-        _ => host.L("kindMenu")
-    };
 }

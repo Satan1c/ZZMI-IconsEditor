@@ -63,13 +63,16 @@ public sealed class IconKindTests
     [Fact]
     public void Roster_values_round_trip_and_reject_unknown_shapes()
     {
-        Assert.Equal("circle", IconKind.Circle.RosterValue());
-        Assert.Equal("rectangle", IconKind.Rectangle.RosterValue());
         Assert.Equal("circle", IconKind.Circle.Suffix());
+        Assert.Equal("rectangle", IconKind.Rectangle.Suffix());
         Assert.Equal("Circle", IconKind.Circle.IniSegment());
         Assert.Equal("Rectangle", IconKind.Rectangle.IniSegment());
         Assert.Equal(IconKind.Circle, IconKindExtensions.FromRosterValue("circle"));
         Assert.Equal(IconKind.Rectangle, IconKindExtensions.FromRosterValue("rectangle"));
         Assert.Throws<ArgumentOutOfRangeException>(() => IconKindExtensions.FromRosterValue("hexagon"));
+        Assert.False(IconKindExtensions.TryFromRosterValue("hexagon", out _));
+        Assert.Equal("kindCircle", IconKind.Circle.LabelKey());
+        Assert.Equal("kindRectangle", IconKind.Rectangle.LabelKey());
+        Assert.Equal("kindMenu", IconKind.Menu.LabelKey());
     }
 }

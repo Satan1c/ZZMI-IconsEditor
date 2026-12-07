@@ -24,7 +24,12 @@ internal sealed partial class EditorWindow
     private async Task EditCrop(Slot current, Agent owner, string path, CropSeed seed, bool gameOrientedSource = false)
     {
         var expected = ExpectedIcon;
-        // Only uploads get the import cap; stored portraits and bundled defaults are app-folder originals.
+
+        // Only uploads get the import cap at load, but the save re-checks it for raw-file seeds:
+        // refuse early rather than after the user has done the crop work.
+        if (seed != CropSeed.Upload && !gameOrientedSource)
+            Crop.EnsureWithinImportLimit(new FileInfo(path).Length);
+
         // A game-oriented seed (the bundled-default fallback) is normalized to upright right after
         // load, so preview and pan work in source space and the save render's single flip lands the
         // texture in game orientation. The save stores this same upright bitmap as the re-crop
@@ -83,9 +88,26 @@ internal sealed partial class EditorWindow
         }
     }
 
-    private async Task SaveCrop(CropSession session, string path, Slot current, Agent owner, string? expected, bool gameOrientedSource = false)
+    private async Task SaveCrop(CropSession session, string path, Slot current, Agent owner, string? expected, bool gameOrientedSource)
     {
         var target = RequireWorkspace();
+        var output = await RenderOutputs(session, current, owner);
+        var name = ImportedArtworkName(path);
+        var upload = await BuildUpload(session, path, gameOrientedSource);
+
+        await Task.Run(() =>
+        {
+            if (output.Count == 1)
+                target.SaveArtwork(current, output[current], expected, n => text.Format("customArtworkName", ("number", n)), asNew: true, upload);
+            else
+                target.SaveArtworkBatch(output, name, upload);
+        });
+        ForgetThumbnails();
+        SetStatus(text.Format("saved", ("width", current.Width), ("height", current.Height)));
+    }
+
+    private async Task<Dictionary<Slot, byte[]>> RenderOutputs(CropSession session, Slot current, Agent owner)
+    {
         var targets = session.ApplyToAll.IsChecked == true ? SlotsFor(owner, current.Kind).ToArray() : [current];
         var output = await session.RenderAsync(targets);
 
@@ -97,26 +119,19 @@ internal sealed partial class EditorWindow
                 output[slot] = await session.RenderKindAsync(slot, mask);
         }
 
-        var name = ImportedArtworkName(path);
+        return output;
+    }
 
-        // Every seed keeps its source: uploads always did; the full image and the bundled copy now
-        // do too, so any adjustment of a default is re-croppable. A game-oriented seed (the bundled
-        // fallback) stores its upright normalized bitmap instead of the stored file's raw bytes, so
-        // editor/sources keeps its "upright raw files" contract and the re-crop flips exactly once.
-        // ReadCroppedSource re-checks the 40 MB cap at save time (the file may have been swapped
-        // after the dialog opened).
+    // Every seed keeps its source: uploads always did; the full image and the bundled copy now
+    // do too, so any adjustment of a default is re-croppable. A game-oriented seed (the bundled
+    // fallback) stores its upright normalized bitmap instead of the stored file's raw bytes, so
+    // editor/sources keeps its "upright raw files" contract and the re-crop flips exactly once.
+    // ReadCroppedSource re-checks the 40 MB cap at save time (the file may have been swapped
+    // after the dialog opened).
+    private static async Task<CropUpload> BuildUpload(CropSession session, string path, bool gameOrientedSource)
+    {
         var original = gameOrientedSource ? Crop.Encode(session.Source) : await ReadCroppedSource(path);
-        var upload = new CropUpload(original, session.Framing, session.AllowPartial);
-
-        await Task.Run(() =>
-        {
-            if (output.Count == 1)
-                target.SaveArtwork(current, output[current], expected, n => text.Format("customArtworkName", ("number", n)), asNew: true, upload);
-            else
-                target.SaveArtworkBatch(output, name, upload);
-        });
-        ForgetThumbnails();
-        SetStatus(text.Format("saved", ("width", current.Width), ("height", current.Height)));
+        return new CropUpload(original, session.Framing, session.AllowPartial);
     }
 
     private async Task SaveRecrop(CropSession session, Slot current, IconChoice choice, string? expected)
