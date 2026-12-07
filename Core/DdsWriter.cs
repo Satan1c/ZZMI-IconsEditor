@@ -8,10 +8,17 @@ namespace ZZMI.IconsEditor.Core;
 internal enum DdsFormat { Bc3, Bc1 }
 
 // The DDS header layout in one place; both the writer and the zip-import reader reference it.
+// Sizes are easy to confuse: Dx10HeaderLength (148) is the full header a written file carries;
+// HeaderSize (124) is only the value the file stores at HeaderSizeOffset (a fixed DDS field, not a length);
+// a plain legacy DDS file is 128 bytes of header (Import's IconTexture.DdsHeaderStoredLength).
 internal static class DdsHeader
 {
     internal const int BlockSize = 4;
+
+    // Total header bytes up to and including the DX10 extension (124 + 24), as written files store it.
     internal const int Dx10HeaderLength = 148;
+
+    // The fixed value stored at offset 4 naming the DDS header structure size; not the header's total length.
     internal const uint HeaderSize = 124;
     internal const uint PixelFormatSize = 32;
     internal const uint PixelFormatFourCcFlag = 4;
@@ -30,7 +37,6 @@ internal static class DdsHeader
 /// <summary>Encodes a PNG as a single-mip sRGB DDS with a DX10 header.</summary>
 internal static class DdsWriter
 {
-    private const int HeaderLength = 148;
     private const uint FlagsCapsSizeFormatLinear = 0x000A1007;
     private const uint CapsTexture = 0x1000;
     private const uint Bc1UnormSrgb = 72;
@@ -44,7 +50,7 @@ internal static class DdsWriter
     internal static bool IsCurrent(string path, int width, int height)
     {
         using var stream = File.OpenRead(path);
-        Span<byte> header = stackalloc byte[HeaderLength];
+        Span<byte> header = stackalloc byte[DdsHeader.Dx10HeaderLength];
         if (stream.ReadAtLeast(header, header.Length, throwOnEndOfStream: false) != header.Length
             || !header[..4].SequenceEqual("DDS "u8)
             || !header[DdsHeader.FourCcOffset..(DdsHeader.FourCcOffset + 4)].SequenceEqual("DX10"u8)
@@ -67,7 +73,7 @@ internal static class DdsWriter
     }
 
     internal static int Length(int width, int height, DdsFormat format = DdsFormat.Bc3) =>
-        HeaderLength + PayloadLength(width, height, FormatInfo(format).BlockBytes);
+        DdsHeader.Dx10HeaderLength + PayloadLength(width, height, FormatInfo(format).BlockBytes);
 
     internal static byte[] FromPng(byte[] png, DdsFormat format = DdsFormat.Bc3)
     {
@@ -79,12 +85,14 @@ internal static class DdsWriter
         encoder.OutputOptions.Quality = CompressionQuality.Fast;
         var payload = encoder.EncodeToRawBytes(bitmap.GetPixelSpan(), bitmap.Width, bitmap.Height, PixelFormat.Rgba32, 0, out _, out _);
 
-        var dds = new byte[HeaderLength + payload.Length];
+        var dds = new byte[DdsHeader.Dx10HeaderLength + payload.Length];
         WriteHeader(dds, bitmap.Width, bitmap.Height, info.Dxgi, payload.Length);
-        payload.CopyTo(dds, HeaderLength);
+        payload.CopyTo(dds, DdsHeader.Dx10HeaderLength);
         return dds;
     }
 
+    // The default arm is unreachable for the closed enum but silences the unnamed-value warning;
+    // a new DdsFormat member lands here and fails loudly instead of defaulting silently.
     private static (CompressionFormat Compression, uint Dxgi, int BlockBytes) FormatInfo(DdsFormat format) => format switch
     {
         DdsFormat.Bc1 => (CompressionFormat.Bc1WithAlpha, Bc1UnormSrgb, 8),

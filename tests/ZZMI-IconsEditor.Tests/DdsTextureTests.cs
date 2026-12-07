@@ -10,7 +10,7 @@ namespace ZZMI.IconsEditor.Tests;
 public sealed class DdsTextureTests : IDisposable
 {
     private const uint Bc3UnormSrgb = 78;
-    private const int Dx10HeaderLength = 148;
+    private const int Dx10HeaderLength = DdsHeader.Dx10HeaderLength;
     private const int Bc3BlockBytes = 16;
     private readonly ModFixture _mod = new();
     private readonly ModWorkspace _workspace;

@@ -13,7 +13,11 @@ internal sealed class IconTexture(Localizer text)
     private const int MaxDimension = 4096;
     private const int Bc1BlockBytes = 8;
     private const int Bc2To7BlockBytes = 16;
-    private const int DdsHeaderLength = 128;
+
+    // Header bytes before the DX10 extension begins (offset of DxgiFormatOffset in DdsHeader):
+    // 124 bytes of DDS header + 4 bytes of "DX10" fourCC. Distinct from DdsHeader.HeaderSize (the stored 124)
+    // and DdsHeader.Dx10HeaderLength (the 148-byte written header).
+    private const int DdsHeaderStoredLength = 128;
     private const uint Caps2CubemapOrVolume = 0x00200200;
     private const uint Dx10CubeFlag = 4;
     private const int Caps2Offset = 112;
@@ -53,7 +57,7 @@ internal sealed class IconTexture(Localizer text)
 
     private SKBitmap DecodeDds(byte[] bytes)
     {
-        if (bytes.Length < DdsHeaderLength || UInt32(bytes, DdsHeader.HeaderSizeOffset) != DdsHeader.HeaderSize ||
+        if (bytes.Length < DdsHeaderStoredLength || UInt32(bytes, DdsHeader.HeaderSizeOffset) != DdsHeader.HeaderSize ||
             UInt32(bytes, DdsHeader.PixelFormatSizeOffset) != DdsHeader.PixelFormatSize)
             throw text.Invalid("ddsHeader");
 
@@ -79,7 +83,7 @@ internal sealed class IconTexture(Localizer text)
     private CompressionFormat DdsFormat(byte[] bytes, out int offset, out int blockBytes)
     {
         var fourCc = bytes.AsSpan(DdsHeader.FourCcOffset, 4);
-        offset = DdsHeaderLength;
+        offset = DdsHeaderStoredLength;
 
         if (fourCc.SequenceEqual("DX10"u8))
         {
