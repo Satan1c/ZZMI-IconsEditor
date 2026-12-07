@@ -195,3 +195,5 @@ kindUnconfigured,Cette icône n'a pas encore d'illustration. Téléversez une im
 shapeHeading,Forme
 shapeDefaultsMissing,Les formes intégrées sont manquantes.
 shapeDefaultsInvalid,Le formulaire de formes intégré contient une ligne invalide.
+kindStarter,Partir de l’illustration du menu
+cropOtherKinds,Enregistrer aussi ce cadrage pour les autres formes

@@ -195,3 +195,5 @@ kindUnconfigured,"Dieses Symbol hat noch kein Artwork. Lade ein Bild hoch, um da
 shapeHeading,Form
 shapeDefaultsMissing,Die integrierten Shape-Standardwerte fehlen.
 shapeDefaultsInvalid,Die Shape-Standardwerte enthalten eine ungültige Zeile.
+kindStarter,Von Menü-Artwork starten
+cropOtherKinds,Diese Rahmenanpassung auch für die anderen Formen speichern

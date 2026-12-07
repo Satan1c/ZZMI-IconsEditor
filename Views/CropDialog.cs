@@ -18,7 +18,9 @@ internal static class CropDialog
     private const double LargePanStep = 20;
 
     // The close callback lets the dialog dismiss itself without naming the composition root's window type.
-    internal static void Fill(Window dialog, CropSession session, string caption, Slot current, Func<string, string> label, Action<bool> close)
+    internal static void Fill(
+        Window dialog, CropSession session, string caption, Slot current,
+        IReadOnlyList<CropKindGroup> otherKinds, Func<string, string> label, Action<bool> close)
     {
         dialog.KeyDown += (_, e) => e.Handled |= session.TryHandleKey(e);
 
@@ -32,13 +34,20 @@ internal static class CropDialog
         var cancel = CommandButton(label("cancel"), () => { close(false); return Task.CompletedTask; });
         cancel.IsCancel = true;
 
-        dialog.Content = Panel(Vertical(
+        var children = new List<Control>
+        {
             Caption($"{caption}{DetailSeparator}{current.Width} × {current.Height}"),
             BuildFrame(session), Row(Caption(label("cropZoom")), session.Zoom, reset),
             Row(
                 CommandButton(label("copyFraming"), () => { session.Copy(); return Task.CompletedTask; }),
                 CommandButton(label("pasteFraming"), () => { session.Paste(); return Task.CompletedTask; })),
-            session.Note, session.Partial, session.ApplyToAll, Row(save, cancel)));
+            session.Note, session.Partial, session.ApplyToAll
+        };
+        if (otherKinds.Count > 0)
+            children.Add(Vertical(Caption(label("cropOtherKinds")), session.BuildPreviews(otherKinds, label).Surface));
+        children.Add(Row(save, cancel));
+
+        dialog.Content = Panel(Vertical([.. children]));
     }
 
     private static Border BuildFrame(CropSession session)

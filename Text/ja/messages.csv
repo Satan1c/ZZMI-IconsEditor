@@ -263,3 +263,5 @@ kindUnconfigured,このアイコンにはまだ画像がありません。画像
 shapeHeading,シェイプ
 shapeDefaultsMissing,内蔵のシェイプデータが見つかりません。
 shapeDefaultsInvalid,シェイプデータに不正な行があります。
+kindStarter,メニュー画像から開始
+cropOtherKinds,このフレーミングを他のシェイプにも保存する

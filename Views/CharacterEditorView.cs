@@ -28,6 +28,7 @@ internal sealed class CharacterEditorView : Grid
     private readonly Button restore;
     private readonly Button fullImage;
     private readonly Button editCrop;
+    private readonly Button seedFromMenu;
     private readonly Button resetCharacter;
     private EditorData? data;
 
@@ -54,6 +55,13 @@ internal sealed class CharacterEditorView : Grid
             return Task.CompletedTask;
         });
         ToolTip.SetShowOnDisabled(editCrop, true);
+        // Hidden unless the shown kind is unconfigured and the character has library-card menu art.
+        seedFromMenu = Ui.CommandButton(host.L("kindStarter"), () =>
+        {
+            if (data is { } current && current.MenuThumb is not null) host.SeedFromMenuArt(current.Agent, current.Selected);
+            return Task.CompletedTask;
+        });
+        seedFromMenu.IsVisible = false;
         resetCharacter = Ui.CommandButton(host.L("resetCharacterDefaults"), () =>
         {
             if (data is { } current) host.ResetCharacter(current.Agent);
@@ -91,6 +99,7 @@ internal sealed class CharacterEditorView : Grid
         fullImage.IsEnabled = value.FullImage is not null;
         ShowEditCrop(value.Active);
         cropHint.Text = host.L(value.Unconfigured ? "kindUnconfigured" : HintKey(value.Kind));
+        seedFromMenu.IsVisible = value.Unconfigured && value.MenuThumb is not null;
     }
 
     private static string HintKey(IconKind kind) => kind switch
@@ -151,7 +160,7 @@ internal sealed class CharacterEditorView : Grid
             Ui.Heading(host.L("currentTexture")), well, previewCaption,
             Ui.Heading(host.L("iconsHeading")), strip,
             Ui.Row(restore, fullImage, editCrop),
-            cropHint);
+            Ui.Row(cropHint, seedFromMenu));
     }
 
     private void ShowSkins(EditorData value)

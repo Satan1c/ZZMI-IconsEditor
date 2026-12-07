@@ -97,7 +97,7 @@ public sealed class ViewLogicTests : IDisposable
             new Agent("wise", "female", [new Skin("default")]), "Wise", SwitchState.On,
             IconKind.Circle, [IconKind.Circle],
             [new SkinEntry(slot, "Default", false, true, null)],
-            slot, [], null);
+            slot, [], null, null);
 
         Assert.Null(data.Active);
         Assert.True(data.Unconfigured);
@@ -113,10 +113,12 @@ public sealed class ViewLogicTests : IDisposable
             new Agent("alice", "female", [new Skin("default")]), "Alice", SwitchState.On,
             IconKind.Circle, [IconKind.Circle],
             [new SkinEntry(slot, "Default", false, true, "icons/x.png")],
-            slot, [choice], null);
+            slot, [choice], "icons/default/female/alice/default/default.dds",
+            "icons/default/female/alice/default/default.dds");
 
         Assert.Equal(choice, data.Active);
         Assert.False(data.Unconfigured);
+        Assert.NotNull(data.MenuThumb);
     }
 
     [Fact]
@@ -129,5 +131,31 @@ public sealed class ViewLogicTests : IDisposable
         var targets = slots.Where(slot => slot.Kind == IconKind.Circle).ToArray();
 
         Assert.Equal([circle], targets);
+    }
+
+    [Fact]
+    public void The_cross_kind_targets_join_the_batch_beyond_the_current_kind()
+    {
+        var circle = new Slot("alice.default.circle", "4C8624E0", "alice", "default", 256, 256) { Gender = "female", Kind = IconKind.Circle };
+        var rectangle = new Slot("alice.default.rectangle", "93EF2127", "alice", "default", 128, 64) { Gender = "female", Kind = IconKind.Rectangle };
+        var menu = new Slot("alice.default", "7BF57B2B", "alice", "default", 32, 32, Gender: "female");
+        var slots = new[] { menu, circle, rectangle };
+
+        var otherKinds = slots.Where(slot => slot.Kind != IconKind.Rectangle).GroupBy(slot => slot.Kind)
+            .Select(group => new CropKindGroup(group.Key, [.. group])).ToArray();
+
+        Assert.Equal([IconKind.Menu, IconKind.Circle], otherKinds.Select(group => group.Kind));
+        Assert.Equal([menu], otherKinds[0].Slots);
+        Assert.Equal([circle], otherKinds[1].Slots);
+    }
+
+    [Fact]
+    public void The_starter_button_shows_only_when_the_kind_is_unconfigured_and_menu_art_exists()
+    {
+        static bool Shows(string? menuThumb, IReadOnlyList<IconChoice> choices) => choices.Count == 0 && menuThumb is not null;
+
+        Assert.True(Shows("icons/default/female/wise/default/default.dds", []));
+        Assert.False(Shows(null, []));
+        Assert.False(Shows("menu.dds", [new IconChoice("c1", "Custom 1", false, true, "icons/x.png")]));
     }
 }

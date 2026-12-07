@@ -20,8 +20,9 @@ internal sealed partial class EditorWindow
         var initial = bundled ? Framing.FromCrop(source, current) : Framing.Centered;
         var session = NewCropSession(source, mask, current, initial);
         session.CanApplyToAll = SlotsFor(owner, current.Kind).Skip(1).Any();
+        var otherKinds = OtherKindsOf(owner, current.Kind);
 
-        if (await ShowCrop(session, Path.GetFileName(path), current, L("cropAndFocus")))
+        if (await ShowCrop(session, Path.GetFileName(path), current, otherKinds, L("cropAndFocus")))
             await SaveCrop(session, path, current, owner, expected, keepSource: !bundled);
     }
 
@@ -41,17 +42,18 @@ internal sealed partial class EditorWindow
         session.Partial.IsChecked = crop.Partial;
         session.ApplyToAll.IsVisible = false;
 
-        if (await ShowCrop(session, IconLabel(choice), current, L("editCrop")))
+        if (await ShowCrop(session, IconLabel(choice), current, [], L("editCrop")))
             await SaveRecrop(session, current, choice, expected);
     });
 
     private CropSession NewCropSession(SKBitmap source, SKBitmap? mask, Slot current, Framing initial) =>
         new(source, mask, current, initial, Caption(""), key => L(key), ex => SetStatus(Describe(ex), error: true));
 
-    private async Task<bool> ShowCrop(CropSession session, string caption, Slot current, string title)
+    private async Task<bool> ShowCrop(
+        CropSession session, string caption, Slot current, IReadOnlyList<CropKindGroup> otherKinds, string title)
     {
         var dialog = Dialog(title, CropDialog.Width);
-        CropDialog.Fill(dialog, session, caption, current, L, accepted => Close(dialog, accepted));
+        CropDialog.Fill(dialog, session, caption, current, otherKinds, L, accepted => Close(dialog, accepted));
         session.Draw();
 
         try
@@ -69,6 +71,15 @@ internal sealed partial class EditorWindow
         var target = RequireWorkspace();
         var targets = session.ApplyToAll.IsChecked == true ? SlotsFor(owner, current.Kind).ToArray() : [current];
         var output = await session.RenderAsync(targets);
+
+        // Checked other kinds join the same batch, rendered through their own masks at their dimensions.
+        foreach (var group in session.Previews?.CheckedGroups() ?? [])
+        {
+            using var mask = await Task.Run(() => IconMask.Load(group.Kind));
+            foreach (var slot in group.Slots)
+                output[slot] = await session.RenderKindAsync(slot, mask);
+        }
+
         var name = ImportedArtworkName(path);
 
         var upload = keepSource
@@ -77,7 +88,7 @@ internal sealed partial class EditorWindow
 
         await Task.Run(() =>
         {
-            if (targets.Length == 1)
+            if (output.Count == 1)
                 target.SaveArtwork(current, output[current], expected, n => text.Format("customArtworkName", ("number", n)), asNew: true, upload);
             else
                 target.SaveArtworkBatch(output, name, upload);
@@ -105,4 +116,11 @@ internal sealed partial class EditorWindow
         Crop.EnsureWithinImportLimit(length);
         return await File.ReadAllBytesAsync(path);
     }
+
+    // The character's kinds beyond the current one, for the crop dialog's cross-kind batch section.
+    private IReadOnlyList<CropKindGroup> OtherKindsOf(Agent owner, IconKind current) =>
+        [.. SlotsFor(owner)
+            .GroupBy(item => item.Kind)
+            .Where(group => group.Key != current)
+            .Select(group => new CropKindGroup(group.Key, [.. group]))];
 }

@@ -263,3 +263,5 @@ kindUnconfigured,이 아이콘에는 아직 아트워크가 없습니다. 이미
 shapeHeading,모양
 shapeDefaultsMissing,내장 모양 데이터가 없습니다.
 shapeDefaultsInvalid,모양 데이터에 잘못된 행이 있습니다.
+kindStarter,메뉴 이미지에서 시작
+cropOtherKinds,이 프레임을 다른 모양에도 저장합니다

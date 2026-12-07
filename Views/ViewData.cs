@@ -19,7 +19,8 @@ internal sealed record EditorData(
     IReadOnlyList<SkinEntry> Skins,
     Slot Selected,
     IReadOnlyList<IconChoice> Choices,
-    string? FullImage)
+    string? FullImage,
+    string? MenuThumb)
 {
     // Null while a kind slot is unconfigured (no choices at all); every reader null-checks.
     internal IconChoice? Active => Choices.FirstOrDefault(choice => choice.IsActive) ?? Choices.FirstOrDefault();

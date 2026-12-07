@@ -30,6 +30,7 @@ internal sealed class CropSession
     private readonly (int Width, int Height) canvasSize;
     private Bitmap? bitmap;
     private Task renderLoop = Task.CompletedTask;
+    private KindPreviews? previews;
     private bool dirty;
     private bool closed;
 
@@ -74,6 +75,11 @@ internal sealed class CropSession
     public TextBlock Note { get; }
     public bool CanApplyToAll { set => ApplyToAll.IsEnabled = value; }
 
+    // The crop source, for the host's cross-kind renders on save; disposed by the dialog's using scope.
+    internal SKBitmap Source => source;
+
+    internal KindPreviews? Previews => previews;
+
     public bool AllowPartial => Partial.IsChecked == true;
 
     public void Draw()
@@ -82,6 +88,7 @@ internal sealed class CropSession
         dirty = true;
         if (renderLoop.IsCompleted && !closed)
             renderLoop = RenderLoop();
+        previews?.Draw();
     }
 
     public void ZoomBy(double factor) => Zoom.Value = Math.Clamp(Zoom.Value * factor, Zoom.Minimum, Zoom.Maximum);
@@ -152,11 +159,24 @@ internal sealed class CropSession
             item => Crop.Render(source, mask, item.Width, item.Height, framing, gameOrientation: true, partial)));
     }
 
+    // Built once, when the crop dialog lays out its per-kind section (the dialog's Fill is the only caller).
+    internal KindPreviews BuildPreviews(IReadOnlyList<CropKindGroup> groups, Func<string, string> label)
+    {
+        previews ??= new KindPreviews(source, groups, () => Framing, () => AllowPartial, label, onError);
+        return previews;
+    }
+
+    // Renders one extra-kind target through the given kind's mask, for the cross-kind batch on save.
+    internal Task<byte[]> RenderKindAsync(Slot slot, SKBitmap? mask) => Task.Run(() => Crop.Render(
+        source, mask, slot.Width, slot.Height, Framing, gameOrientation: true, AllowPartial));
+
     // The source and mask bitmaps are disposed by the caller, so any in-flight render must finish first.
     public async Task CompleteAsync()
     {
         closed = true;
         await renderLoop;
+        if (previews is { } kindPreviews)
+            await kindPreviews.CompleteAsync();
         bitmap?.Dispose();
         bitmap = null;
     }

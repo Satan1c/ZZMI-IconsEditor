@@ -195,3 +195,5 @@ kindUnconfigured,Este icono aún no tiene imagen. Sube una imagen para añadir e
 shapeHeading,Forma
 shapeDefaultsMissing,Faltan los valores de forma integrados.
 shapeDefaultsInvalid,La lista de formas integradas tiene una fila no válida.
+kindStarter,Empezar desde el arte del menú
+cropOtherKinds,Guardar también este encuadre en las otras formas

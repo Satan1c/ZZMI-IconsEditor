@@ -52,6 +52,26 @@ internal sealed partial class EditorWindow
 
     public Task ResetCharacter(Agent owner) => Restore(SlotsFor(owner).ToArray(), all: false);
 
+    // Seeds an unconfigured kind slot from the character's library-card menu art: centered framing,
+    // the kind's own mask at the kind's dimensions, saved as a new custom variant. No stored source
+    // is kept — the menu artwork is already on disk — so re-cropping stays available only after a
+    // real upload, exactly as before this action existed.
+    public Task SeedFromMenuArt(Agent owner, Slot target) => Run(async () =>
+    {
+        var current = RequireWorkspace();
+        var source = CardImage(current, RequireSwitches(), owner) ?? throw ModMessages.NoSlots();
+        var png = await Task.Run(() =>
+        {
+            using var bitmap = Crop.Load(source);
+            using var mask = IconMask.Load(target.Kind);
+            return Crop.Render(bitmap, mask, target.Width, target.Height, Framing.Centered, gameOrientation: true);
+        });
+        await Task.Run(() => current.SaveArtwork(
+            target, png, ExpectedIcon, n => text.Format("customArtworkName", ("number", n)), asNew: true));
+        ForgetThumbnails();
+        SetStatus(text.Format("saved", ("width", target.Width), ("height", target.Height)));
+    });
+
     private Task ChangeIcons(Slot item, Func<ModWorkspace, ArtworkCatalog> change) => Run(() => ChangeIconsNow(item, change));
 
     private async Task ChangeIconsNow(Slot item, Func<ModWorkspace, ArtworkCatalog> change)
