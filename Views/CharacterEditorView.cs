@@ -34,7 +34,7 @@ internal sealed class CharacterEditorView : Grid
         this.host = host;
         strip = new IconStrip(host);
         characterPill = new PillSwitch(host.SwitchLabels);
-        // These handlers outlive the first Show, so the data is guarded inside each lambda.
+        // These handlers outlive the first Bind, so the data is guarded inside each lambda.
         restore = Ui.CommandButton(host.L("restoreBundled"), () =>
         {
             if (data is { } current) host.RestoreBundled(current.Selected);
@@ -42,7 +42,7 @@ internal sealed class CharacterEditorView : Grid
         });
         fullImage = Ui.CommandButton(host.L("loadFullImage"), () =>
         {
-            if (data is { } current) host.LoadFullImage(current.Agent, current.Selected, current.FullImage!);
+            if (data is { } current && current.FullImage is { } image) host.LoadFullImage(current.Agent, current.Selected, image);
             return Task.CompletedTask;
         });
         editCrop = Ui.CommandButton(host.L("editCrop"), () =>
@@ -70,7 +70,7 @@ internal sealed class CharacterEditorView : Grid
         Children.Add(Body());
     }
 
-    internal void Show(EditorData value)
+    internal void Bind(EditorData value)
     {
         data = value;
         title.Text = value.Name;
@@ -79,8 +79,8 @@ internal sealed class CharacterEditorView : Grid
 
         ShowSkins(value);
         preview.Show(host.Thumbnails, value.Active.ImagePath, PreviewSize);
-        previewCaption.Text = $"{value.Selected.Width} × {value.Selected.Height}  ·  {value.Selected.TextureFile}";
-        strip.Show(value.Selected, value.Choices);
+        previewCaption.Text = $"{value.Selected.Width} × {value.Selected.Height}{Ui.DetailSeparator}{value.Selected.TextureFile}";
+        strip.Bind(value.Selected, value.Choices);
         restore.IsEnabled = !value.Active.IsBundled;
         fullImage.IsEnabled = value.FullImage is not null;
         ShowEditCrop(value.Active);

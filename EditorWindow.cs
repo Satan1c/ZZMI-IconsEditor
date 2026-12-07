@@ -73,7 +73,7 @@ internal sealed partial class EditorWindow : Window, IEditorHost
 
     private string SlotName(Slot item) => PortraitLabels.SkinNames(item.SkinId, key => [L(key)]).First();
 
-    private IEnumerable<Slot> SlotsFor(Agent item) => workspace!.Slots.Where(candidate => candidate.AgentId == item.Id);
+    private IEnumerable<Slot> SlotsFor(Agent item) => RequireWorkspace().Slots.Where(candidate => candidate.AgentId == item.Id);
 
     private void Build()
     {
@@ -82,7 +82,7 @@ internal sealed partial class EditorWindow : Window, IEditorHost
         editor = new CharacterEditorView(this);
         AllowImageDrop(editor);
         topBar = BuildTopBar();
-        library.Update(null);
+        library.Bind(null);
 
         status = new TextBlock { Classes = { "muted" }, TextTrimming = TextTrimming.CharacterEllipsis };
         SetStatus(message, statusIsError);
@@ -116,11 +116,11 @@ internal sealed partial class EditorWindow : Window, IEditorHost
         if (agent is { } owner && slot is { } selected)
         {
             editorData = await LoadEditor(owner, selected);
-            editor!.Show(editorData);
+            editor!.Bind(editorData);
             return;
         }
 
         editorData = null;
-        library!.Update(workspace is null ? null : await LoadLibrary());
+        library!.Bind(workspace is null ? null : await LoadLibrary());
     }
 }

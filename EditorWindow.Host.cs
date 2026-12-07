@@ -9,7 +9,7 @@ internal sealed partial class EditorWindow
     public Task OpenCharacter(Agent item) => Run(() =>
     {
         if (workspace is not { } current || switches is not { } state)
-            throw new ModException("notAMod", "The mod was not found. Reload and try again.");
+            throw ModMessages.NotAMod();
 
         // A character without a selectable skin cannot be opened.
         var slots = SlotsFor(item).ToArray();
@@ -85,8 +85,8 @@ internal sealed partial class EditorWindow
 
     // Host actions may run before the first open; a ModException keeps that failure inside the localization pipeline.
     private ModWorkspace RequireWorkspace() =>
-        workspace ?? throw new ModException("notAMod", "The mod was not found. Reload and try again.");
+        workspace ?? throw ModMessages.NotAMod();
 
     private ModSwitches RequireSwitches() =>
-        switches ?? throw new ModException("notAMod", "The mod was not found. Reload and try again.");
+        switches ?? throw ModMessages.NotAMod();
 }

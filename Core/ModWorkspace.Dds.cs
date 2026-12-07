@@ -17,6 +17,8 @@ internal sealed partial class ModWorkspace
         {
             DdsFormat.Bc1 => "bc1\n"u8.ToArray(),
             DdsFormat.Bc3 => "bc3\n"u8.ToArray(),
+
+            // Unreachable for the closed enum; a new member fails loudly instead of defaulting silently.
             _ => throw new ArgumentOutOfRangeException(nameof(format))
         };
 

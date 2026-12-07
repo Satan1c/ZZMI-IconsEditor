@@ -1,6 +1,7 @@
 using SkiaSharp;
 using Xunit;
 using ZZMI.IconsEditor.Core;
+using ZZMI.IconsEditor.Localization;
 
 namespace ZZMI.IconsEditor.Tests;
 
@@ -68,6 +69,37 @@ public sealed class CropTests : IDisposable
         File.WriteAllText(path, "not an image");
 
         Assert.Throws<ModException>(() => Crop.Load(path, import: true));
+    }
+
+    [Fact]
+    public void A_file_over_the_import_limit_is_refused_before_being_read_back()
+    {
+        // Over the shrunken 1 MB cap below; the bytes are never decoded, the length check is the whole test.
+        var path = Path.Combine(_directory, "huge.png");
+        File.WriteAllBytes(path, new byte[2 * 1024 * 1024]);
+
+        var error = Assert.Throws<ModException>(() =>
+        {
+            // Guards the crop-save re-read, where the 40 MB production cap is shrunk so the test stays small.
+            using var stream = File.OpenRead(path);
+            Crop.EnsureWithinImportLimit(stream.Length, 1 * ByteUnits.Megabyte);
+        });
+
+        Assert.Equal("imageTooLarge", error.MessageKey);
+        Assert.Equal(("limit", 1L), error.Values.Single());
+
+        // The fallback is the CSV template itself; the number only travels through the values.
+        Assert.Equal(new Localizer(_directory)["imageTooLarge"], error.Message);
+    }
+
+    [Fact]
+    public void A_file_under_the_import_limit_passes_the_re_read_check()
+    {
+        var path = Path.Combine(_directory, "small.png");
+        File.WriteAllBytes(path, new byte[1024]);
+
+        using var stream = File.OpenRead(path);
+        Crop.EnsureWithinImportLimit(stream.Length, 1 * ByteUnits.Megabyte);
     }
 
     private static bool IsRed(SKColor color) => color.Red > 200 && color.Blue < 80;

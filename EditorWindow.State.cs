@@ -15,16 +15,16 @@ internal sealed partial class EditorWindow
 
     private async Task ApplySwitches(Func<ModSwitches> change)
     {
-        var before = workspace!.MigrationIssues;
+        var before = RequireWorkspace().MigrationIssues;
         switches = await Task.Run(change);
-        if (!workspace.MigrationIssues.SequenceEqual(before))
+        if (!RequireWorkspace().MigrationIssues.SequenceEqual(before))
             ShowWorkspaceStatus();
     }
 
     private void ShowWorkspaceStatus(bool opened = false)
     {
-        var issues = workspace!.MigrationIssues;
-        var conversion = opened && workspace.Converted ? ConversionText() : null;
+        var issues = RequireWorkspace().MigrationIssues;
+        var conversion = opened && RequireWorkspace().Converted ? ConversionText() : null;
 
         if (issues.Count == 0)
             SetStatus(conversion ?? "");
@@ -34,7 +34,7 @@ internal sealed partial class EditorWindow
 
     private string ConversionText()
     {
-        var unknown = workspace!.UnknownFiles;
+        var unknown = RequireWorkspace().UnknownFiles;
         if (unknown.Count == 0)
             return L("modConverted");
 
@@ -105,8 +105,8 @@ internal sealed partial class EditorWindow
     private void ReportStartupIssues(string? failure)
     {
         var issues = new List<string>(text.LoadErrors);
-        if (theme.LoadError is { } themeError)
-            issues.Add(text.Format("themeReadFailed", ("message", themeError)));
+        if (theme.LoadError is { } themeFailure)
+            issues.Add(text.Format(themeFailure.Key, ("message", themeFailure.Detail)));
 
         if (issues.Count != 0)
             SetStatus(JoinFailures(failure, IssuesText(issues)), error: true);

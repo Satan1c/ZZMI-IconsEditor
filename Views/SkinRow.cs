@@ -35,7 +35,11 @@ internal sealed class SkinRow : Border
         ToolTip.SetTip(warning, host.L("migrationDetails"));
         Child = Layout();
 
-        pill.Click += async (_, _) => await host.SetSlot(entry!.Slot, PillSwitch.TurnsOn(pill.State));
+        pill.Click += async (_, _) =>
+        {
+            if (entry is { } current)
+                await host.SetSlot(current.Slot, PillSwitch.TurnsOn(pill.State));
+        };
         Activation.Wire(this, Select);
     }
 

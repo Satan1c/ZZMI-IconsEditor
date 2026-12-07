@@ -29,7 +29,7 @@ internal sealed partial class EditorWindow
     private WrapPanel BuildCommands()
     {
         needsMod.Clear();
-        migration = CommandButton(L("migrationDetails"), ShowMigrationIssues);
+        migration = NeedsMod(CommandButton(L("migrationDetails"), ShowMigrationIssues));
         ddsFormatButton = NeedsMod(CommandButton("", ToggleDdsFormat));
 
         var commands = new WrapPanel { ItemSpacing = 8, LineSpacing = 8 };

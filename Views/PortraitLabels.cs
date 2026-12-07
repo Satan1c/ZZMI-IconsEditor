@@ -18,7 +18,6 @@ internal static class PortraitLabels
             foreach (var template in namesOf("numberedSkin"))
                 yield return template.Replace("{number}", number, StringComparison.Ordinal);
 
-            yield return $"Skin {number}";
             yield break;
         }
 

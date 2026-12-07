@@ -32,7 +32,11 @@ internal sealed class CharacterCard : Border
         Cursor = new Cursor(StandardCursorType.Hand);
         Child = Layout();
 
-        pill.Click += async (_, _) => await host.SetCharacter(entry!.Agent, PillSwitch.TurnsOn(pill.State));
+        pill.Click += async (_, _) =>
+        {
+            if (entry is { } current)
+                await host.SetCharacter(current.Agent, PillSwitch.TurnsOn(pill.State));
+        };
         Activation.Wire(this, Open);
     }
 

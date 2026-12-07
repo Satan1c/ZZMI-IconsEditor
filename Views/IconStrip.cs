@@ -23,7 +23,7 @@ internal sealed class IconStrip : WrapPanel
         XYFocus.SetNavigationModes(this, XYFocusNavigationModes.Keyboard);
     }
 
-    internal void Show(Slot slot, IReadOnlyList<IconChoice> choices)
+    internal void Bind(Slot slot, IReadOnlyList<IconChoice> choices)
     {
         Children.Clear();
         foreach (var choice in choices)

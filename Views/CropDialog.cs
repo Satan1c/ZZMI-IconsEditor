@@ -17,7 +17,8 @@ internal static class CropDialog
     private const double PanStep = 5;
     private const double LargePanStep = 20;
 
-    internal static void Fill(Window dialog, CropSession session, string caption, Slot current, Func<string, string> label)
+    // The close callback lets the dialog dismiss itself without naming the composition root's window type.
+    internal static void Fill(Window dialog, CropSession session, string caption, Slot current, Func<string, string> label, Action<bool> close)
     {
         dialog.KeyDown += (_, e) => e.Handled |= session.TryHandleKey(e);
 
@@ -26,13 +27,13 @@ internal static class CropDialog
             session.Reset();
             return Task.CompletedTask;
         });
-        var save = CommandButton(label("saveCrop"), () => EditorWindow.Close(dialog, true), primary: true);
+        var save = CommandButton(label("saveCrop"), () => { close(true); return Task.CompletedTask; }, primary: true);
         save.IsDefault = true;
-        var cancel = CommandButton(label("cancel"), () => EditorWindow.Close(dialog, false));
+        var cancel = CommandButton(label("cancel"), () => { close(false); return Task.CompletedTask; });
         cancel.IsCancel = true;
 
         dialog.Content = Panel(Vertical(
-            Caption($"{caption}  ·  {current.Width} × {current.Height}"),
+            Caption($"{caption}{DetailSeparator}{current.Width} × {current.Height}"),
             BuildFrame(session), Row(Caption(label("cropZoom")), session.Zoom, reset),
             Row(
                 CommandButton(label("copyFraming"), () => { session.Copy(); return Task.CompletedTask; }),

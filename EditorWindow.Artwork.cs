@@ -45,7 +45,8 @@ internal sealed partial class EditorWindow
     });
 
     public Task AddIcon(Slot item) => RunWithFile(L("importImage"),
-        FileType("imageFileType", "*.png", "*.jpg", "*.jpeg", "*.webp"), path => EditCrop(item, agent!, path, bundled: false));
+        FileType("imageFileType", "*.png", "*.jpg", "*.jpeg", "*.webp"),
+        path => EditCrop(item, agent ?? throw ModMessages.UnknownAgent(), path, bundled: false));
 
     public Task LoadFullImage(Agent owner, Slot item, string path) => Run(() => EditCrop(item, owner, path, bundled: true));
 
@@ -55,7 +56,7 @@ internal sealed partial class EditorWindow
 
     private async Task ChangeIconsNow(Slot item, Func<ModWorkspace, ArtworkCatalog> change)
     {
-        var current = workspace!;
+        var current = RequireWorkspace();
         await Task.Run(() => change(current));
         ForgetThumbnails();
     }
@@ -75,7 +76,7 @@ internal sealed partial class EditorWindow
         target.AddHandler(DragDrop.DropEvent, async (_, e) =>
         {
             if (slot is { } item && !busy && e.DataTransfer.TryGetFiles()?.FirstOrDefault()?.TryGetLocalPath() is { } path)
-                await Run(() => EditCrop(item, agent!, path, bundled: false));
+                await Run(() => EditCrop(item, agent ?? throw ModMessages.UnknownAgent(), path, bundled: false));
         });
     }
 }

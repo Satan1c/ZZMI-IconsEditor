@@ -6,7 +6,7 @@ internal sealed partial class ModWorkspace
     // A journal left by an interrupted old-layout editor must be rolled back before its files are moved.
     private static void RecoverLegacyJournal(ModFiles files)
     {
-        if (!System.IO.File.Exists(files.PathInside(LegacyLayout.EditorDirectory, ModLayout.JournalFile)))
+        if (!File.Exists(files.PathInside(LegacyLayout.EditorDirectory, ModLayout.JournalFile)))
             return;
 
         using var access = new ModFiles(files.Root, LegacyLayout.EditorDirectory, LegacyLayout.LockFile).Acquire();
@@ -17,7 +17,7 @@ internal sealed partial class ModWorkspace
     // and remove the old files in the same transaction that makes the new layout visible.
     private void ConvertLegacy()
     {
-        var map = new LegacyMap(Slots, slot => System.IO.File.Exists(GetDefaultTexture(slot)));
+        var map = new LegacyMap(Slots, slot => File.Exists(GetDefaultTexture(slot)));
         var move = LegacyScan.Of(_files, map);
         _files.Write(move.Updates, move.Copies);
 

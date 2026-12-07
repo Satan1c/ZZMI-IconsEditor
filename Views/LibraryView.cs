@@ -63,7 +63,7 @@ internal sealed class LibraryView : Grid
 
     internal int FilterIndex => Math.Max(filter.SelectedIndex, 0);
 
-    internal void Update(LibraryData? value)
+    internal void Bind(LibraryData? value)
     {
         data = value;
         category.IsEnabled = value is not null;

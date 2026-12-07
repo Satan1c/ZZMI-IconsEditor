@@ -7,6 +7,10 @@ namespace ZZMI.IconsEditor;
 
 internal sealed partial class EditorWindow
 {
+    // Host actions may run before the first open; a ModException keeps that failure inside the localization pipeline.
+    private EditorData RequireEditorData() =>
+        editorData ?? throw ModMessages.NotAMod();
+
     private async Task EditCrop(Slot current, Agent owner, string path, bool bundled)
     {
         var expected = ExpectedIcon;
@@ -24,10 +28,13 @@ internal sealed partial class EditorWindow
     // Reopens the stored original of the active custom icon with the framing it was saved with.
     public Task RecropIcon(Slot current) => Run(async () =>
     {
-        var choice = editorData!.Active;
-        var crop = choice.Crop!;
+        var choice = RequireEditorData().Active;
+        var crop = choice.Crop ?? throw ModMessages.CropSourceMissing();
+        if (choice.SourcePath is not { } sourcePath)
+            throw ModMessages.CropSourceMissing();
+
         var expected = ExpectedIcon;
-        using var source = await Task.Run(() => Crop.Load(choice.SourcePath!));
+        using var source = await Task.Run(() => Crop.Load(sourcePath));
         using var mask = await Task.Run(IconMask.Load);
 
         var session = NewCropSession(source, mask, current, crop.ToFraming());
@@ -44,7 +51,7 @@ internal sealed partial class EditorWindow
     private async Task<bool> ShowCrop(CropSession session, string caption, Slot current, string title)
     {
         var dialog = Dialog(title, CropDialog.Width);
-        CropDialog.Fill(dialog, session, caption, current, L);
+        CropDialog.Fill(dialog, session, caption, current, L, accepted => Close(dialog, accepted));
         session.Draw();
 
         try
@@ -59,11 +66,14 @@ internal sealed partial class EditorWindow
 
     private async Task SaveCrop(CropSession session, string path, Slot current, Agent owner, string? expected, bool keepSource)
     {
-        var target = workspace!;
+        var target = RequireWorkspace();
         var targets = session.ApplyToAll.IsChecked == true ? SlotsFor(owner).ToArray() : [current];
         var output = await session.RenderAsync(targets);
         var name = ImportedArtworkName(path);
-        var upload = keepSource ? new CropUpload(await File.ReadAllBytesAsync(path), session.Framing, session.AllowPartial) : null;
+
+        var upload = keepSource
+            ? new CropUpload(await ReadCroppedSource(path), session.Framing, session.AllowPartial)
+            : null;
 
         await Task.Run(() =>
         {
@@ -78,12 +88,21 @@ internal sealed partial class EditorWindow
 
     private async Task SaveRecrop(CropSession session, Slot current, IconChoice choice, string? expected)
     {
-        var target = workspace!;
+        var target = RequireWorkspace();
         var output = await session.RenderAsync([current]);
         var (framing, partial) = (session.Framing, session.AllowPartial);
 
         await Task.Run(() => target.RecropArtwork(current, choice.Id, output[current], framing, partial, expected));
         ForgetThumbnails();
         SetStatus(text.Format("saved", ("width", current.Width), ("height", current.Height)));
+    }
+
+    // The file on disk may have been swapped after the picker returned, so the import cap is re-checked here
+    // rather than trusted from Crop.Load's check at import time.
+    private static async Task<byte[]> ReadCroppedSource(string path)
+    {
+        var length = new FileInfo(path).Length;
+        Crop.EnsureWithinImportLimit(length);
+        return await File.ReadAllBytesAsync(path);
     }
 }

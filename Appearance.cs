@@ -9,6 +9,9 @@ internal sealed class Appearance
     public const string StreetId = "street";
     public const string PlainId = "plain";
 
+    // A key-based shape so the startup channel can localize it, matching the Localizer.LoadErrors channel.
+    internal sealed record ThemeFailure(string Key, string Detail);
+
     private readonly string dataRoot;
     private readonly string settings;
     private ResourceDictionary? published;
@@ -21,16 +24,30 @@ internal sealed class Appearance
     }
 
     public string Id { get; private set; } = StreetId;
-    public string? LoadError { get; private set; }
+    public ThemeFailure? LoadError { get; private set; }
 
+    // Called from the UI with ids the app itself knows; the unknown-id branch guards only hand-edited files.
     public void Select(string id, bool persist = false)
     {
-        var selected = id == PlainId ? PlainId : StreetId;
+        var selected = id switch
+        {
+            PlainId => PlainId,
+            StreetId => StreetId,
+            _ => FallbackFromUnknown(id)
+        };
+
         if (persist)
             AppPaths.Write(dataRoot, () => WriteSaved(selected));
 
         Id = selected;
         Publish();
+    }
+
+    // A hand-edited settings file can hold any id: the street theme is used and the mismatch is shown through LoadError.
+    private string FallbackFromUnknown(string id)
+    {
+        LoadError = new ThemeFailure("themeUnknown", id);
+        return StreetId;
     }
 
     // Windows read the theme dynamically, so swapping the dictionary restyles open ones without a restart.
@@ -48,22 +65,7 @@ internal sealed class Appearance
         published = next;
     }
 
-    private void WriteSaved(string id)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(settings)!);
-
-        // A crash mid-write must not leave a truncated settings file: write a temp file, then move it into place.
-        var temporary = settings + "." + Guid.NewGuid().ToString("N") + ".tmp";
-        try
-        {
-            File.WriteAllText(temporary, id);
-            File.Move(temporary, settings, overwrite: true);
-        }
-        finally
-        {
-            File.Delete(temporary);
-        }
-    }
+    private void WriteSaved(string id) => AtomicWrite.Text(settings, id);
 
     // A broken settings file must not block startup: the street theme is used and the cause is shown through LoadError.
     private string ReadSavedId()
@@ -77,7 +79,8 @@ internal sealed class Appearance
         }
         catch (Exception ex)
         {
-            LoadError = ex.Message;
+            // Key + raw cause (file exceptions carry no message key); the reader formats the sentence at display time.
+            LoadError = new ThemeFailure("themeReadFailed", ex.Message);
             return StreetId;
         }
     }

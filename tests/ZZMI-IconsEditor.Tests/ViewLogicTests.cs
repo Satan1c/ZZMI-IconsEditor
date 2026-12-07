@@ -8,9 +8,9 @@ namespace ZZMI.IconsEditor.Tests;
 
 public sealed class ViewLogicTests : IDisposable
 {
-    private readonly string _dir = Directory.CreateTempSubdirectory("view-logic").FullName;
+    private readonly string _dir = Directory.CreateTempSubdirectory("zzmi-view-logic-").FullName;
 
-    public void Dispose() => Directory.Delete(_dir, true);
+    public void Dispose() => Directory.Delete(_dir, recursive: true);
 
     private static readonly Dictionary<string, string[]> Names = new()
     {

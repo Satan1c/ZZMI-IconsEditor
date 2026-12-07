@@ -41,7 +41,10 @@ internal static class ThemeResources
 
     private static JsonDocument Open(string id, string file)
     {
-        using var stream = typeof(ThemeResources).Assembly.GetManifestResourceStream($"Themes.{id}.{file}.json")!;
+        // Not a ModException: ThemeResources must not depend on Core,
+        // and a missing embedded resource is a broken-build programmer-error path.
+        using var stream = typeof(ThemeResources).Assembly.GetManifestResourceStream($"Themes.{id}.{file}.json")
+            ?? throw new InvalidOperationException($"Embedded theme resource is missing: Themes.{id}.{file}.json");
         return JsonDocument.Parse(stream);
     }
 
