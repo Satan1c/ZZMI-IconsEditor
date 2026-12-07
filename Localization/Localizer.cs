@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using ZZMI.IconsEditor.Core;
 
 namespace ZZMI.IconsEditor.Localization;
 
@@ -12,7 +13,7 @@ internal sealed partial class Localizer
     private const string MessagesFile = "messages.csv";
     private const string EnglishResource = "ZZMI.IconsEditor.Text.en.messages.csv";
     private const int MaxManifestBytes = 16 * 1024;
-    private const int MaxMessagesBytes = 1024 * 1024;
+    private const int MaxMessagesBytes = ByteUnits.Megabyte;
     private const int MaxSelectionBytes = 256;
     private const int MaxPackNameLength = 100;
 
@@ -29,6 +30,8 @@ internal sealed partial class Localizer
         _packsDirectory = AppPaths.LanguagesIn(dataRoot);
         _selectionFile = Path.Combine(AppPaths.SettingsIn(dataRoot), "language.txt");
 
+        // Not a ModException: Localization must not depend on Core,
+        // and a missing embedded resource is a broken-build programmer-error path.
         using var stream = typeof(Localizer).Assembly.GetManifestResourceStream(EnglishResource)
             ?? throw new InvalidOperationException("Embedded English messages are missing.");
         using var reader = new StreamReader(stream, Utf8);
@@ -70,7 +73,7 @@ internal sealed partial class Localizer
     internal void Select(string id)
     {
         if (!_languages.TryGetValue(id, out var language))
-            throw new ArgumentException(Format("languageNotInstalled", ("id", id)), nameof(id));
+            throw new InvalidDataException(Format("languageNotInstalled", ("id", id)));
 
         AppPaths.Write(_dataRoot, () => WriteAtomic(_selectionFile, id + "\n"));
         Current = language;
@@ -207,20 +210,7 @@ internal sealed partial class Localizer
         return reader.ReadToEnd();
     }
 
-    private static void WriteAtomic(string path, string text)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
-        try
-        {
-            File.WriteAllText(temporary, text, Utf8);
-            File.Move(temporary, path, overwrite: true);
-        }
-        finally
-        {
-            File.Delete(temporary);
-        }
-    }
+    private static void WriteAtomic(string path, string text) => AtomicWrite.Text(path, text);
 
     [GeneratedRegex(@"\A[a-z][a-z0-9-]{1,29}\z", RegexOptions.CultureInvariant)]
     private static partial Regex PackId();
