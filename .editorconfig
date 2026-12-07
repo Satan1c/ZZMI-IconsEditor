@@ -1,0 +1,11 @@
+# Codifies the conventions style/imports.md and architecture/organization.md already verify:
+# file-scoped namespaces, one alphabetical using block, usings outside the namespace.
+# Deliberately absent: whitespace/newline rules (3 files violate them today) and indent/EOL
+# sections (editor defaults) — this file enables nothing the codebase breaks.
+root = true
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped
+csharp_using_directive_placement = outside_namespace
+dotnet_separate_import_directive_groups = false
+dotnet_sort_system_directives_first = false
