@@ -10,6 +10,7 @@ using ZZMI.IconsEditor.Views;
 
 namespace ZZMI.IconsEditor;
 
+// The window shell: shared state and the layout hosting the screens.
 internal sealed partial class EditorWindow : Window, IEditorHost
 {
     // The one status-bar separator: joins sticky failures, issue details and agent·slot labels.

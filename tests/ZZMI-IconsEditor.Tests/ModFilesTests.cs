@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using Xunit;
 using ZZMI.IconsEditor.Core;
 
@@ -98,11 +99,10 @@ public sealed class ModFilesTests : IDisposable
         Assert.IsType<IOException>(error.InnerException);
     }
 
-    private static void WriteJournal(ModFiles files, IEnumerable<(string Target, string? Backup)> entries)
-    {
-        var items = entries.Select(entry => $$"""{"target": {{Quote(entry.Target)}}, "backup": {{(entry.Backup is null ? "null" : Quote(entry.Backup))}}}""");
-        File.WriteAllText(files.PathInside("editor", ".transaction.json"), $$"""{"version": 1, "entries": [{{string.Join(",", items)}}]}""");
-    }
-
-    private static string Quote(string value) => System.Text.Json.JsonSerializer.Serialize(value);
+    private static void WriteJournal(ModFiles files, IEnumerable<(string Target, string? Backup)> entries) =>
+        File.WriteAllBytes(
+            files.PathInside("editor", ".transaction.json"),
+            JsonSerializer.SerializeToUtf8Bytes(
+                new TransactionJournal(1, [.. entries.Select(entry => new TransactionEntry(entry.Target, entry.Backup))]),
+                ModCompactJson.Default.TransactionJournal));
 }

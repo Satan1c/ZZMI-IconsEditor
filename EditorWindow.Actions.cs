@@ -9,6 +9,7 @@ using static ZZMI.IconsEditor.Views.Ui;
 
 namespace ZZMI.IconsEditor;
 
+// Workspace commands: reload, resets, language install and the zip import flow.
 internal sealed partial class EditorWindow
 {
     private const double DetailsDialogWidth = 660;

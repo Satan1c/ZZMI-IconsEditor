@@ -2,6 +2,7 @@ using System.Text.Json;
 
 namespace ZZMI.IconsEditor.Core;
 
+// Saving, activating and resetting the artwork variants a slot offers.
 internal sealed partial class ModWorkspace
 {
     internal ArtworkCatalog GetArtwork(Slot slot)
@@ -233,10 +234,9 @@ internal sealed partial class ModWorkspace
     private static void ValidateTexture(Slot slot, ReadOnlySpan<byte> png)
     {
         // Kind slots accept the 2x render size next to the game reference size (Slot.AcceptsTextureSize);
-        // the error text names the reference size, the sizes the game contract keys on.
+        // the sizes the game contract keys on, named as the reference sizes.
         if (!PngChunks.ReadHeader(png, out var width, out var height) || !slot.AcceptsTextureSize(width, height))
-            throw new ModException(
-                "textureSize", $"Texture {slot.Key} must be a {slot.Width} × {slot.Height} PNG.",
+            throw new ModException("textureSize", "Texture {slot} must be a {width} × {height} PNG.",
                 ("slot", slot.Key), ("width", slot.Width), ("height", slot.Height));
     }
 }

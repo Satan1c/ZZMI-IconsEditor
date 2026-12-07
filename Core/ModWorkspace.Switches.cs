@@ -4,6 +4,7 @@ using System.Text.Json;
 
 namespace ZZMI.IconsEditor.Core;
 
+// The switches: which slots are on, and the ini and state files they regenerate.
 internal sealed partial class ModWorkspace
 {
     private const int CurrentSwitchSchema = 11;
@@ -21,7 +22,7 @@ internal sealed partial class ModWorkspace
     internal ModSwitches SetCharacter(string agentId, bool enabled) => UpdateSwitches(state =>
     {
         if (!state.Characters.ContainsKey(agentId))
-            throw ModMessages.UnknownAgent(agentId);
+            throw ModMessages.UnknownAgent();
 
         state.Characters[agentId] = enabled;
         if (IsPyrois(agentId) && enabled)
@@ -88,7 +89,7 @@ internal sealed partial class ModWorkspace
     private void MergeSavedSwitches(ModSwitches state, SavedSwitches saved)
     {
         if (saved.SchemaVersion is < 1 or > CurrentSwitchSchema)
-            throw new ModException("switchSchemaUnsupported", $"Unsupported switch state schema: {saved.SchemaVersion}",
+            throw new ModException("switchSchemaUnsupported", "Unsupported switch state schema: {schemaVersion}",
                 ("schemaVersion", saved.SchemaVersion));
 
         var oldPyrois = saved.SchemaVersion <= LastSinglePyroisSchema;
@@ -100,7 +101,7 @@ internal sealed partial class ModWorkspace
                     continue;
 
                 if (oldPyrois && IsPyrois(id))
-                    throw new ModException("unknownSwitchAgent", $"Unknown agent in the switch state: {id}", ("id", id));
+                    throw new ModException("unknownSwitchAgent", "Unknown agent in the switch state: {id}", ("id", id));
 
                 if (state.Characters.ContainsKey(id))
                     state.Characters[id] = value;
@@ -130,7 +131,7 @@ internal sealed partial class ModWorkspace
                 continue;
 
             if (category != LegacyLayout.Category)
-                throw new ModException("unknownSwitchCategory", $"Unknown category in the switch state: {category}",
+                throw new ModException("unknownSwitchCategory", "Unknown category in the switch state: {category}",
                     ("category", category));
 
             state.Icons = value;

@@ -5,6 +5,7 @@ using static ZZMI.IconsEditor.Views.Ui;
 
 namespace ZZMI.IconsEditor;
 
+// The crop and re-crop dialogs and saving what they render.
 internal sealed partial class EditorWindow
 {
     // Host actions may run before the first open; a ModException keeps that failure inside the localization pipeline.

@@ -39,38 +39,37 @@ internal sealed class CharacterEditorView : Grid
         kinds = new KindTabs(host);
         characterPill = new PillSwitch(host.SwitchLabels);
         // These handlers outlive the first Bind, so the data is guarded inside each lambda.
-        restore = Ui.CommandButton(host.L("restoreBundled"), () =>
+        restore = Ui.CommandButton(host.L("restoreBundled"), async () =>
         {
-            if (data is { } current) host.RestoreBundled(current.Selected);
-            return Task.CompletedTask;
+            if (data is { } current)
+                await host.RestoreBundled(current.Selected);
         });
-        fullImage = Ui.CommandButton(host.L("loadFullImage"), () =>
+        fullImage = Ui.CommandButton(host.L("loadFullImage"), async () =>
         {
-            if (data is { } current && current.FullImage is { } image) host.LoadFullImage(current.Agent, current.Selected, image);
-            return Task.CompletedTask;
+            if (data is { } current && current.FullImage is { } image)
+                await host.LoadFullImage(current.Agent, current.Selected, image);
         });
-        editCrop = Ui.CommandButton(host.L("editCrop"), () =>
+        editCrop = Ui.CommandButton(host.L("editCrop"), async () =>
         {
             if (data is not { } current)
-                return Task.CompletedTask;
+                return;
             if (current.Active is { IsBundled: true })
-                host.AdjustCopy(current.Selected);
+                await host.AdjustCopy(current.Selected);
             else
-                host.RecropIcon(current.Selected);
-            return Task.CompletedTask;
+                await host.RecropIcon(current.Selected);
         });
         ToolTip.SetShowOnDisabled(editCrop, true);
         // Hidden unless the shown kind is unconfigured and the character has library-card menu art.
-        seedFromMenu = Ui.CommandButton(host.L("kindStarter"), () =>
+        seedFromMenu = Ui.CommandButton(host.L("kindStarter"), async () =>
         {
-            if (data is { } current && current.MenuThumb is not null) host.SeedFromMenuArt(current.Agent, current.Selected);
-            return Task.CompletedTask;
+            if (data is { } current && current.MenuThumb is not null)
+                await host.SeedFromMenuArt(current.Agent, current.Selected);
         });
         seedFromMenu.IsVisible = false;
-        resetCharacter = Ui.CommandButton(host.L("resetCharacterDefaults"), () =>
+        resetCharacter = Ui.CommandButton(host.L("resetCharacterDefaults"), async () =>
         {
-            if (data is { } current) host.ResetCharacter(current.Agent);
-            return Task.CompletedTask;
+            if (data is { } current)
+                await host.ResetCharacter(current.Agent);
         });
         characterPill.Click += async (_, _) =>
         {

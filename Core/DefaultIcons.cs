@@ -16,7 +16,7 @@ internal static class DefaultIcons
             var parts = relative.Split(Path.DirectorySeparatorChar);
             var fields = Path.GetFileNameWithoutExtension(parts[3]).Split('.');
             if (!TryParseSlot(fields, parts[0], parts[1], parts[2], out var slot))
-                throw new ModException("defaultIconPath", $"Invalid default icon path: {relative}", ("path", relative));
+                throw new ModException("defaultIconPath", "Invalid default icon path: {path}", ("path", relative));
 
             yield return SizeFromPng(slot with { DefaultFile = relative, Gender = parts[0] }, path);
         }
@@ -28,10 +28,10 @@ internal static class DefaultIcons
         var header = new byte[24];
         if (stream.ReadAtLeast(header, header.Length, throwOnEndOfStream: false) != header.Length
             || !PngChunks.ReadHeader(header, out var width, out var height))
-            throw new ModException("defaultIconPng", $"Invalid default PNG: {path}", ("path", path));
+            throw new ModException("defaultIconPng", "Invalid default PNG: {path}", ("path", path));
 
         if (width <= 0 || height <= 0 || (long)width * height > Crop.MaxPixels) // Same 64M-pixel cap as uploads.
-            throw new ModException("defaultIconSize", $"Invalid default PNG size: {path}", ("path", path));
+            throw new ModException("defaultIconSize", "Invalid default PNG size: {path}", ("path", path));
 
         return slot with { Width = width, Height = height };
     }

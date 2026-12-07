@@ -2,6 +2,7 @@ using ZZMI.IconsEditor.Core;
 
 namespace ZZMI.IconsEditor;
 
+// Toggling the DDS format for future writes.
 internal sealed partial class EditorWindow
 {
     private DdsFormat ddsFormat;

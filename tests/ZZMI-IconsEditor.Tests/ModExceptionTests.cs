@@ -33,8 +33,11 @@ public sealed class ModExceptionTests : IDisposable
         var error = Assert.Throws<ModException>(() =>
             workspace.SaveArtwork(slot, TestImages.SolidPng(ModFixture.TextureSize / 2, SKColors.Red)));
 
+        Assert.Equal("textureSize", error.MessageKey);
+        Assert.Equal(ModFixture.TextureSize, error.Values.Single(value => value.Name == "width").Value);
+        Assert.Equal(ModFixture.TextureSize, error.Values.Single(value => value.Name == "height").Value);
+
         var text = new Localizer(_directory).Localize(error);
-        Assert.Equal(error.Message, text);
-        Assert.Contains("64 × 64", text, StringComparison.Ordinal);
+        Assert.Contains($"{ModFixture.TextureSize} × {ModFixture.TextureSize}", text, StringComparison.Ordinal);
     }
 }

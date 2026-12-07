@@ -38,8 +38,7 @@ internal static class LegacyDefaults
             if (namedSlots.TryGetValue(slot.Key, out var named))
             {
                 if (!SamePortrait(named, slot))
-                    throw new ModException("conflictingDefaultSlot", $"Conflicting default icon slot: {slot.Key}",
-                        ("slot", slot.Key));
+                    throw ModMessages.ConflictingDefaultSlot(slot.Key);
 
                 continue;
             }

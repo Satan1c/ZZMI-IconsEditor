@@ -2,11 +2,22 @@ using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Text;
 using SkiaSharp;
+using ZZMI.IconsEditor.Core;
 
 namespace ZZMI.IconsEditor.Tests;
 
 internal static class TestImages
 {
+    // A bundled-style default written under the caller's temp mod folder. Discovery reads it on the
+    // next open; callers use the returned path to replace, delete or compare it.
+    internal static string WriteDefault(string directory, string relativePath, int size)
+    {
+        var path = Path.Combine(directory, "editor", "defaults", relativePath);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllBytes(path, SolidPng(size, SKColors.Green));
+        return path;
+    }
+
     internal static byte[] SolidPng(int size, SKColor color)
     {
         using var bitmap = new SKBitmap(size, size, SKColorType.Rgba8888, SKAlphaType.Unpremul);
@@ -68,17 +79,18 @@ internal static class TestImages
     /// <summary>A solid BC1 (DXT1) DDS, the format most mod packs ship.</summary>
     internal static byte[] Dds(int size)
     {
+        // A plain legacy DDS: 128 header bytes (the stored 124 plus the 4-byte "DXT1" fourCC), then blocks.
         const int headerBytes = 128;
         const int blockBytes = 8;
-        var blocks = (size / 4) * (size / 4);
+        var blocks = (size / DdsHeader.BlockSize) * (size / DdsHeader.BlockSize);
         var bytes = new byte[headerBytes + blocks * blockBytes];
         "DDS "u8.CopyTo(bytes);
-        WriteUInt32(bytes, 4, 124);
-        WriteUInt32(bytes, 12, (uint)size);
-        WriteUInt32(bytes, 16, (uint)size);
-        WriteUInt32(bytes, 76, 32);
-        WriteUInt32(bytes, 80, 4);
-        "DXT1"u8.CopyTo(bytes.AsSpan(84));
+        WriteUInt32(bytes, DdsHeader.HeaderSizeOffset, DdsHeader.HeaderSize);
+        WriteUInt32(bytes, DdsHeader.HeightOffset, (uint)size);
+        WriteUInt32(bytes, DdsHeader.WidthOffset, (uint)size);
+        WriteUInt32(bytes, DdsHeader.PixelFormatSizeOffset, DdsHeader.PixelFormatSize);
+        WriteUInt32(bytes, DdsHeader.PixelFormatFlagsOffset, DdsHeader.PixelFormatFourCcFlag);
+        "DXT1"u8.CopyTo(bytes.AsSpan(DdsHeader.FourCcOffset));
 
         for (var block = 0; block < blocks; block++)
             BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(headerBytes + block * blockBytes), 0xF800);

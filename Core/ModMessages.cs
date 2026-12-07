@@ -6,21 +6,25 @@ internal static class ModMessages
     internal static ModException NotAMod() =>
         new("notAMod", "No default portraits were found in the app folder.");
 
-    internal static ModException UnknownAgent(string agentId) =>
-        new("unknownAgent", "Unknown agent.", ("agentId", agentId));
-
-    // The agent is missing before its id is known; the CSV message has no placeholder.
+    // The CSV message has no placeholder; the agent id is never part of the text.
     internal static ModException UnknownAgent() =>
         new("unknownAgent", "Unknown agent.");
 
     internal static ModException DuplicateDefaultSlot(string slot) =>
-        new("duplicateDefaultSlot", $"Duplicate default icon slot: {slot}", ("slot", slot));
+        new("duplicateDefaultSlot", "Duplicate default icon slot: {slot}", ("slot", slot));
+
+    // The fallback is the CSV template itself; the slot travels only through the values.
+    internal static ModException ConflictingDefaultSlot(string slot) =>
+        new("conflictingDefaultSlot", "Conflicting default icon slot: {slot}", ("slot", slot));
+
+    internal static ModException ConflictingDefaultIcons(string agentId) =>
+        new("conflictingDefaultIcons", "Conflicting default icons for character: {agent}", ("agent", agentId));
 
     internal static ModException NoSlots() =>
         new("noSlots", "This character has no selectable icons.");
 
     internal static ModException CropSourceMissing() =>
-        new("cropSourceMissing", "This artwork has no stored source image to re-crop.");
+        new("cropSourceMissing", "This icon has no stored source image to re-crop.");
 
     // The fallback carries the number through the same placeholder as the CSV, so it never hardcodes the limit.
     internal static ModException ImageTooLarge(long limitMegabytes) =>
@@ -41,4 +45,8 @@ internal static class ModMessages
     // A kind slot starts unconfigured, so "Restore bundled" has nothing to activate there.
     internal static ModException BundledArtworkMissing() =>
         new("bundledArtworkMissing", "This icon has no bundled default to restore.");
+
+    // The CSV template has no placeholder, so the invalid row is diagnostics and does not travel through values.
+    internal static ModException ShapeDefaultsInvalid() =>
+        new("shapeDefaultsInvalid", "The shape defaults roster has an invalid row.");
 }

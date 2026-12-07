@@ -117,8 +117,8 @@ internal sealed partial class ModWorkspace
         var trimmed = name.Trim();
         return trimmed.Length is > 0 and <= MaxNameLength
             ? trimmed
-            : throw new ModException(
-                "artworkNameLength", $"Artwork names must contain 1 to {MaxNameLength} characters.", ("limit", MaxNameLength));
+            : throw new ModException("artworkNameLength", "Artwork names must contain 1 to {limit} characters.",
+                ("limit", MaxNameLength));
     }
 
     private static bool ValidArtworkId(string id) => id.Length > 0 && id.All(char.IsAsciiLetterOrDigit);

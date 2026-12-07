@@ -8,6 +8,7 @@ using static ZZMI.IconsEditor.Views.Ui;
 
 namespace ZZMI.IconsEditor;
 
+// The top bar: header, command buttons and the language and theme pickers.
 internal sealed partial class EditorWindow
 {
     private readonly List<Control> needsMod = [];

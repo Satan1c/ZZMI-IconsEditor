@@ -1,5 +1,6 @@
 namespace ZZMI.IconsEditor.Core;
 
+// The DDS format preference file (editor/dds-format), read and written.
 internal sealed partial class ModWorkspace
 {
     private const string DdsFormatFile = "dds-format";

@@ -4,6 +4,7 @@ using static ZZMI.IconsEditor.Views.Ui;
 
 namespace ZZMI.IconsEditor;
 
+// The shared dialog chrome and the confirm and name prompts.
 internal sealed partial class EditorWindow
 {
     private const double ConfirmDialogWidth = 455;

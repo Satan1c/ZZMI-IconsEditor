@@ -82,7 +82,7 @@ internal sealed partial class ModWorkspace
     internal string? GetFullImage(Agent agent)
     {
         if (!Agents.Any(candidate => candidate.Id == agent.Id))
-            throw ModMessages.UnknownAgent(agent.Id);
+            throw ModMessages.UnknownAgent();
 
         string[] parts = agent.Id switch
         {
@@ -110,6 +110,6 @@ internal sealed partial class ModWorkspace
     {
         using var stream = File.OpenRead(path);
         return JsonSerializer.Deserialize(stream, type)
-            ?? throw new ModException("fileEmptyJson", $"Empty JSON: {path}", ("path", path));
+            ?? throw new ModException("fileEmptyJson", "Empty JSON: {path}", ("path", path));
     }
 }

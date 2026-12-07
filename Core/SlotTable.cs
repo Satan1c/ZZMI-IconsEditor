@@ -50,8 +50,7 @@ internal sealed class SlotTable
             var duplicate = result.Values.FirstOrDefault(slot =>
                 slot.AgentId == row.AgentId && slot.SkinId == row.SkinId && slot.Kind == row.Kind);
             if (duplicate is not null)
-                throw new ModException("conflictingDefaultSlot", $"Conflicting default icon slot: {duplicate.Key}",
-                    ("slot", duplicate.Key));
+                throw ModMessages.ConflictingDefaultSlot(duplicate.Key);
 
             result[kindKey] = new Slot(kindKey, row.Hash, row.AgentId, row.SkinId, row.Width, row.Height,
                 null, null, menu.Gender)
@@ -96,8 +95,7 @@ internal sealed class SlotTable
 
         if (group.Any(slot => slot.AgentId != group.Key || slot.Gender != gender)
             || group.Count(slot => slot.Kind == IconKind.Menu) != skins.Length)
-            throw new ModException("conflictingDefaultIcons", $"Conflicting default icons for character: {group.Key}",
-                ("agent", group.Key));
+            throw ModMessages.ConflictingDefaultIcons(group.Key);
 
         return new Agent(group.Key, gender, [.. skins.Select(id => new Skin(id))]);
     }

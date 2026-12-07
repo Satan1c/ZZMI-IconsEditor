@@ -22,13 +22,13 @@ internal static class ShapeDefaults
 
             var fields = line.Split(',');
             if (fields.Length != 6)
-                throw new ModException("shapeDefaultsInvalid", $"Invalid shape defaults row: {line}", ("line", line));
+                throw ModMessages.ShapeDefaultsInvalid();
 
             var (hash, agent, skin, shape, width, height) =
                 (fields[0], fields[1], fields[2], fields[3], fields[4], fields[5]);
             if (hash.Length != 8 || !hash.All(Uri.IsHexDigit)
                 || !int.TryParse(width, out var w) || !int.TryParse(height, out var h) || w <= 0 || h <= 0)
-                throw new ModException("shapeDefaultsInvalid", $"Invalid shape defaults row: {line}", ("line", line));
+                throw ModMessages.ShapeDefaultsInvalid();
 
             IconKind kind;
             try
@@ -37,7 +37,7 @@ internal static class ShapeDefaults
             }
             catch (ArgumentOutOfRangeException)
             {
-                throw new ModException("shapeDefaultsInvalid", $"Invalid shape defaults row: {line}", ("line", line));
+                throw ModMessages.ShapeDefaultsInvalid();
             }
 
             rows.Add(new RosterSlot(agent, skin, kind, hash.ToUpperInvariant(), w, h));

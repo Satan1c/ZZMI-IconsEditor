@@ -5,6 +5,7 @@ using ZZMI.IconsEditor.Localization;
 
 namespace ZZMI.IconsEditor;
 
+// The command funnel, busy guard, refreshes and the status bar.
 internal sealed partial class EditorWindow
 {
     private static Task<(ModWorkspace Workspace, ModSwitches Switches, DdsFormat Format)> OpenWorkspace(string root) => Task.Run(() =>

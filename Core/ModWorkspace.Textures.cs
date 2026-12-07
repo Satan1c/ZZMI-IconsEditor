@@ -3,6 +3,7 @@ using System.Text.Json;
 
 namespace ZZMI.IconsEditor.Core;
 
+// Rebuilding each enabled slot's DDS from its active artwork and converting legacy PNGs.
 internal sealed partial class ModWorkspace
 {
     private string TexturePath(Slot slot) => _files.PathInside(ModLayout.Texture(slot));

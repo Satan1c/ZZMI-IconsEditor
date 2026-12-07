@@ -1,5 +1,6 @@
 namespace ZZMI.IconsEditor.Core;
 
+// The thumbnail-strip choices: the bundled default first, then the custom variants.
 internal sealed partial class ModWorkspace
 {
     // The bundled default comes first, then the custom variants in catalog order.

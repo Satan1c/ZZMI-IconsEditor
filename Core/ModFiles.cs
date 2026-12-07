@@ -35,14 +35,14 @@ internal sealed partial class ModFiles
         var relative = Path.GetRelativePath(Root, path);
         if (Path.IsPathRooted(relative) || relative is "." or ".." ||
             relative.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
-            throw new ModException("pathOutsideApp", $"Path outside the app folder: {path}", ("path", path));
+            throw new ModException("pathOutsideApp", "Path outside the app folder: {path}", ("path", path));
 
         var current = Root;
         foreach (var part in relative.Split(Path.DirectorySeparatorChar))
         {
             current = Path.Combine(current, part);
             if (new FileInfo(current).LinkTarget is not null)
-                throw new ModException("pathIsSymbolicLink", $"An app file or folder is a symbolic link: {current}",
+                throw new ModException("pathIsSymbolicLink", "An app file or folder is a symbolic link: {path}",
                     ("path", current));
         }
 
@@ -69,7 +69,7 @@ internal sealed partial class ModFiles
     private FileStream OpenLock()
     {
         if (new FileInfo(_lock).LinkTarget is not null)
-            throw new ModException("lockIsSymbolicLink", $"The lock file is a symbolic link: {_lock}", ("path", _lock));
+            throw new ModException("lockIsSymbolicLink", "The lock file is a symbolic link: {path}", ("path", _lock));
 
         Directory.CreateDirectory(Path.GetDirectoryName(_lock)!);
 
@@ -89,7 +89,7 @@ internal sealed partial class ModFiles
             catch (IOException busy)
             {
                 if (waited.Elapsed >= LockTimeout)
-                    throw new ModException("editorBusy", $"The app folder is locked by another editor: {busy.Message}", busy);
+                    throw new ModException("editorBusy", "The app folder is locked by another editor.", busy);
 
                 Thread.Sleep(LockRetryMilliseconds);
             }
@@ -119,7 +119,7 @@ internal sealed partial class ModFiles
     {
         var path = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
         if (!Directory.Exists(path))
-            throw new ModException("missingAppFolder", $"The app folder is missing: {path}", ("path", path));
+            throw new ModException("missingAppFolder", "The app folder is missing: {path}", ("path", path));
 
         // Match the original editor's lock key even when the selected folder is reached through a symbolic link.
         var current = Path.GetPathRoot(path)!;

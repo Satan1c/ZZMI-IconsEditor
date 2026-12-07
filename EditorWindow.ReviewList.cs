@@ -7,6 +7,7 @@ using static ZZMI.IconsEditor.Views.Ui;
 
 namespace ZZMI.IconsEditor;
 
+// The checkbox rows of the zip-import review dialog.
 internal sealed partial class EditorWindow
 {
     private sealed record ReviewChoice(ZipIconMatch Match, CheckBox Box);

@@ -1,5 +1,6 @@
 namespace ZZMI.IconsEditor.Core;
 
+// The on, off and partial states the switches report per character and category.
 internal sealed partial class ModWorkspace
 {
     internal SwitchState GetCharacterState(Agent agent) => CharacterState(GetSwitches(), agent);
@@ -20,5 +21,5 @@ internal sealed partial class ModWorkspace
 
     private Agent KnownAgent(Agent agent) =>
         Agents.FirstOrDefault(candidate => candidate.Id == agent.Id)
-        ?? throw ModMessages.UnknownAgent(agent.Id);
+        ?? throw ModMessages.UnknownAgent();
 }

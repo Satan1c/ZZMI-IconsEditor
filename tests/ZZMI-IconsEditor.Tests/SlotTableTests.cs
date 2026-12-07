@@ -15,8 +15,8 @@ public sealed class SlotTableTests : IDisposable
     [Fact]
     public void A_fresh_app_folder_discovers_portraits_and_generates_the_ini()
     {
-        WriteDefault("female/alice/default/default.7bf57b2b.1_2_31_32.png", 32);
-        WriteDefault("female/alice/skin1/skin1.be5c555f.png", 64);
+        TestImages.WriteDefault(_directory, "female/alice/default/default.7bf57b2b.1_2_31_32.png", 32);
+        TestImages.WriteDefault(_directory, "female/alice/skin1/skin1.be5c555f.png", 64);
 
         var workspace = ModWorkspace.Open(_directory);
 
@@ -50,7 +50,7 @@ public sealed class SlotTableTests : IDisposable
     [Fact]
     public void Numbered_defaults_migrate_even_when_the_ini_has_no_enabled_slots()
     {
-        var oldDefault = WriteDefault("CI_Icon_001.png", 64);
+        var oldDefault = TestImages.WriteDefault(_directory, "CI_Icon_001.png", 64);
         File.WriteAllText(Path.Combine(_directory, "Icons.ini"), "namespace = CleanIconPack\n");
         File.WriteAllText(Path.Combine(_directory, "editor", "state.json"), """{"schema_version":11,"slots":{"CI_Icon_001":false}}""");
 
@@ -73,15 +73,15 @@ public sealed class SlotTableTests : IDisposable
     {
         const string first = "female/anby/default/default.ea820cf1.png";
         const string second = "female/anby/extra/extra.abcdef02.png";
-        var firstPath = WriteDefault(first, 32);
-        var secondPath = WriteDefault(second, 32);
+        var firstPath = TestImages.WriteDefault(_directory, first, 32);
+        var secondPath = TestImages.WriteDefault(_directory, second, 32);
         var workspace = ModWorkspace.Open(_directory);
         workspace.SetSlot(workspace.Slots.Single(slot => slot.SkinId == "extra"), false);
 
         File.Delete(secondPath);
         Assert.Equal(3, ModWorkspace.Open(_directory).Slots.Count);
 
-        WriteDefault(second, 32);
+        TestImages.WriteDefault(_directory, second, 32);
         var replacement = TestImages.SolidPng(32, SKColors.Red);
         var dds = Path.Combine(_directory, "icons", "default", "female", "anby", "default", "default.dds");
         File.SetLastWriteTimeUtc(dds, new DateTime(2001, 1, 1, 0, 0, 0, DateTimeKind.Utc));
@@ -99,7 +99,7 @@ public sealed class SlotTableTests : IDisposable
     [InlineData(true)]
     public void Bundled_named_defaults_can_be_installed_over_numbered_defaults(bool legacy)
     {
-        var named = WriteDefault("female/anby/default/default.ea820cf1.png", 32);
+        var named = TestImages.WriteDefault(_directory, "female/anby/default/default.ea820cf1.png", 32);
         var oldDefault = legacy
             ? Path.Combine(_directory, "TextureEditor", "defaults", "1Icons", "assets", "CI_Icon_001.png")
             : Path.Combine(_directory, "editor", "defaults", "CI_Icon_001.png");
@@ -124,7 +124,7 @@ public sealed class SlotTableTests : IDisposable
     [Fact]
     public void Named_output_keeps_switches_and_croppable_artwork_from_numbered_slots()
     {
-        WriteDefault("female/anby/default/CI_Icon_001.EA820CF1.png", 32);
+        TestImages.WriteDefault(_directory, "female/anby/default/CI_Icon_001.EA820CF1.png", 32);
         var variantPath = Path.Combine(_directory, "editor", "variants", "CI_Icon_001");
         var sourceRelative = "editor/sources/custom/CI_Icon_001/custom1.png";
         var sourcePath = Path.Combine(_directory, sourceRelative.Replace('/', Path.DirectorySeparatorChar));
@@ -161,8 +161,8 @@ public sealed class SlotTableTests : IDisposable
     [InlineData("ResourceImported", "icons/default/female/pyrois-female/default/default.dds")]
     public void Shared_hash_import_can_target_old_resources_or_named_dds_paths(string resource, string filename)
     {
-        WriteDefault("male/pyrois-male/default/default.8108a7b1.png", 32);
-        WriteDefault("female/pyrois-female/default/default.8108a7b1.png", 32);
+        TestImages.WriteDefault(_directory, "male/pyrois-male/default/default.8108a7b1.png", 32);
+        TestImages.WriteDefault(_directory, "female/pyrois-female/default/default.8108a7b1.png", 32);
         var workspace = ModWorkspace.Open(_directory);
         var zip = Path.Combine(_directory, "import.zip");
         var ini = $"[TextureOverride.Imported]\nhash = 8108a7b1\nthis = {resource}\n\n[{resource}]\nfilename = {filename}\n";
@@ -177,20 +177,12 @@ public sealed class SlotTableTests : IDisposable
     [Fact]
     public void Duplicate_slot_files_leave_the_existing_ini_intact()
     {
-        WriteDefault("female/anby/default/default.ea820cf1.png", 32);
-        WriteDefault("female/anby/default/default.ea820cf2.png", 32);
+        TestImages.WriteDefault(_directory, "female/anby/default/default.ea820cf1.png", 32);
+        TestImages.WriteDefault(_directory, "female/anby/default/default.ea820cf2.png", 32);
         var ini = Path.Combine(_directory, "Icons.ini");
         File.WriteAllText(ini, "original");
 
         Assert.Throws<ModException>(() => ModWorkspace.Open(_directory));
         Assert.Equal("original", File.ReadAllText(ini));
-    }
-
-    private string WriteDefault(string relativePath, int size)
-    {
-        var path = Path.Combine(_directory, "editor", "defaults", relativePath);
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllBytes(path, TestImages.SolidPng(size, SKColors.Green));
-        return path;
     }
 }

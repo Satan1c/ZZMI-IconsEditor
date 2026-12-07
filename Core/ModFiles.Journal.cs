@@ -82,7 +82,7 @@ internal sealed partial class ModFiles
         {
             // The values keep both messages localizable; the recovery error stays the inner exception.
             throw new ModException("journalRecoveryFailed",
-                $"{failure.Message} Restoring the previous files also failed: {recovery.Message}",
+                "{write} Restoring the previous files also failed: {recovery}",
                 recovery,
                 [("write", failure.Message), ("recovery", recovery.Message)]);
         }
@@ -134,7 +134,7 @@ internal sealed partial class ModFiles
     {
         var backup = PathInside(path);
         if (!string.Equals(Path.GetDirectoryName(backup), _work, _pathComparison))
-            throw new ModException("journalBackupOutside", $"Backup outside the transaction directory: {path}", ("path", path));
+            throw new ModException("journalBackupOutside", "Backup outside the transaction directory: {path}", ("path", path));
 
         return backup;
     }

@@ -41,12 +41,12 @@ internal sealed class LegacyFixture : IDisposable
 
     internal void Write(string relative, string text) => Write(relative, System.Text.Encoding.UTF8.GetBytes(text));
 
-    // Same format as ModFiles' journal (paths relative to the mod), so either editor can recover it.
-    internal void WriteJournal(string folder, params (string Target, string? Backup)[] entries)
-    {
-        var items = entries.Select(entry => new Dictionary<string, string?> { ["target"] = entry.Target, ["backup"] = entry.Backup });
-        Write($"{folder}/.transaction.json", JsonSerializer.Serialize(new Dictionary<string, object> { ["version"] = 1, ["entries"] = items }));
-    }
+    // The same journal ModFiles writes (paths relative to the mod), so either editor can recover it.
+    internal void WriteJournal(string folder, params (string Target, string? Backup)[] entries) =>
+        Write($"{folder}/.transaction.json",
+            JsonSerializer.SerializeToUtf8Bytes(
+                new TransactionJournal(1, [.. entries.Select(entry => new TransactionEntry(entry.Target, entry.Backup))]),
+                ModCompactJson.Default.TransactionJournal));
 
     internal static string[] Tree(string root) =>
         [.. Directory.GetFiles(root, "*", SearchOption.AllDirectories)
