@@ -11,7 +11,7 @@ internal sealed class Appearance
     public const string PlainId = "plain";
 
     // A key-based shape so the startup channel can localize it, matching the Localizer.LoadErrors channel.
-    internal sealed record ThemeFailure(string Key, string Detail);
+    internal sealed record ThemeFailure(string Key, string Detail, ModException? Cause = null);
 
     private readonly string dataRoot;
     private readonly string settings;
@@ -74,23 +74,15 @@ internal sealed class Appearance
         if (!File.Exists(settings))
             return StreetId;
 
-        // Cap before read: a swapped settings file must not buffer. The failure rides the same channel
-        // a corrupt file uses, with a detail that names the cap instead of a file exception.
-        if (new FileInfo(settings).Length > BoundedRead.MaxThemeBytes)
-        {
-            LoadError = new ThemeFailure("themeReadFailed",
-                $"The saved theme file is larger than {BoundedRead.MaxThemeBytes / ByteUnits.Kilobyte} KB.");
-            return StreetId;
-        }
-
         try
         {
-            return File.ReadAllText(settings).Trim();
+            return BoundedRead.ReadAllText(settings, BoundedRead.MaxThemeBytes).Trim();
         }
         catch (Exception ex)
         {
             // Key + raw cause (file exceptions carry no message key); the reader formats the sentence at display time.
-            LoadError = new ThemeFailure("themeReadFailed", ex.Message);
+            // A ModException cause keeps its own key, so the cap message localizes too.
+            LoadError = new ThemeFailure("themeReadFailed", ex.Message, ex as ModException);
             return StreetId;
         }
     }

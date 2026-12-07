@@ -116,6 +116,22 @@ public sealed class CropTests : IDisposable
         Assert.Equal(SKColors.White, rendered.GetPixel(16, 24));
     }
 
+    [Theory]
+    [InlineData(16, 32)] // no scaling needed: still a copy
+    [InlineData(64, 16)] // downscaled
+    public void PreScale_returns_a_new_bitmap_the_caller_owns(int sourceSize, int targetSize)
+    {
+        using var source = new SKBitmap(sourceSize, sourceSize);
+        source.Erase(SKColors.Red);
+
+        var scaled = Crop.PreScale(source, targetSize, targetSize);
+        scaled.Dispose();
+
+        Assert.NotSame(source, scaled);
+        Assert.Equal(sourceSize, source.Width); // the source is still alive and untouched
+        Assert.Equal(SKColors.Red, source.GetPixel(0, 0));
+    }
+
     [Fact]
     public void A_file_over_the_import_limit_is_refused_before_being_read_back()
     {

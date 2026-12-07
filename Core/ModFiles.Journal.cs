@@ -113,8 +113,8 @@ internal sealed partial class ModFiles
             return;
 
         // Use the original editor's journal format so either editor can recover an interrupted write.
-        BoundedRead.EnsureWithin(_journal, new FileInfo(_journal).Length, JournalCapBytes);
-        var journal = JsonSerializer.Deserialize(File.ReadAllBytes(_journal), ModCompactJson.Default.TransactionJournal);
+        var journal = JsonSerializer.Deserialize(
+            BoundedRead.ReadAllBytes(_journal, JournalCapBytes), ModCompactJson.Default.TransactionJournal);
         if (journal?.Version != JournalVersion || journal.Entries.Any(entry => entry is null))
             throw new ModException("journalUnsupported", "Unsupported mod transaction journal.");
 

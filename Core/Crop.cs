@@ -2,13 +2,6 @@ using SkiaSharp;
 
 namespace ZZMI.IconsEditor.Core;
 
-// The one owner of the byte units for size caps; every other layer references them rather than re-declaring them.
-internal static class ByteUnits
-{
-    internal const int Kilobyte = 1024;
-    internal const int Megabyte = 1024 * 1024;
-}
-
 internal readonly record struct Framing(double Zoom, double X, double Y)
 {
     public static Framing Centered => new(1, 0, 0);
@@ -202,16 +195,17 @@ internal static class Crop
     // The seed downscale is deliberate and large (a 1024 px menu card to a 128-256 px icon), so the
     // source is pre-scaled with the cubic sampler the legacy "High" filter quality maps to; Render's
     // own draw then works near 1:1 and its plain linear sampling no longer aliases.
+    // Always a new bitmap that the caller owns, even when no scaling is needed.
     internal static SKBitmap PreScale(SKBitmap source, int width, int height)
     {
         var scale = Math.Min(1.0, Math.Min((double)width / source.Width, (double)height / source.Height));
         if (scale >= 1)
-            return source;
+            return source.Copy() ?? throw ModMessages.ImageDecodeFailed();
 
         return source.Resize(new SKSizeI(
             Math.Max(1, (int)Math.Round(source.Width * scale)),
             Math.Max(1, (int)Math.Round(source.Height * scale))), new SKSamplingOptions(SKCubicResampler.Mitchell))
-            ?? source;
+            ?? throw ModMessages.ImageDecodeFailed();
     }
 
     // A null mask (the rectangle kind) keeps the full frame: no cut-out is applied.

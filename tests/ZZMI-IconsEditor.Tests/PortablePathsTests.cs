@@ -79,10 +79,10 @@ public sealed class PortablePathsTests : IDisposable
         Assert.Equal(Appearance.StreetId, theme.Id);
         var failure = Assert.IsType<Appearance.ThemeFailure>(theme.LoadError);
         Assert.Equal("themeReadFailed", failure.Key);
-        Assert.Contains("1 KB", failure.Detail);
+        Assert.Equal("fileTooLarge", failure.Cause?.MessageKey);
 
         var text = new Localizer(_root);
-        Assert.Contains(failure.Detail, text.Format(failure.Key, ("message", failure.Detail)));
+        Assert.Contains("1 KB", text.Localize(failure.Cause!));
     }
 
     [Fact]

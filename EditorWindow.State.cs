@@ -107,7 +107,8 @@ internal sealed partial class EditorWindow
     {
         var issues = new List<string>(text.LoadErrors);
         if (theme.LoadError is { } themeFailure)
-            issues.Add(text.Format(themeFailure.Key, ("message", themeFailure.Detail)));
+            issues.Add(text.Format(themeFailure.Key,
+                ("message", themeFailure.Cause is { } cause ? text.Localize(cause) : themeFailure.Detail)));
 
         if (issues.Count != 0)
             SetStatus(JoinFailures(failure, IssuesText(issues)), error: true);
