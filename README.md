@@ -27,8 +27,10 @@ Plain theme with the Japanese pack.
 
 - Search characters and skins in any language, filter by skin count or gender, and switch characters, the icon portraits and individual skins.
   Pyrois male and Pyrois female are mutually exclusive.
-- Upload PNG, JPEG or WebP images as new icons for a skin, and crop them to the portrait mask.
+- Upload PNG, JPEG or WebP images as new icons for a skin, and crop them to the mask of the selected shape.
   The uploaded original is kept, so the icon can be re-cropped later.
+- Add circle and rectangle icons for characters that have shape slots, and adjust bundled icons as copies.
+  **Adjust a copy** saves a new re-croppable icon and never changes the bundled file.
 - Mass install from community zip icon mods with **Import ZIP…**.
   The app reads the zip's `.ini` files, matches textures to slots by hash (following the resource names they reference), and applies a shared hash to every slot that uses it.
   It skips unmatched textures, conflicting matches, and INI files inside folders whose names start with `DISABLED`.
@@ -54,9 +56,11 @@ Clicking OFF or PART turns the switch on; clicking ON turns it off.
 ### Character editor
 
 Opened from a card. The header has **← Back**, the character name, the character switch and **Restore this agent's defaults**, which restores every skin of the character after a confirmation.
+Shape icons go back to empty.
 Esc or Backspace also goes back, unless a text box has focus or an operation is running.
 
 The left column lists the skins.
+When the character has shape slots, **Menu**, **Circle** and **Rectangle** tabs above the list choose which shape's skins are shown.
 Each row has a thumbnail, the skin name, a ⚠ when the skin has a conversion problem (hover for details), and its own switch.
 Clicking a row selects the skin.
 
@@ -68,9 +72,11 @@ The right column shows the current texture as a large preview with its size and 
 - **+** opens a file picker for PNG, JPEG or WebP images, and an image dropped on the editor is handled the same way.
   The image goes through the crop dialog and is added as a new custom tile.
 
-Below the strip, **Restore bundled image** makes the bundled icon active, and **Load full image** opens the crop dialog on a full source image in the app folder when one is available.
+Below the strip, **Restore bundled image** makes the bundled icon active, and **Load full image** opens the crop dialog on a full source image when one is available in `editor/sources/` (or the legacy `TextureEditor/sources/`).
 **Edit crop** re-crops the selected custom icon from its stored original.
-It is disabled for bundled artwork and for icons with no stored original, such as icons from a zip import.
+On a bundled icon the same button reads **Adjust a copy of ...** and opens a copy of the bundled image in the crop dialog, or of the full portrait when there is one.
+Saving makes the result the new active custom icon; the bundled file is never changed.
+Edit crop is disabled for icons with no stored original, such as icons from a zip import or a starter icon.
 
 ### Crop dialog
 
@@ -78,10 +84,23 @@ It is disabled for bundled artwork and for icons with no stored original, such a
 - Zoom with the mouse wheel, the zoom slider, or the + and - keys.
   Drag to pan, or use the arrow keys (Shift for larger steps).
 - **Allow partial overlap** lets a partial crop fit the whole image inside the frame.
-- **Apply to all skins** saves the same framing for every skin of the character.
-  It is enabled only when the character has more than one skin.
+- **Apply to all skins** saves the same framing for every skin of the current shape.
+  It is enabled only when that shape has more than one skin.
+- **Also save this framing to the other shapes** lists the character's other shapes, each with a checkbox and a live preview.
+  Checked shapes are saved in the same batch, to all of their skins.
 - Ctrl+C and Ctrl+V (Cmd on macOS) copy and paste the framing between slots when the source images have the same dimensions.
 - **Reset image** restores the starting framing; Esc cancels.
+
+### Icon shapes
+
+A character can also have circle and rectangle icons, which use the same crop dialog and icon strip as menu skins.
+A shape slot starts empty and is left out of `Icons.ini` until it has an icon.
+
+- **Start from menu art** appears on an empty shape.
+  It creates the first icon from the full portrait, or from the menu card when there is no portrait, centred in the shape.
+  The starter icon has no stored original, so it cannot be re-cropped.
+- A circle icon keeps only the pixels inside the circle; a rectangle icon keeps the full frame.
+- Shape icons are saved at twice the roster size, so a 256 × 256 circle is stored as 512 × 512; the roster size is also accepted.
 
 ## App folder
 
@@ -91,22 +110,29 @@ The editor reads and updates that app folder at startup. Use **Refresh** to relo
 Only one editor can update an app folder at a time.
 The app takes `editor/.lock` while reading or writing app data, and reports the folder as locked if another editor still holds it after 30 seconds.
 
+Files the app reads are size-capped: editor data files and the journal at 16 MB, the theme and DDS format preference files at 1 KB, and images (uploads, stored textures and journal backups) at 40 MB.
+A larger file is not read, and the app reports it as too large.
+
 ## Files in the app folder
 
 The app folder contains the game files and editor data:
 
 - `Icons.ini`, the only ini. The game reads it, and disabled slots are left out.
 - `icons/default/<gender>/<character>/<skin>/<skin>.dds`, the generated live icons. This path stays the same when you select a different image for a skin.
+  Circle and rectangle icons use the same folders with `<skin>.circle.dds` or `<skin>.rectangle.dds` names.
   The editor writes BC3 sRGB DDS by default. Use the **DDS** button to switch future saves to BC1 sRGB.
 - `editor/defaults/<gender>/<character>/<skin>/<skin>.<hash>.png`, with one PNG per portrait.
   Use `female`, `male`, or `unknown` for gender. Use letters, digits, hyphens, or underscores in character and skin folders. The eight-digit hexadecimal hash identifies the game texture.
   An optional crop suffix contains four coordinates, as in `default.7bf57b2b.478_63_1270_848.png`.
 - `editor/variants/`, `editor/sources/` (including uploaded image originals under `sources/custom/`) and `editor/state.json`, which store edits and preferences.
+  Shape variants sit in a `circle/` or `rectangle/` folder under their skin.
 
 Add a character or skin by creating its folders and placing a matching PNG inside. The editor gets the roster from those files.
+Circle and rectangle slots have no default PNG; they come from the shape roster built into the app (`Data/shape-defaults.csv`, regenerated by `scripts/generate-shape-defaults.py`), so a character missing from that roster has no shape slots.
 For example, `editor/defaults/female/alice/default/default.7bf57b2b.png` generates `[TextureOverride.Alice.Default]` and `icons/default/female/alice/default/default.dds`.
+A circle slot for the same skin would use `[TextureOverride.Alice.Default.Circle]` and `icons/default/female/alice/default/default.circle.dds`.
 Folder names such as `skin1` and `summer-outfit` display as **Skin 1** and **Summer Outfit**. Release packages include 94 default portraits.
-**Load full image** is available when a full source image is present under `editor/sources/`.
+**Load full image** is available when a full source image is present under `editor/sources/` (or the legacy `TextureEditor/sources/`).
 
 At startup, the editor generates `Icons.ini` and DDS files in `icons/` from the available portraits and saved switches.
 It imports numbered portraits from previous layouts, including the older Clean Icon Editor Lite layout.
