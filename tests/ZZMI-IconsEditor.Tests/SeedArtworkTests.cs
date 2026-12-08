@@ -28,11 +28,7 @@ public sealed class SeedArtworkTests : IDisposable
     {
         var menu = workspace.Slots.Single(slot => slot.Kind == IconKind.Menu);
         var sourcePath = workspace.PreferredKindSource(target) ?? workspace.GetLiveTexture(menu);
-        using var source = Crop.Load(sourcePath);
-        using var mask = IconMask.Load(target.Kind);
-        var (width, height) = target.RenderSize;
-        using var scaled = Crop.PreScale(source, width, height);
-        return Crop.Render(scaled, mask, width, height, Framing.Centered, gameOrientation: EditorWindow.SeedGameOrientation);
+        return EditorWindow.RenderSeed(sourcePath, target, uprightSource: workspace.PreferredKindSource(target) is not null);
     }
 
     private void SeedSlot(ModWorkspace workspace, Slot target) =>
@@ -98,6 +94,26 @@ public sealed class SeedArtworkTests : IDisposable
 
         var ini = File.ReadAllText(Path.Combine(_directory, "Icons.ini"));
         Assert.Contains("[TextureOverride.Alice.Default.Circle]", ini, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_portrait_seed_is_stored_flipped_relative_to_the_upright_source()
+    {
+        var path = Path.Combine(_directory, "editor", "defaults", "female", "alice", "default", "default.7bf57b2b.png");
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllBytes(path, TestImages.SolidPng(32, SKColors.Green));
+        var portrait = Path.Combine(_directory, "editor", "sources", "alice.png");
+        Directory.CreateDirectory(Path.GetDirectoryName(portrait)!);
+        File.WriteAllBytes(portrait, TestImages.TopWhiteBottomBlackPng(64));
+        var workspace = ModWorkspace.Open(_directory);
+        var rectangle = workspace.Slots.Single(slot => slot.Kind == IconKind.Rectangle);
+
+        SeedSlot(workspace, rectangle);
+
+        var choice = Assert.Single(workspace.GetIconChoices(rectangle));
+        using var rendered = SKBitmap.Decode(File.ReadAllBytes(choice.ImagePath));
+        Assert.Equal(SKColors.Black, rendered.GetPixel(128, 8));   // the upright top marker ends up in the bottom row
+        Assert.Equal(SKColors.White, rendered.GetPixel(128, 120));
     }
 
     [Fact]

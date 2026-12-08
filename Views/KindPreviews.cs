@@ -123,8 +123,7 @@ internal sealed class KindPreviews
                     var slot = row.Group.Slots[0];
                     var mask = masks[row.Group.Kind];
                     var (width, height) = slot.RenderSize; // previews mirror the save render size
-                    var png = await Task.Run(() => Crop.Render(
-                        source, mask, width, height, current, gameOrientation: true, usePartial));
+                    var png = await Task.Run(() => RenderPreview(source, mask, width, height, current, usePartial));
                     if (closed)
                         return;
                     Show(row, png);
@@ -136,6 +135,11 @@ internal sealed class KindPreviews
             onError(ex);
         }
     }
+
+    // Upright, like the main crop view: only files written to disk are flipped into game orientation.
+    internal static byte[] RenderPreview(
+        SKBitmap source, SKBitmap? mask, int width, int height, Framing framing, bool partial) =>
+        Crop.Render(source, mask, width, height, framing, gameOrientation: false, partial);
 
     private static void Show(Row row, byte[] png)
     {
