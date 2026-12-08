@@ -1,3 +1,4 @@
+using Avalonia;
 using Xunit;
 using ZZMI.IconsEditor.Controls;
 using ZZMI.IconsEditor.Core;
@@ -198,5 +199,19 @@ public sealed class ViewLogicTests : IDisposable
         Assert.False(IsEnabled(sourceless));
         Assert.False(IsAdjustMode(null));
         Assert.False(IsEnabled(null));
+    }
+
+    [Fact]
+    public void Double_click_recentering_reads_the_position_from_the_canvas_centre_not_the_frame_corner()
+    {
+        var framing = new Framing(2, 0.1, -0.2);
+        (int, int) canvas = (590, 442);
+        (int, int) frame = (370, 370);
+
+        var atCentre = CropSession.Recentered(framing, new Point(295, 221), canvas, frame);
+        var right = CropSession.Recentered(framing, new Point(295 + 37, 221), canvas, frame);
+
+        Assert.Equal(framing, atCentre);
+        Assert.Equal(framing with { X = 0 }, right);
     }
 }

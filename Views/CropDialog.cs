@@ -66,7 +66,7 @@ internal static class CropDialog
             session.ZoomBy(Math.Pow(WheelZoomBase, e.Delta.Y));
             e.Handled = true;
         };
-        frame.DoubleTapped += (_, e) => session.CenterOn(e.GetPosition(frame));
+        frame.DoubleTapped += (_, e) => session.CenterOn(e.GetPosition(session.Surface));
         WireDrag(frame, session.Pan, session.ZoomBy);
         return frame;
     }

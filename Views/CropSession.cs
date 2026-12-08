@@ -99,11 +99,18 @@ internal sealed class CropSession
         Draw();
     }
 
+    // The position is in canvas coordinates; the frame is centred on the canvas, so that centre is the reference.
     public void CenterOn(Point position)
     {
-        var offset = position - new Point(PreviewWidth / 2.0, previewHeight / 2.0);
-        Framing = Framing with { X = Framing.X - offset.X / PreviewWidth, Y = Framing.Y - offset.Y / previewHeight };
+        Framing = Recentered(Framing, position, canvasSize, (PreviewWidth, previewHeight));
         Draw();
+    }
+
+    internal static Framing Recentered(
+        Framing framing, Point position, (int Width, int Height) canvas, (int Width, int Height) frame)
+    {
+        var offset = position - new Point(canvas.Width / 2.0, canvas.Height / 2.0);
+        return framing with { X = framing.X - offset.X / frame.Width, Y = framing.Y - offset.Y / frame.Height };
     }
 
     public void Reset()
