@@ -237,8 +237,8 @@ journalUnsupported,不支援的 MOD 交易記錄。
 lockIsSymbolicLink,鎖定檔案是符號連結：{path}
 pathIsSymbolicLink,應用程式檔案或資料夾是符號連結：{path}
 pathOutsideApp,路徑位於應用程式資料夾之外：{path}
-iconMaskDecodeFailed,無法解譯內嵌的選取遮罩。
-iconMaskMissing,缺少內嵌的選取遮罩。
+iconMaskDecodeFailed,無法解譯內嵌的圖示遮罩。
+iconMaskMissing,缺少內嵌的圖示遮罩。
 switchSchemaUnsupported,不支援的開關狀態結構描述：{schemaVersion}
 unknownAgent,未知的角色。
 unknownSlot,未知的貼圖欄位。

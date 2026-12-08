@@ -237,8 +237,8 @@ journalUnsupported,サポートされていない MOD トランザクション�
 lockIsSymbolicLink,ロックファイルがシンボリックリンクです: {path}
 pathIsSymbolicLink,アプリのファイルまたはフォルダーがシンボリックリンクです: {path}
 pathOutsideApp,アプリフォルダー外のパス: {path}
-iconMaskDecodeFailed,組み込みの選択マスクをデコードできませんでした。
-iconMaskMissing,組み込みの選択マスクが見つかりません。
+iconMaskDecodeFailed,組み込みのアイコンマスクをデコードできませんでした。
+iconMaskMissing,組み込みのアイコンマスクが見つかりません。
 switchSchemaUnsupported,サポートされていないスイッチ状態のスキーマ: {schemaVersion}
 unknownAgent,不明なエージェントです。
 unknownSlot,不明なテクスチャスロットです。

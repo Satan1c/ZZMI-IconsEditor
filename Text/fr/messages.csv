@@ -169,8 +169,8 @@ journalUnsupported,Journal de transactions du MOD non pris en charge.
 lockIsSymbolicLink,Le fichier de verrouillage est un lien symbolique : {path}
 pathIsSymbolicLink,Un fichier ou dossier de l'application est un lien symbolique : {path}
 pathOutsideApp,Chemin hors du dossier de l'application : {path}
-iconMaskDecodeFailed,Le masque de sélection intégré n'a pas pu être décodé.
-iconMaskMissing,Le masque de sélection intégré est manquant.
+iconMaskDecodeFailed,Le masque d'icône intégré n'a pas pu être décodé.
+iconMaskMissing,Le masque d'icône intégré est manquant.
 switchSchemaUnsupported,Schéma d'états des interrupteurs non pris en charge : {schemaVersion}
 unknownAgent,Agent inconnu.
 unknownSlot,Emplacement de texture inconnu.

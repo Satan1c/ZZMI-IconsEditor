@@ -169,8 +169,8 @@ journalUnsupported,Nicht unterstütztes MOD-Transaktionsjournal.
 lockIsSymbolicLink,Die Sperrdatei ist ein symbolischer Link: {path}
 pathIsSymbolicLink,Eine App-Datei oder ein App-Ordner ist ein symbolischer Link: {path}
 pathOutsideApp,Pfad außerhalb des App-Ordners: {path}
-iconMaskDecodeFailed,Die eingebettete Auswahlmaske konnte nicht dekodiert werden.
-iconMaskMissing,Die eingebettete Auswahlmaske fehlt.
+iconMaskDecodeFailed,Die eingebettete Symbolmaske konnte nicht dekodiert werden.
+iconMaskMissing,Die eingebettete Symbolmaske fehlt.
 switchSchemaUnsupported,Nicht unterstütztes Schema für Schalterzustände: {schemaVersion}
 unknownAgent,Unbekannter Charakter.
 unknownSlot,Unbekannter Textur-Slot.

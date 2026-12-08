@@ -169,8 +169,8 @@ journalUnsupported,Registro de transacciones del MOD no compatible.
 lockIsSymbolicLink,El archivo de bloqueo es un enlace simbólico: {path}
 pathIsSymbolicLink,Un archivo o carpeta de la app es un enlace simbólico: {path}
 pathOutsideApp,Ruta fuera de la carpeta de la app: {path}
-iconMaskDecodeFailed,No se pudo decodificar la máscara de selección integrada.
-iconMaskMissing,Falta la máscara de selección integrada.
+iconMaskDecodeFailed,No se pudo decodificar la máscara de icono integrada.
+iconMaskMissing,Falta la máscara de icono integrada.
 switchSchemaUnsupported,Esquema de estados no compatible: {schemaVersion}
 unknownAgent,Agente desconocido.
 unknownSlot,Ranura de textura desconocida.
