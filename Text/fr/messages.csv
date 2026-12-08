@@ -9,7 +9,7 @@ searchCharacters,Rechercher des noms ou des skins dans toutes les langues
 characterFilters,Filtres d'agents
 importImage,Importer une image
 loadFullImage,Charger l'image complète
-iconAvatarHint,Texture carrée 1024 × 1024 ; la zone oblique extérieure est enregistrée en pixels transparents
+menuIconHint,Texture carrée 1024 × 1024 ; la zone oblique extérieure est enregistrée en pixels transparents
 width,Largeur
 height,Hauteur
 resetCharacterDefaults,Restaurer les valeurs par défaut de cet agent
@@ -51,7 +51,7 @@ allAgents,Tous les agents
 multipleSkins,Plusieurs tenues
 female,Femmes
 male,Hommes
-enablePortraits,Activer les portraits de sélection
+enablePortraits,Activer les icônes
 theme,Thème
 installLanguage,Installer un pack de langue…
 languageInstalled,Langue installée
@@ -66,8 +66,6 @@ restoreBundled,Rétablir l’image fournie
 currentTexture,Texture actuelle
 confirm,Confirmer
 cropZoom,Zoom
-previousArtwork,Retouche existante
-parkedArtwork,Retouche enregistrée
 zipSummary,{count} correspondances · {unmatched} remplacements sans correspondance · {disabled} fichiers INI désactivés
 zipImported,Icônes importées : {count}.
 enabledPortraits,Portraits activés : {count}
@@ -131,8 +129,6 @@ textureDimensions,Les dimensions de la texture doivent être comprises entre 1 e
 dataFolderMissing,Le dossier de l’application ne contient pas son dossier de données.
 dataFolderNotWritable,Impossible d'enregistrer les paramètres dans {folder} ({message}). Déplacez l'application dans un dossier accessible en écriture.
 migrationIssues,{count} icône(s) n’ont pas pu être converties en DDS et gardent pour l’instant la texture du jeu. Voir Problèmes de conversion.
-modConverted,Le mod a été converti vers la nouvelle organisation des dossiers.
-modConvertedLeftovers,Le mod a été converti vers la nouvelle organisation des dossiers. {count} fichier(s) non reconnu(s) ont été laissés en place : {files}
 migrationDetails,Problèmes de conversion
 imageUnreadable,"Choisissez une image PNG, JPEG ou WebP lisible."
 cropSourceMissing,Cette icône n’a pas d’image source enregistrée à recadrer.
@@ -171,7 +167,6 @@ editorBusy,Le dossier de l'application est verrouillé par un autre éditeur.
 fileEmptyJson,JSON vide : {path}
 journalBackupOutside,Sauvegarde hors du répertoire de transaction : {path}
 journalUnsupported,Journal de transactions du MOD non pris en charge.
-legacyMappingsMissing,Les mappages d'icônes hérités sont manquants.
 lockIsSymbolicLink,Le fichier de verrouillage est un lien symbolique : {path}
 pathIsSymbolicLink,Un fichier ou dossier de l'application est un lien symbolique : {path}
 pathOutsideApp,Chemin hors du dossier de l'application : {path}
@@ -181,9 +176,7 @@ switchSchemaUnsupported,Schéma d'états des interrupteurs non pris en charge : 
 unknownAgent,Agent inconnu.
 unknownSlot,Emplacement de texture inconnu.
 unknownSwitchAgent,Agent inconnu dans l'état des interrupteurs : {id}
-unknownSwitchCategory,Catégorie inconnue dans l'état des interrupteurs : {category}
 unknownVariant,Variante d'illustration inconnue.
-migrationConflict,Impossible de migrer {path} car {destination} existe déjà.
 journalRecoveryFailed,{write} La restauration des fichiers précédents a également échoué : {recovery}
 missingAppFolder,Le dossier de l'application est manquant : {path}
 zipUnsupportedEntryCount,Le ZIP utilise un nombre d'entrées que cet éditeur ne peut pas lire.

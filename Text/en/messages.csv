@@ -9,7 +9,7 @@ searchCharacters,Search names or skins in any language
 characterFilters,Agent filters
 importImage,Upload image
 loadFullImage,Load full image
-iconAvatarHint,1024 × 1024 square texture; the slanted outside area is saved as transparent pixels
+menuIconHint,1024 × 1024 square texture; the slanted outside area is saved as transparent pixels
 width,Width
 height,Height
 resetCharacterDefaults,Restore this agent's defaults
@@ -119,7 +119,7 @@ allAgents,All agents
 multipleSkins,Multiple skins
 female,Female
 male,Male
-enablePortraits,Enable icon portraits
+enablePortraits,Enable icons
 theme,Theme
 installLanguage,Install language pack…
 languageInstalled,Language installed
@@ -134,8 +134,6 @@ restoreBundled,Restore bundled image
 currentTexture,Current texture
 confirm,Confirm
 cropZoom,Zoom
-previousArtwork,Existing edit
-parkedArtwork,Saved edit
 zipSummary,{count} matched · {unmatched} unmatched overrides · {disabled} disabled INIs
 zipImported,Imported {count} icons.
 enabledPortraits,{count} enabled portraits
@@ -200,8 +198,6 @@ textureDimensions,Texture dimensions must be between 1 and {limit} pixels.
 dataFolderMissing,The app folder is missing its data folder.
 dataFolderNotWritable,Cannot save settings in {folder} ({message}). Move the app to a folder you can write to.
 migrationIssues,{count} icon(s) could not be converted to DDS and keep the game texture for now. See Conversion problems.
-modConverted,Converted the mod to the new folder layout.
-modConvertedLeftovers,Converted the mod to the new folder layout. {count} unrecognised file(s) were left in place: {files}
 migrationDetails,Conversion problems
 imageUnreadable,"Choose a readable PNG, JPEG or WebP image."
 cropSourceMissing,This icon has no stored source image to re-crop.
@@ -241,9 +237,7 @@ fileEmptyJson,Empty JSON: {path}
 journalBackupOutside,Backup outside the transaction directory: {path}
 journalRecoveryFailed,{write} Restoring the previous files also failed: {recovery}
 journalUnsupported,Unsupported mod transaction journal.
-legacyMappingsMissing,The legacy icon mappings are missing.
 lockIsSymbolicLink,The lock file is a symbolic link: {path}
-migrationConflict,Cannot migrate {path} because {destination} already exists.
 missingAppFolder,The app folder is missing: {path}
 pathIsSymbolicLink,An app file or folder is a symbolic link: {path}
 pathOutsideApp,Path outside the app folder: {path}
@@ -253,7 +247,6 @@ switchSchemaUnsupported,Unsupported switch state schema: {schemaVersion}
 unknownAgent,Unknown agent.
 unknownSlot,Unknown texture slot.
 unknownSwitchAgent,Unknown agent in the switch state: {id}
-unknownSwitchCategory,Unknown category in the switch state: {category}
 unknownVariant,Unknown artwork variant.
 kindMenu,Menu
 kindCircle,Circle

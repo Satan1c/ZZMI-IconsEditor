@@ -32,7 +32,7 @@ public sealed class CropSourceTests : IDisposable
         Assert.Equal(id, choice.Id);
         Assert.Equal(original, File.ReadAllBytes(choice.SourcePath!));
         Assert.EndsWith($"{id}.jpg", choice.SourcePath);
-        Assert.Equal(new CropParams($"editor/sources/custom/{ModFixture.AnbySlot}/{id}.jpg", 2.5, 0.25, -0.125, true), choice.Crop);
+        Assert.Equal(new CropParams($"editor/sources/custom/female/anby/default/{id}.jpg", 2.5, 0.25, -0.125, true), choice.Crop);
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public sealed class CropSourceTests : IDisposable
         Assert.Equal((id, "Custom 1"), (variant.Id, variant.Name));
         Assert.Equal(id, catalog.Active);
         Assert.Equal(recropped, File.ReadAllBytes(_workspace.GetLiveTexture(_slot)));
-        Assert.Equal(DdsWriter.FromPng(recropped), File.ReadAllBytes(_mod.PathOf("icons", $"{ModFixture.AnbySlot}.dds")));
+        Assert.Equal(DdsWriter.FromPng(recropped), File.ReadAllBytes(_mod.PathOf("icons", "default", "female", "anby", "default", "default.dds")));
         Assert.Equal(original, File.ReadAllBytes(ActiveChoice().SourcePath!));
         Assert.Equal(new Framing(4, 0.5, 0.5), ActiveChoice().Crop!.ToFraming());
         Assert.True(ActiveChoice().Crop!.Partial);
@@ -148,11 +148,11 @@ public sealed class CropSourceTests : IDisposable
     public void A_recorded_source_outside_the_variants_own_folder_is_ignored()
     {
         var id = Upload(TestImages.SolidPng(8, SKColors.Red)).Active;
-        File.WriteAllText(CatalogPath(), $$$"""{"active":"{{{id}}}","variants":[{"id":"{{{id}}}","name":"X","crop":{"source":"Icons.ini","zoom":1,"x":0,"y":0,"partial":false}}]}""");
+        File.WriteAllText(CatalogPath(), $$$"""{"active":"{{{id}}}","variants":[{"id":"{{{id}}}","name":"X","crop":{"source":"Menu.ini","zoom":1,"x":0,"y":0,"partial":false}}]}""");
 
         Assert.Null(ActiveChoice().SourcePath);
         _workspace.DeleteArtwork(_slot, id);
-        Assert.True(File.Exists(_mod.PathOf("Icons.ini")));
+        Assert.True(File.Exists(_mod.PathOf("Menu.ini")));
     }
 
     [Fact]
@@ -227,5 +227,5 @@ public sealed class CropSourceTests : IDisposable
 
     private IconChoice ActiveChoice() => _workspace.GetIconChoices(_slot).Single(choice => choice.IsActive);
 
-    private string CatalogPath() => _mod.PathOf("editor", "variants", ModFixture.AnbySlot, "catalog.json");
+    private string CatalogPath() => _mod.PathOf("editor", "variants", "female", "anby", "default", "catalog.json");
 }

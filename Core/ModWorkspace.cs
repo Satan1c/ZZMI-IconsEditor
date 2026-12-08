@@ -26,30 +26,17 @@ internal sealed partial class ModWorkspace
     // Slots whose texture could not be converted by the latest open or switch change; their files are left as they were.
     internal IReadOnlyList<SlotIssue> MigrationIssues { get; private set; } = [];
 
-    // Set when this open converted an older folder layout; UnknownFiles are the files it left where they were.
-    internal bool Converted { get; private set; }
-    internal IReadOnlyList<string> UnknownFiles { get; private set; } = [];
-
     internal static ModWorkspace Open(string root, SlotTable? table = null)
     {
         var files = new ModFiles(root);
-        if (ModLayout.Detect(files.Root) == ModKind.None)
+        if (!ModLayout.IsMod(files.Root))
             throw ModMessages.NotAMod();
 
         using var access = files.Acquire();
-        var legacy = ModLayout.Detect(files.Root) == ModKind.Legacy;
-        if (legacy)
-            RecoverLegacyJournal(files);
-
-        table ??= SlotTable.Discover(files, legacy);
-        LegacyDefaults.MoveFlatFiles(files, table.FlatDefaults);
+        table ??= SlotTable.Discover(files);
 
         var workspace = new ModWorkspace(files, table);
-
-        if (legacy)
-            workspace.ConvertLegacy();
-        else
-            workspace.SyncStateFiles();
+        workspace.SyncStateFiles();
 
         return workspace;
     }
@@ -91,15 +78,8 @@ internal sealed partial class ModWorkspace
             _ => [$"{agent.Id}.png"]
         };
 
-        // A mod the legacy conversion has not moved yet still keeps its portraits under TextureEditor/sources.
-        // The fallback PathInside is built only when the current-layout file is missing:
-        // it walks the segments with symlink checks, which the common hit should not pay for.
-        var current = _files.PathInside(ModLayout.Source(parts));
-        if (File.Exists(current))
-            return current;
-
-        var legacy = _files.PathInside(LegacyLayout.Source(parts));
-        return File.Exists(legacy) ? legacy : null;
+        var path = _files.PathInside(ModLayout.Source(parts));
+        return File.Exists(path) ? path : null;
     }
 
     private Slot KnownSlot(Slot slot) => _slots.TryGetValue(slot.Key, out var actual)

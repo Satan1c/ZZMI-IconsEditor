@@ -4,7 +4,7 @@
 Joins each circle/rectangle reference entry to an app slot by the entry's
 menu hash: the reference menu sections carry the same hashes the app carries
 in bundled default PNG filenames (editor/defaults/<gender>/<agent>/<skin>/
-<skin>.<hash>[.crop].png) and Data/legacy-defaults.csv. Rows whose (agent,
+<skin>.<hash>[.crop].png). Rows whose (agent,
 skin) does not exist in the app roster are skipped; reference quirks (empty
 hashes, typo'd sections, uppercase hashes) are normalized or skipped.
 
@@ -63,10 +63,6 @@ def app_menu_hashes(repo_root):
         match = re.search(r"\.([0-9a-fA-F]{8})(?:\..+)?\.png$", png.name)
         if len(parts) == 4 and match:
             hashes[match.group(1).lower()].add((parts[1], normalize_skin(parts[2])))
-    legacy = pathlib.Path(repo_root, "Data", "legacy-defaults.csv")
-    for row in csv.reader(legacy.open(encoding="utf-8")):
-        if len(row) >= 5:
-            hashes[row[1].lower()].add((row[3], normalize_skin(row[4])))
     return hashes
 
 

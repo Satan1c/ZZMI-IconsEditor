@@ -92,7 +92,7 @@ public sealed class SeedArtworkTests : IDisposable
         SeedSlot(workspace, circle);
         ModWorkspace.Open(_directory);
 
-        var ini = File.ReadAllText(Path.Combine(_directory, "Icons.ini"));
+        var ini = File.ReadAllText(Path.Combine(_directory, "Circle.ini"));
         Assert.Contains("[TextureOverride.Alice.Default.Circle]", ini, StringComparison.Ordinal);
     }
 

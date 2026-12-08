@@ -1,7 +1,7 @@
 # ZZMI Icons Editor
 
 ZZMI Icons Editor is a desktop editor for Zenless Zone Zero character icons.
-Run it from the folder that contains `Icons.ini`; it stores its data and generated game textures there.
+Run it from the folder that contains `Menu.ini`, `Circle.ini` and `Rectangle.ini`; it stores its data and generated game textures there.
 
 The app is built with Avalonia and compiled with Native AOT, so it needs no .NET runtime.
 It runs on Windows x64, Linux x64 and macOS arm64.
@@ -25,7 +25,7 @@ Plain theme with the Japanese pack.
 
 ## Features
 
-- Search characters and skins in any language, filter by skin count or gender, and switch characters, the icon portraits and individual skins.
+- Search characters and skins in any language, filter by skin count or gender, and switch characters, the icons and individual skins.
   Pyrois male and Pyrois female are mutually exclusive.
 - Upload PNG, JPEG or WebP images as new icons for a skin, and crop them to the mask of the selected shape.
   The uploaded original is kept, so the icon can be re-cropped later.
@@ -43,9 +43,9 @@ Plain theme with the Japanese pack.
 ### Library
 
 The first screen. Its top bar has **Import ZIP…**, **Refresh**, **Install language pack…**, **Restore all defaults** and **DDS: BC3**, with the language and theme menus on the right.
-**Conversion problems** appears when older app data needs attention.
+**Conversion problems** appears when a DDS conversion fails.
 
-Below the top bar are the enabled portrait count, the search box, the filter (All agents, Multiple skins, Female, Male) and the **Enable icon portraits** switch.
+Below the top bar are the enabled portrait count, the search box, the filter (All agents, Multiple skins, Female, Male) and the **Enable icons** switch.
 
 Each character is a card showing its portrait, name, skin count and an ON/OFF/PART switch.
 Clicking the card, or pressing Enter or Space on it, opens the character.
@@ -72,7 +72,7 @@ The right column shows the current texture as a large preview with its size and 
 - **+** opens a file picker for PNG, JPEG or WebP images, and an image dropped on the editor is handled the same way.
   The image goes through the crop dialog and is added as a new custom tile.
 
-Below the strip, **Restore bundled image** makes the bundled icon active, and **Load full image** opens the crop dialog on a full source image when one is available in `editor/sources/` (or the legacy `TextureEditor/sources/`).
+Below the strip, **Restore bundled image** makes the bundled icon active, and **Load full image** opens the crop dialog on a full source image when one is available in `editor/sources/`.
 **Edit crop** re-crops the selected custom icon from its stored original.
 On a bundled icon the same button reads **Adjust a copy of ...** and opens a copy of the bundled image in the crop dialog, or of the full portrait when there is one.
 Saving makes the result the new active custom icon; the bundled file is never changed.
@@ -94,7 +94,7 @@ Edit crop is disabled for icons with no stored original, such as icons from a zi
 ### Icon shapes
 
 A character can also have circle and rectangle icons, which use the same crop dialog and icon strip as menu skins.
-A shape slot starts empty and is left out of `Icons.ini` until it has an icon.
+A shape slot starts empty and is left out of its ini until it has an icon.
 
 - **Start from menu art** appears on an empty shape.
   It creates the first icon from the full portrait, or from the menu card when there is no portrait, centred in the shape.
@@ -117,7 +117,8 @@ A larger file is not read, and the app reports it as too large.
 
 The app folder contains the game files and editor data:
 
-- `Icons.ini`, the only ini. The game reads it, and disabled slots are left out.
+- `Menu.ini`, `Circle.ini` and `Rectangle.ini`, one ini per icon shape. The game reads them, and disabled slots are left out.
+  An older ini in the folder that lists the same textures is deleted when the editor generates these files.
 - `icons/default/<gender>/<character>/<skin>/<skin>.dds`, the generated live icons. This path stays the same when you select a different image for a skin.
   Circle and rectangle icons use the same folders with `<skin>.circle.dds` or `<skin>.rectangle.dds` names.
   The editor writes BC3 sRGB DDS by default. Use the **DDS** button to switch future saves to BC1 sRGB.
@@ -132,14 +133,12 @@ Circle and rectangle slots have no default PNG; they come from the shape roster 
 For example, `editor/defaults/female/alice/default/default.7bf57b2b.png` generates `[TextureOverride.Alice.Default]` and `icons/default/female/alice/default/default.dds`.
 A circle slot for the same skin would use `[TextureOverride.Alice.Default.Circle]` and `icons/default/female/alice/default/default.circle.dds`.
 Folder names such as `skin1` and `summer-outfit` display as **Skin 1** and **Summer Outfit**. Release packages include 94 default portraits.
-**Load full image** is available when a full source image is present under `editor/sources/` (or the legacy `TextureEditor/sources/`).
+**Load full image** is available when a full source image is present under `editor/sources/`.
 
-At startup, the editor generates `Icons.ini` and DDS files in `icons/` from the available portraits and saved switches.
-It imports numbered portraits from previous layouts, including the older Clean Icon Editor Lite layout.
-The migration is one-way. Files it does not recognise are left untouched and listed in the status line.
+At startup, the editor generates the shape inis and DDS files in `icons/` from the available portraits and saved switches.
 
 If a DDS conversion fails, the app reports it under **Conversion problems**.
-It keeps any previous DDS and omits the slot from `Icons.ini` when no DDS is available.
+It keeps any previous DDS and omits the slot from its ini when no DDS is available.
 
 BC1 can save faster and uses half the DDS texture data. It reduces alpha to fully transparent or fully opaque pixels and can reduce color quality.
 Changing formats affects future DDS writes. The editor keeps source PNGs so BC3 can be regenerated.
@@ -160,7 +159,7 @@ Package names use the version from the release tag without the `v`.
 - Next to the executable are the native libraries: SkiaSharp (rendering), HarfBuzzSharp (text shaping), and AvaloniaNative on macOS or av_libglesv2 on Windows.
   Keep them beside the executable.
 - Nothing is written to the user profile or to system folders.
-- The editor writes `Icons.ini`, game textures and editor data in the app folder, including `editor/.lock`.
+- The editor writes `Menu.ini`, `Circle.ini`, `Rectangle.ini`, game textures and editor data in the app folder, including `editor/.lock`.
 - The app folder must be writable. If it is not, the app reports the folder.
 
 ## Languages

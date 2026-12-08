@@ -84,9 +84,7 @@ internal static class DefaultIcons
 
         var agentId = agent.ToLowerInvariant();
         var skinId = NormalizeSkinId(skin);
-        var alias = fields[0].Equals(skinId, StringComparison.OrdinalIgnoreCase)
-            || fields[0].Equals(skin, StringComparison.OrdinalIgnoreCase) ? null : fields[0];
-        slot = new Slot(alias ?? $"{agentId}.{skinId}", fields[1].ToUpperInvariant(), agentId, skinId, 0, 0, crop, LegacyAlias: alias);
+        slot = new Slot($"{agentId}.{skinId}", fields[1].ToUpperInvariant(), agentId, skinId, 0, 0, crop);
         return true;
     }
 

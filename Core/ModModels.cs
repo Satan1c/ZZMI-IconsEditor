@@ -15,8 +15,7 @@ internal sealed record Slot(
     int Height,
     int[]? DefaultSourceCrop = null,
     string? DefaultFile = null,
-    string? Gender = null,
-    string? LegacyAlias = null)
+    string? Gender = null)
 {
     // The editor renders shape icons at twice the roster size so they stay sharp in the UI; the
     // game contract stays the slot dimensions. Menu slots never scale: their card art IS the
@@ -26,8 +25,6 @@ internal sealed record Slot(
     // Not serialized (Slot is never a JSON payload; state files store slot KEYS as dictionary keys).
     // Init-only, like the ModSwitches switch: discovery fills it after construction.
     internal IconKind Kind { get; init; }
-
-    internal bool IsNamed => Gender is not null;
 
     // True when the slot has a bundled default PNG to fall back to; kind slots start without one.
     internal bool HasArtworkSource => DefaultFile is not null;
@@ -44,31 +41,21 @@ internal sealed record Slot(
     internal bool AcceptsTextureSize(int width, int height) =>
         (width, height) == (Width, Height) || (Kind != IconKind.Menu && (width, height) == RenderSize);
 
-    internal string Key => IsNamed
-        ? Kind == IconKind.Menu
-            ? $"{AgentId}.{SkinId}"
-            : $"{AgentId}.{SkinId}.{Kind.Suffix()}"
-        : Name;
+    internal string Key => Kind == IconKind.Menu
+        ? $"{AgentId}.{SkinId}"
+        : $"{AgentId}.{SkinId}.{Kind.Suffix()}";
 
-    // Kind slots are never legacy: null makes every legacy path (LegacyMap, parked fallback, alias
-    // lookups) skip them with one guard each, all of which already test this property.
-    internal string? LegacyName => IsNamed && Kind == IconKind.Menu ? LegacyAlias : Kind == IconKind.Menu ? Name : null;
-
-    private string IniSuffix => IsNamed
-        ? Kind == IconKind.Menu
-            ? $".{IniName(AgentId)}.{IniName(SkinId)}"
-            : $".{IniName(AgentId)}.{IniName(SkinId)}.{Kind.IniSegment()}"
-        : Name;
+    private string IniSuffix => Kind == IconKind.Menu
+        ? $".{IniName(AgentId)}.{IniName(SkinId)}"
+        : $".{IniName(AgentId)}.{IniName(SkinId)}.{Kind.IniSegment()}";
 
     internal string Override => $"TextureOverride{IniSuffix}";
 
     internal string Resource => $"Resource{IniSuffix}";
 
-    internal string TextureFile => !IsNamed
-        ? $"{Name}.dds"
-        : Kind == IconKind.Menu
-            ? $"{SkinId}.dds"
-            : $"{SkinId}.{Kind.Suffix()}.dds";
+    internal string TextureFile => Kind == IconKind.Menu
+        ? $"{SkinId}.dds"
+        : $"{SkinId}.{Kind.Suffix()}.dds";
 
     private static string IniName(string id) => string.Join('-', id.Split('-', StringSplitOptions.RemoveEmptyEntries)
         .Select(part => char.ToUpperInvariant(part[0]) + part[1..]));
@@ -89,7 +76,6 @@ internal sealed record ModSwitches(
 internal sealed record SavedSwitches(
     int SchemaVersion,
     Dictionary<string, bool>? Characters = null,
-    Dictionary<string, bool>? Categories = null,
     bool? Icons = null,
     Dictionary<string, bool>? Slots = null,
     Dictionary<string, string>? DefaultVariants = null);
@@ -98,7 +84,6 @@ internal sealed record SavedSwitches(
 internal sealed record ArtworkVariant(
     string Id,
     string Name,
-    bool Renamed = false,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CropParams? Crop = null);
 
 // Source is the original image's path relative to the app folder, with forward slashes.

@@ -22,25 +22,14 @@ internal sealed partial class EditorWindow
             ShowWorkspaceStatus();
     }
 
-    private void ShowWorkspaceStatus(bool opened = false)
+    private void ShowWorkspaceStatus()
     {
         var issues = RequireWorkspace().MigrationIssues;
-        var conversion = opened && RequireWorkspace().Converted ? ConversionText() : null;
 
         if (issues.Count == 0)
-            SetStatus(conversion ?? "");
+            SetStatus("");
         else
-            SetStatus(JoinFailures(conversion, text.Format("migrationIssues", ("count", issues.Count))), error: true);
-    }
-
-    private string ConversionText()
-    {
-        var unknown = RequireWorkspace().UnknownFiles;
-        if (unknown.Count == 0)
-            return L("modConverted");
-
-        var listed = string.Join(", ", unknown.Take(MaxListedFiles));
-        return text.Format("modConvertedLeftovers", ("count", unknown.Count), ("files", unknown.Count > MaxListedFiles ? listed + ", …" : listed));
+            SetStatus(text.Format("migrationIssues", ("count", issues.Count)), error: true);
     }
 
     // Returns the failure text (null on success) so callers can keep it visible next to later notices.

@@ -113,7 +113,7 @@ public sealed class ArtworkVariantTests : IDisposable
     {
         _workspace.CreateArtwork(_slot, "A");
 
-        var catalog = File.ReadAllText(_mod.PathOf("editor", "variants", ModFixture.AnbySlot, "catalog.json"));
+        var catalog = File.ReadAllText(_mod.PathOf("editor", "variants", "female", "anby", "default", "catalog.json"));
         Assert.DoesNotContain('\n', catalog);
     }
 
@@ -122,7 +122,7 @@ public sealed class ArtworkVariantTests : IDisposable
     {
         var catalog = _workspace.CreateArtwork(_slot, "A");
         var variant = VariantPath(catalog.Active);
-        var dds = _mod.PathOf("icons", $"{ModFixture.AnbySlot}.dds");
+        var dds = _mod.PathOf("icons", "default", "female", "anby", "default", "default.dds");
         var before = File.ReadAllBytes(dds);
 
         // The artwork cap is the 40 MB production constant and ReadArtwork is private with no shrink seam,
@@ -135,7 +135,7 @@ public sealed class ArtworkVariantTests : IDisposable
 
         // The exception carries the canonical (symlink-resolved) root, which is what the gate read against.
         Assert.Equal(
-            ("path", Path.Combine(_workspace.Root, "editor", "variants", ModFixture.AnbySlot, $"{catalog.Active}.png")),
+            ("path", Path.Combine(_workspace.Root, "editor", "variants", "female", "anby", "default", $"{catalog.Active}.png")),
             error.Values[0]);
 
         // The gate fires inside ReadArtwork before any change is journaled, so the game-visible DDS is untouched.
@@ -158,23 +158,10 @@ public sealed class ArtworkVariantTests : IDisposable
     }
 
     [Fact]
-    public void An_oversized_parked_artwork_fails_with_the_keyed_cap_error()
-    {
-        // A slot without a catalog imports legacy edits through ReadOptional; the parked PNG is one of its reads.
-        var parked = _mod.PathOf("editor", "edited", $"{ModFixture.AnbySlot}.png");
-        Directory.CreateDirectory(Path.GetDirectoryName(parked)!);
-        File.WriteAllBytes(parked, new byte[Crop.MaxImportBytes + 1]);
-
-        var error = Assert.Throws<ModException>(() => _workspace.GetArtwork(_slot));
-
-        Assert.Equal("fileTooLarge", error.MessageKey);
-    }
-
-    [Fact]
     public void An_oversized_catalog_fails_with_the_keyed_cap_error()
     {
         _workspace.CreateArtwork(_slot, "A");
-        var catalog = _mod.PathOf("editor", "variants", ModFixture.AnbySlot, "catalog.json");
+        var catalog = _mod.PathOf("editor", "variants", "female", "anby", "default", "catalog.json");
         File.WriteAllBytes(catalog, new byte[BoundedRead.MaxDataFileBytes + 1]);
 
         var error = Assert.Throws<ModException>(() => _workspace.GetArtwork(_slot));
@@ -183,5 +170,5 @@ public sealed class ArtworkVariantTests : IDisposable
     }
 
     private string VariantPath(string id) =>
-        _mod.PathOf("editor", "variants", ModFixture.AnbySlot, $"{id}.png");
+        _mod.PathOf("editor", "variants", "female", "anby", "default", $"{id}.png");
 }

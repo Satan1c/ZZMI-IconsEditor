@@ -38,6 +38,15 @@ internal static class IconKindExtensions
         _ => throw new ArgumentOutOfRangeException(nameof(kind))
     };
 
+    // One ini per shape; section names carry the shape, so the files can share one namespace.
+    internal static string IniFile(this IconKind kind) => kind switch
+    {
+        IconKind.Menu => ModLayout.MenuIniFile,
+        IconKind.Circle => ModLayout.CircleIniFile,
+        IconKind.Rectangle => ModLayout.RectangleIniFile,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind))
+    };
+
     // The localization key of the shape's name; Menu is the implicit default.
     internal static string LabelKey(this IconKind kind) => kind switch
     {

@@ -38,7 +38,7 @@ public sealed class ModFilesTests : IDisposable
         var files = new ModFiles(_mod.Root);
         var target = files.PathInside("notes.txt");
         File.WriteAllText(target, "kept");
-        WriteJournal(files, new[] { (target, (string?)files.PathInside("Icons.ini")) });
+        WriteJournal(files, new[] { (target, (string?)files.PathInside("Menu.ini")) });
 
         Assert.Throws<ModException>(() => files.Acquire());
 

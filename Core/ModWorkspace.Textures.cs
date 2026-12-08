@@ -7,10 +7,7 @@ internal sealed partial class ModWorkspace
 {
     private string TexturePath(Slot slot) => _files.PathInside(ModLayout.Texture(slot));
 
-    private string? LegacyTexturePath(Slot slot) =>
-        slot.LegacyName is { } alias ? _files.PathInside(LegacyLayout.Png(alias)) : null;
-
-    // Creates missing DDS files and replaces the PNGs earlier editors left in the assets folder.
+    // Creates missing or stale DDS files.
     // A slot that cannot be rebuilt is reported and keeps its files, so one bad texture never blocks the rest.
     private Dictionary<string, byte[]?> TextureFiles(ModSwitches state, out IReadOnlyList<SlotIssue> issues)
     {
@@ -28,14 +25,14 @@ internal sealed partial class ModWorkspace
         return updates;
     }
 
-    // A disabled slot is not in the ini, so it only matters while an old PNG still has to be converted.
+    // A disabled slot is not in an ini, so its texture is not rebuilt.
     // A kind slot starts unconfigured (no bundled default, no artwork);
     // rebuilding it then has nothing to read and would report a bogus failure for every roster row.
     // Once artwork is saved it is configured like any slot, so the staleness rebuild resumes.
     // Keyed on the catalog state, not the slot's kind or bundled source:
     // fixture-built and menu slots alike keep the staleness rebuild.
     private bool NeedsTexture(Slot slot, bool enabled) =>
-        File.Exists(LegacyTexturePath(slot)) || (enabled && !IsUnconfiguredKindSlot(slot) && IsTextureStale(slot));
+        enabled && !IsUnconfiguredKindSlot(slot) && IsTextureStale(slot);
 
     // No bundled default and no saved artwork: the unconfigured state a kind slot starts in and returns to
     // when its last artwork is deleted. It has no texture to build and nothing to list in the ini.
@@ -107,22 +104,15 @@ internal sealed partial class ModWorkspace
         }
     }
 
-    // A legacy PNG means the original editor wrote the slot after any DDS, so it wins over the active variant.
-    // That editor saves the variant PNG with the live one, so the catalog already agrees with it.
     private ArtworkEdit RebuildTexture(Slot slot, DdsFormat format)
     {
         var edit = LoadArtwork(slot);
         WriteCatalog(edit);
 
-        var legacyPath = LegacyTexturePath(slot);
-        var legacy = ReadOptional(legacyPath);
-        var png = legacy ?? ReadArtwork(edit, edit.Catalog.Active);
+        var png = ReadArtwork(edit, edit.Catalog.Active);
         ValidateTexture(slot, png);
         edit.ActivePng = png;
         EncodeTexture(edit, format);
-
-        if (legacy is not null && legacyPath is not null)
-            edit.Updates[legacyPath] = null;
 
         return edit;
     }

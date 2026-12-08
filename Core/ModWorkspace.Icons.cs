@@ -4,8 +4,7 @@ namespace ZZMI.IconsEditor.Core;
 internal sealed partial class ModWorkspace
 {
     // The bundled default comes first, then the custom variants in catalog order.
-    // Variants imported from a legacy editor ("previous", "parked") are listed as normal choices:
-    // they have real PNGs and are activated, renamed and deleted like any other. Activate any choice with ActivateArtwork.
+    // Activate any choice with ActivateArtwork.
     internal IReadOnlyList<IconChoice> GetIconChoices(Slot slot)
     {
         using var access = _files.Acquire();

@@ -9,7 +9,7 @@ searchCharacters,搜尋任意語言的名稱或皮膚
 characterFilters,代理人篩選
 importImage,上傳圖片
 loadFullImage,載入完整圖像
-iconAvatarHint,1024 × 1024 方形貼圖；斜切蒙版外會自動儲存為透明像素
+menuIconHint,1024 × 1024 方形貼圖；斜切蒙版外會自動儲存為透明像素
 width,寬度
 height,高度
 resetCharacterDefaults,還原此角色預設
@@ -119,7 +119,7 @@ allAgents,所有代理人
 multipleSkins,有多種造型
 female,女性
 male,男性
-enablePortraits,啟用選角頭像
+enablePortraits,啟用圖示
 theme,主題
 installLanguage,安裝語言包…
 languageInstalled,已安裝語言包
@@ -134,8 +134,6 @@ restoreBundled,還原內建圖片
 currentTexture,目前的貼圖
 confirm,確認
 cropZoom,縮放
-previousArtwork,現有編輯版本
-parkedArtwork,已儲存的編輯版本
 zipSummary,{count} 個相符項目 · {unmatched} 個未配對的覆寫項目 · {disabled} 個停用的 INI
 zipImported,已匯入 {count} 個圖示。
 enabledPortraits,已啟用 {count} 張頭像
@@ -199,8 +197,6 @@ textureDimensions,貼圖尺寸必須介於 1 到 {limit} 像素之間。
 dataFolderMissing,程式資料夾缺少其資料資料夾。
 dataFolderNotWritable,無法在 {folder} 儲存設定（{message}）。請將應用程式移到可寫入的資料夾。
 migrationIssues,{count} 個圖示無法轉換為 DDS，暫時沿用遊戲原本的貼圖。請查看「轉換問題」。
-modConverted,已將模組轉換為新的資料夾結構。
-modConvertedLeftovers,已將模組轉換為新的資料夾結構。有 {count} 個無法辨識的檔案保持原樣：{files}
 migrationDetails,轉換問題
 imageUnreadable,請選擇可讀取的 PNG、JPEG 或 WebP 圖片。
 cropSourceMissing,此圖示沒有可重新裁切的原圖。
@@ -239,7 +235,6 @@ editorBusy,應用程式資料夾已被其他編輯器鎖定。
 fileEmptyJson,空的 JSON：{path}
 journalBackupOutside,備份位於交易目錄之外：{path}
 journalUnsupported,不支援的 MOD 交易記錄。
-legacyMappingsMissing,缺少舊版圖示對應。
 lockIsSymbolicLink,鎖定檔案是符號連結：{path}
 pathIsSymbolicLink,應用程式檔案或資料夾是符號連結：{path}
 pathOutsideApp,路徑位於應用程式資料夾之外：{path}
@@ -249,9 +244,7 @@ switchSchemaUnsupported,不支援的開關狀態結構描述：{schemaVersion}
 unknownAgent,未知的角色。
 unknownSlot,未知的貼圖欄位。
 unknownSwitchAgent,開關狀態中有未知的角色：{id}
-unknownSwitchCategory,開關狀態中有未知的類別：{category}
 unknownVariant,未知的圖張變體。
-migrationConflict,因為 {destination} 已存在，無法搬移 {path}。
 journalRecoveryFailed,{write} 恢復先前檔案也失敗了：{recovery}
 missingAppFolder,缺少程式資料夾：{path}
 zipUnsupportedEntryCount,此 ZIP 使用本編輯器無法讀取的項目數量。

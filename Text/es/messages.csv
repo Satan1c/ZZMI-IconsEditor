@@ -9,7 +9,7 @@ searchCharacters,Buscar nombres o skins en cualquier idioma
 characterFilters,Filtros de agentes
 importImage,Subir imagen
 loadFullImage,Cargar imagen completa
-iconAvatarHint,Textura cuadrada de 1024 × 1024; la zona oblicua exterior se guarda como píxeles transparentes
+menuIconHint,Textura cuadrada de 1024 × 1024; la zona oblicua exterior se guarda como píxeles transparentes
 width,Ancho
 height,Alto
 resetCharacterDefaults,Restaurar los valores predeterminados de este agente
@@ -51,7 +51,7 @@ allAgents,Todos los agentes
 multipleSkins,Varias apariencias
 female,Femenino
 male,Masculino
-enablePortraits,Activar retratos de selección
+enablePortraits,Activar iconos
 theme,Tema
 installLanguage,Instalar paquete de idioma…
 languageInstalled,Idioma instalado
@@ -66,8 +66,6 @@ restoreBundled,Restaurar imagen incluida
 currentTexture,Textura actual
 confirm,Confirmar
 cropZoom,Zoom
-previousArtwork,Edición existente
-parkedArtwork,Edición guardada
 zipSummary,{count} coincidencias · {unmatched} reemplazos sin coincidencia · {disabled} archivos INI desactivados
 zipImported,Iconos importados: {count}.
 enabledPortraits,Retratos activados: {count}
@@ -131,8 +129,6 @@ textureDimensions,Las dimensiones de la textura deben estar entre 1 y {limit} p�
 dataFolderMissing,Falta la carpeta de datos en la carpeta de la aplicación.
 dataFolderNotWritable,No se pueden guardar los ajustes en {folder} ({message}). Mueve la aplicación a una carpeta en la que puedas escribir.
 migrationIssues,No se pudieron convertir {count} icono(s) a DDS y conservan por ahora la textura del juego. Consulta Problemas de conversión.
-modConverted,El mod se ha convertido a la nueva estructura de carpetas.
-modConvertedLeftovers,El mod se ha convertido a la nueva estructura de carpetas. Se dejaron {count} archivo(s) no reconocido(s) sin cambios: {files}
 migrationDetails,Problemas de conversión
 imageUnreadable,"Elige una imagen PNG, JPEG o WebP legible."
 cropSourceMissing,Este icono no tiene imagen de origen guardada para volver a recortar.
@@ -171,7 +167,6 @@ editorBusy,La carpeta de la app está bloqueada por otro editor.
 fileEmptyJson,JSON vacío: {path}
 journalBackupOutside,Copia de seguridad fuera del directorio de transacciones: {path}
 journalUnsupported,Registro de transacciones del MOD no compatible.
-legacyMappingsMissing,Faltan los mapas de iconos heredados.
 lockIsSymbolicLink,El archivo de bloqueo es un enlace simbólico: {path}
 pathIsSymbolicLink,Un archivo o carpeta de la app es un enlace simbólico: {path}
 pathOutsideApp,Ruta fuera de la carpeta de la app: {path}
@@ -181,9 +176,7 @@ switchSchemaUnsupported,Esquema de estados no compatible: {schemaVersion}
 unknownAgent,Agente desconocido.
 unknownSlot,Ranura de textura desconocida.
 unknownSwitchAgent,Agente desconocido en el estado: {id}
-unknownSwitchCategory,Categoría desconocida en el estado: {category}
 unknownVariant,Variante de artwork desconocida.
-migrationConflict,No se puede migrar {path} porque {destination} ya existe.
 journalRecoveryFailed,{write} La restauración de los archivos anteriores también falló: {recovery}
 missingAppFolder,Falta la carpeta de la aplicación: {path}
 zipUnsupportedEntryCount,El ZIP utiliza un número de entradas que este editor no puede leer.

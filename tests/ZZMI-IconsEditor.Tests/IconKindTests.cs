@@ -38,26 +38,14 @@ public sealed class IconKindTests
     }
 
     [Fact]
-    public void Kind_slots_have_no_legacy_name_and_no_artwork_source()
+    public void Kind_slots_have_no_artwork_source()
     {
         var kindSlot = new Slot("alice.default.circle", "4C8624E0", "alice", "default", 256, 256, Gender: "female")
         {
             Kind = IconKind.Circle
         };
 
-        Assert.Null(kindSlot.LegacyName);
         Assert.False(kindSlot.HasArtworkSource);
-    }
-
-    [Fact]
-    public void Flat_slots_keep_their_name_based_derivations()
-    {
-        var slot = new Slot("CI_Icon_001", "EA820CF1", "anby", "default", 64, 64);
-
-        Assert.Equal("CI_Icon_001", slot.Key);
-        Assert.Equal("TextureOverrideCI_Icon_001", slot.Override);
-        Assert.Equal("CI_Icon_001.dds", slot.TextureFile);
-        Assert.Equal("CI_Icon_001", slot.LegacyName);
     }
 
     [Fact]

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace ZZMI.IconsEditor.Core;
 
@@ -52,7 +53,7 @@ internal sealed partial class ModWorkspace
             true,
             Slots.ToDictionary(slot => slot.Key, _ => true, StringComparer.OrdinalIgnoreCase));
 
-        var path = SavedStatePath();
+        var path = _files.PathInside(ModLayout.State);
         if (File.Exists(path))
             MergeSavedSwitches(state, ReadJson(path, ModJson.Default.SavedSwitches));
 
@@ -60,30 +61,8 @@ internal sealed partial class ModWorkspace
         return state;
     }
 
-    // A legacy mod keeps its state in mod_state.json until its conversion writes the new file.
-    private string SavedStatePath()
-    {
-        var current = _files.PathInside(ModLayout.State);
-        return File.Exists(current) ? current : _files.PathInside(LegacyLayout.StateFile);
-    }
-
-    private static bool? SavedSlot(SavedSwitches saved, Slot slot)
-    {
-        var slots = saved.Slots;
-        if (slots is null)
-            return null;
-
-        if (slots.TryGetValue(slot.Key, out var value))
-            return value;
-
-        if (slot.LegacyName is { } alias &&
-            (slots.TryGetValue(alias, out value) || slots.TryGetValue(LegacyLayout.SlotKey(alias), out value)))
-        {
-            return value;
-        }
-
-        return null;
-    }
+    private static bool? SavedSlot(SavedSwitches saved, Slot slot) =>
+        saved.Slots is not null && saved.Slots.TryGetValue(slot.Key, out var value) ? value : null;
 
     private void MergeSavedSwitches(ModSwitches state, SavedSwitches saved)
     {
@@ -107,7 +86,8 @@ internal sealed partial class ModWorkspace
             }
         }
 
-        MergeIcons(state, saved);
+        if (saved.Icons is { } icons)
+            state.Icons = icons;
 
         foreach (var slot in Slots)
         {
@@ -117,24 +97,6 @@ internal sealed partial class ModWorkspace
 
         if (oldPyrois)
             MigratePyrois(state, saved);
-    }
-
-    private static void MergeIcons(ModSwitches state, SavedSwitches saved)
-    {
-        if (saved.Icons is { } icons)
-            state.Icons = icons;
-
-        foreach (var (category, value) in saved.Categories ?? [])
-        {
-            if (IsRemovedCategory(category))
-                continue;
-
-            if (category != LegacyLayout.Category)
-                throw new ModException("unknownSwitchCategory", "Unknown category in the switch state: {category}",
-                    ("category", category));
-
-            state.Icons = value;
-        }
     }
 
     private void MigratePyrois(ModSwitches state, SavedSwitches saved)
@@ -177,14 +139,16 @@ internal sealed partial class ModWorkspace
         NormalizePyrois(state);
 
         var textures = TextureFiles(state, out var issues);
-        _files.Write(StateFiles(state, issues).Concat(textures).ToDictionary());
+        var files = StateFiles(state, issues).Concat(textures).ToDictionary();
+        AddSupersededInis(files);
+
+        _files.Write(files);
         MigrationIssues = issues;
         return state;
     }
 
-    // Mirrors the original editor, which regenerates the ini whenever a mod is opened.
-    // The leftovers of a conversion go in the same transaction, except PNGs of slots that could not be converted.
-    private void SyncStateFiles(IEnumerable<string>? leftovers = null)
+    // Mirrors the original editor, which regenerates the inis whenever a mod is opened.
+    private void SyncStateFiles()
     {
         var state = LoadSwitches();
         var textures = TextureFiles(state, out var issues);
@@ -192,10 +156,7 @@ internal sealed partial class ModWorkspace
             .Where(file => !IsUnchanged(file.Key, file.Value!))
             .Concat(textures)
             .ToDictionary();
-
-        var kept = issues.Select(issue => LegacyTexturePath(issue.Slot)).ToHashSet();
-        foreach (var path in (leftovers ?? []).Where(path => !kept.Contains(path)))
-            changed[path] = null;
+        AddSupersededInis(changed);
 
         _files.Write(changed);
         MigrationIssues = issues;
@@ -207,11 +168,44 @@ internal sealed partial class ModWorkspace
         File.Exists(path) && new FileInfo(path).Length <= BoundedRead.MaxDataFileBytes
             && File.ReadAllBytes(path).AsSpan().SequenceEqual(bytes);
 
-    private Dictionary<string, byte[]?> StateFiles(ModSwitches state, IReadOnlyList<SlotIssue> issues) => new()
+    private Dictionary<string, byte[]?> StateFiles(ModSwitches state, IReadOnlyList<SlotIssue> issues)
     {
-        [_files.PathInside(ModLayout.Ini)] = BuildIni(state, issues),
-        [_files.PathInside(ModLayout.State)] = StateJson(state)
-    };
+        var enabled = EnabledSlots(state, issues);
+        var files = new Dictionary<string, byte[]?> { [_files.PathInside(ModLayout.State)] = StateJson(state) };
+
+        foreach (var kind in Enum.GetValues<IconKind>())
+            files[_files.PathInside(kind.IniFile())] = BuildIni(enabled.Where(slot => slot.Kind == kind));
+
+        return files;
+    }
+
+    // Earlier versions wrote a single ini for all shapes; left in place, it would load each override twice.
+    // The file name is not trusted: it is recognised by listing one of our texture hashes.
+    private void AddSupersededInis(Dictionary<string, byte[]?> files)
+    {
+        var current = Enum.GetValues<IconKind>().Select(kind => kind.IniFile()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var hashes = Slots.Select(slot => slot.Hash).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var path in Directory.EnumerateFiles(_files.Root, "*.ini"))
+        {
+            var name = Path.GetFileName(path);
+            if (!current.Contains(name) && ListsHash(path, hashes))
+                files[_files.PathInside(name)] = null;
+        }
+    }
+
+    // Our inis are small, so a file over the cap is someone else's and stays.
+    private static bool ListsHash(string path, HashSet<string> hashes)
+    {
+        if (new FileInfo(path).Length > BoundedRead.MaxDataFileBytes)
+            return false;
+
+        var text = Encoding.UTF8.GetString(BoundedRead.ReadAllBytes(path, BoundedRead.MaxDataFileBytes));
+        return HashLine().Matches(text).Any(match => hashes.Contains(match.Groups[1].Value));
+    }
+
+    [GeneratedRegex(@"^\s*hash\s*=\s*([0-9a-fA-F]{8})\s*$", RegexOptions.Multiline)]
+    private static partial Regex HashLine();
 
     private byte[] StateJson(ModSwitches state)
     {
@@ -222,7 +216,7 @@ internal sealed partial class ModWorkspace
             state = state with
             {
                 Characters = KeepDormantSwitches(state.Characters, saved.Characters),
-                Slots = KeepDormantSwitches(state.Slots, saved.Slots, MigratedSlotKeys())
+                Slots = KeepDormantSwitches(state.Slots, saved.Slots)
             };
         }
 
@@ -230,34 +224,16 @@ internal sealed partial class ModWorkspace
     }
 
     private static Dictionary<string, bool> KeepDormantSwitches(
-        Dictionary<string, bool> current, Dictionary<string, bool>? saved, HashSet<string>? migrated = null)
+        Dictionary<string, bool> current, Dictionary<string, bool>? saved)
     {
         var result = new Dictionary<string, bool>(current, current.Comparer);
         foreach (var (key, value) in saved ?? [])
-        {
-            if (migrated?.Contains(key) != true)
-                result.TryAdd(key, value);
-        }
+            result.TryAdd(key, value);
 
         return result;
     }
 
-    private HashSet<string> MigratedSlotKeys()
-    {
-        var keys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var slot in Slots)
-        {
-            if (slot.IsNamed && slot.LegacyName is { } alias)
-            {
-                keys.Add(alias);
-                keys.Add(LegacyLayout.SlotKey(alias));
-            }
-        }
-
-        return keys;
-    }
-
-    private byte[] BuildIni(ModSwitches state, IReadOnlyList<SlotIssue> issues)
+    private Slot[] EnabledSlots(ModSwitches state, IReadOnlyList<SlotIssue> issues)
     {
         // A slot whose texture could not be built is left out so the game keeps its own icon;
         // the saved switch stays on, and the slot returns once the texture exists. The textures of this
@@ -266,7 +242,12 @@ internal sealed partial class ModWorkspace
         // is excluded by the same rule NeedsTexture uses.
         var missing = issues.Where(issue => !File.Exists(TexturePath(issue.Slot))).Select(issue => issue.Slot.Key).ToHashSet();
         var unconfigured = Slots.Where(IsUnconfiguredKindSlot).Select(slot => slot.Key).ToHashSet(StringComparer.Ordinal);
-        var enabled = Slots.Where(slot => state.IsEnabled(slot) && !missing.Contains(slot.Key) && !unconfigured.Contains(slot.Key)).ToArray();
+        return [.. Slots.Where(slot => state.IsEnabled(slot) && !missing.Contains(slot.Key) && !unconfigured.Contains(slot.Key))];
+    }
+
+    private static byte[] BuildIni(IEnumerable<Slot> slots)
+    {
+        var enabled = slots.ToArray();
         var ini = new StringBuilder("namespace = CleanIconPack\n");
         foreach (var slot in enabled)
         {
@@ -294,8 +275,6 @@ internal sealed partial class ModWorkspace
         foreach (var slot in Slots.Where(slot => slot.AgentId == agentId))
             state.Slots[slot.Key] = enabled;
     }
-
-    private static bool IsRemovedCategory(string category) => category is "2Tab" or "3Round";
 
     private static bool IsPyrois(string agentId) => agentId is PyroisMale or PyroisFemale;
 

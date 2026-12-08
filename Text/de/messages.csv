@@ -9,7 +9,7 @@ searchCharacters,Namen oder Skins in jeder Sprache suchen
 characterFilters,Agentenfilter
 importImage,Bild hochladen
 loadFullImage,Vollbild laden
-iconAvatarHint,1024 × 1024 quadratische Textur; der schräge Außenbereich wird als transparente Pixel gespeichert
+menuIconHint,1024 × 1024 quadratische Textur; der schräge Außenbereich wird als transparente Pixel gespeichert
 width,Breite
 height,Höhe
 resetCharacterDefaults,Standardwerte dieses Agenten wiederherstellen
@@ -51,7 +51,7 @@ allAgents,Alle Agenten
 multipleSkins,Mehrere Skins
 female,Weiblich
 male,Männlich
-enablePortraits,Auswahlporträts aktivieren
+enablePortraits,Icons aktivieren
 theme,Design
 installLanguage,Sprachpaket installieren…
 languageInstalled,Sprachpaket installiert
@@ -66,8 +66,6 @@ restoreBundled,Mitgeliefertes Bild wiederherstellen
 currentTexture,Aktuelle Textur
 confirm,Bestätigen
 cropZoom,Zoom
-previousArtwork,Vorhandene Bearbeitung
-parkedArtwork,Gespeicherte Bearbeitung
 zipSummary,{count} Treffer · {unmatched} Ersetzungen ohne Treffer · {disabled} deaktivierte INI-Dateien
 zipImported,Importierte Symbole: {count}.
 enabledPortraits,Aktivierte Porträts: {count}
@@ -131,8 +129,6 @@ textureDimensions,Die Texturabmessungen müssen zwischen 1 und {limit} Pixeln li
 dataFolderMissing,Im App-Ordner fehlt der Datenordner.
 dataFolderNotWritable,"Einstellungen können nicht in {folder} gespeichert werden ({message}). Verschiebe die App in einen Ordner, in den du schreiben kannst."
 migrationIssues,{count} Symbol(e) konnten nicht in DDS umgewandelt werden und behalten vorerst die Spieltextur. Siehe Konvertierungsprobleme.
-modConverted,Die Mod wurde in das neue Ordnerlayout umgewandelt.
-modConvertedLeftovers,Die Mod wurde in das neue Ordnerlayout umgewandelt. {count} unbekannte Datei(en) blieben unverändert: {files}
 migrationDetails,Konvertierungsprobleme
 imageUnreadable,"Wähle ein lesbares PNG-, JPEG- oder WebP-Bild."
 cropSourceMissing,Für dieses Icon ist kein Quellbild zum erneuten Zuschneiden gespeichert.
@@ -171,7 +167,6 @@ editorBusy,Der App-Ordner ist durch einen anderen Editor gesperrt.
 fileEmptyJson,Leere JSON-Datei: {path}
 journalBackupOutside,Sicherung außerhalb des Transaktionsverzeichnisses: {path}
 journalUnsupported,Nicht unterstütztes MOD-Transaktionsjournal.
-legacyMappingsMissing,Die legacy Icon-Zuordnungen fehlen.
 lockIsSymbolicLink,Die Sperrdatei ist ein symbolischer Link: {path}
 pathIsSymbolicLink,Eine App-Datei oder ein App-Ordner ist ein symbolischer Link: {path}
 pathOutsideApp,Pfad außerhalb des App-Ordners: {path}
@@ -181,9 +176,7 @@ switchSchemaUnsupported,Nicht unterstütztes Schema für Schalterzustände: {sch
 unknownAgent,Unbekannter Charakter.
 unknownSlot,Unbekannter Textur-Slot.
 unknownSwitchAgent,Unbekannter Charakter im Schalterzustand: {id}
-unknownSwitchCategory,Unbekannte Kategorie im Schalterzustand: {category}
 unknownVariant,Unbekannte Kunstwerk-Variante.
-migrationConflict,"{path} kann nicht verschoben werden, weil {destination} bereits existiert."
 journalRecoveryFailed,{write} Die Wiederherstellung der vorherigen Dateien ist ebenfalls fehlgeschlagen: {recovery}
 missingAppFolder,Der App-Ordner fehlt: {path}
 zipUnsupportedEntryCount,"Die ZIP-Datei verwendet eine Eintragsanzahl, die dieser Editor nicht lesen kann."

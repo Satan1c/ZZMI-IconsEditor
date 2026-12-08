@@ -121,28 +121,16 @@ internal sealed partial class ModWorkspace
 
         var metadata = _files.PathInside(directory, ModLayout.CatalogFile);
         edit.HasCatalog = File.Exists(metadata);
-        if (edit.HasCatalog)
-        {
-            edit.Catalog = ReadJson(metadata, ModCompactJson.Default.ArtworkCatalog);
-            ValidateCatalog(edit.Catalog);
-        }
-        else
-        {
-            ImportLegacyArtwork(edit);
-        }
+        if (!edit.HasCatalog)
+            return edit;
+
+        edit.Catalog = ReadJson(metadata, ModCompactJson.Default.ArtworkCatalog);
+        ValidateCatalog(edit.Catalog);
 
         return edit;
     }
 
-    private string ArtworkDirectory(Slot slot)
-    {
-        var named = _files.PathInside(ModLayout.Variants(slot));
-        if (!slot.IsNamed || slot.LegacyName is not { } alias || File.Exists(_files.PathInside(named, ModLayout.CatalogFile)))
-            return named;
-
-        var numbered = _files.PathInside(ModLayout.PreviousVariants(alias));
-        return File.Exists(_files.PathInside(numbered, ModLayout.CatalogFile)) ? numbered : named;
-    }
+    private string ArtworkDirectory(Slot slot) => _files.PathInside(ModLayout.Variants(slot));
 
     private byte[] ReadArtwork(ArtworkEdit edit, string id)
     {
@@ -227,9 +215,6 @@ internal sealed partial class ModWorkspace
         foreach (var (path, bytes) in edit.Updates)
             updates.Add(path, bytes);
     }
-
-    private static byte[]? ReadOptional(string? path) =>
-        path is not null && File.Exists(path) ? BoundedRead.ReadAllBytes(path, Crop.MaxImportBytes) : null;
 
     private static void ValidateTexture(Slot slot, ReadOnlySpan<byte> png)
     {

@@ -53,17 +53,7 @@ internal sealed partial class ModWorkspace
             return null;
 
         var directory = Path.GetDirectoryName(path);
-        var slot = edit.Slot;
-        if (string.Equals(directory, SourceDirectory(slot), comparison))
-            return path;
-
-        if (slot.IsNamed && slot.LegacyName is { } alias &&
-            string.Equals(directory, _files.PathInside(ModLayout.PreviousCustomSources(alias)), comparison))
-        {
-            return path;
-        }
-
-        return null;
+        return string.Equals(directory, SourceDirectory(edit.Slot), comparison) ? path : null;
     }
 
     private string SourceDirectory(Slot slot) => _files.PathInside(ModLayout.CustomSources(slot));

@@ -27,7 +27,7 @@ public sealed class ZipImportTests : IDisposable
             ("pack/pyrois.dds", TestImages.Dds(8)));
 
         Assert.Empty(plan.Issues);
-        Assert.Equal([ModFixture.PyroisMaleSlot, ModFixture.PyroisFemaleSlot], plan.Matches.Select(match => match.Slot.Name).Order(StringComparer.Ordinal).ToArray());
+        Assert.Equal([ModFixture.PyroisFemaleSlot, ModFixture.PyroisMaleSlot], plan.Matches.Select(match => match.Slot.Name).Order(StringComparer.Ordinal).ToArray());
 
         workspace.SaveArtworkBatch(plan.Matches.ToDictionary(match => match.Slot, match => match.Png), "Imported");
         foreach (var match in plan.Matches)

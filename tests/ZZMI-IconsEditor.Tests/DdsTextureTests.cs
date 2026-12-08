@@ -70,11 +70,11 @@ public sealed class DdsTextureTests : IDisposable
     }
 
     [Fact]
-    public void Icons_ini_references_dds_files_only()
+    public void Shape_inis_reference_dds_files_only()
     {
-        var ini = File.ReadAllText(_mod.PathOf("Icons.ini"));
+        var ini = File.ReadAllText(_mod.PathOf("Menu.ini"));
 
-        Assert.Contains("filename = icons/CI_Icon_001.dds", ini, StringComparison.Ordinal);
+        Assert.Contains("filename = icons/default/female/anby/default/default.dds", ini, StringComparison.Ordinal);
         Assert.DoesNotContain(".png", ini, StringComparison.Ordinal);
     }
 
@@ -171,7 +171,7 @@ public sealed class DdsTextureTests : IDisposable
         Assert.True(DdsWriter.IsCurrent(path, ModFixture.TextureSize, ModFixture.TextureSize));
     }
 
-    private string DdsPath() => _mod.PathOf("icons", "CI_Icon_001.dds");
+    private string DdsPath() => _mod.PathOf("icons", "default", "female", "anby", "default", "default.dds");
 
     private static uint UInt32(byte[] bytes, int offset) => BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(offset));
 

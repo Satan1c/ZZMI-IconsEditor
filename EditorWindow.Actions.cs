@@ -17,7 +17,6 @@ internal sealed partial class EditorWindow
 
     private Task<string?> Reload() => Run(async () =>
     {
-        var opening = workspace is null;
         var agentId = agent?.Id;
         var key = slot?.Key;
 
@@ -28,7 +27,7 @@ internal sealed partial class EditorWindow
               ?? SlotsFor(agent).FirstOrDefault(item => item.Kind == kind)
               ?? SlotsFor(agent).FirstOrDefault();
 
-        ShowWorkspaceStatus(opened: opening);
+        ShowWorkspaceStatus();
     });
 
     private Task<string?> Restore(IReadOnlyList<Slot> items, bool all) => Run(async () =>

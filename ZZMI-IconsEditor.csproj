@@ -18,7 +18,6 @@
     <PackageReference Include="Avalonia.Themes.Simple" Version="12.1.5" />
     <PackageReference Include="SkiaSharp" Version="3.119.4" />
     <EmbeddedResource Include="Text/en/messages.csv" LogicalName="ZZMI.IconsEditor.Text.en.messages.csv" />
-    <EmbeddedResource Include="Data/legacy-defaults.csv" LogicalName="ZZMI.IconsEditor.Data.legacy-defaults.csv" />
     <EmbeddedResource Include="Data/shape-defaults.csv" LogicalName="ZZMI.IconsEditor.Data.shape-defaults.csv" />
     <EmbeddedResource Include="Data/icon-mask.png" LogicalName="ZZMI.IconsEditor.Data.icon-mask.png" />
     <EmbeddedResource Include="Data/circle-mask.png" LogicalName="ZZMI.IconsEditor.Data.circle-mask.png" />

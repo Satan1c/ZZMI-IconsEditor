@@ -37,15 +37,15 @@ public sealed class SwitchTests : IDisposable
     }
 
     [Fact]
-    public void Icons_ini_lists_only_the_active_pyrois()
+    public void Menu_ini_lists_only_the_active_pyrois()
     {
         var workspace = _mod.Open();
 
         workspace.SetCharacter(Female, true);
 
-        var ini = File.ReadAllText(_mod.PathOf("Icons.ini"));
-        Assert.Contains("ResourceCI_Icon_055_Female", ini, StringComparison.Ordinal);
-        Assert.DoesNotContain("filename = icons/CI_Icon_055.dds", ini, StringComparison.Ordinal);
+        var ini = File.ReadAllText(_mod.PathOf("Menu.ini"));
+        Assert.Contains("Resource.Pyrois-Female.Default", ini, StringComparison.Ordinal);
+        Assert.DoesNotContain("filename = icons/default/male/pyrois-male/default/default.dds", ini, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -63,7 +63,7 @@ public sealed class SwitchTests : IDisposable
     public void Reopening_an_unchanged_mod_does_not_rewrite_its_state_files()
     {
         _mod.Open();
-        var iniPath = _mod.PathOf("Icons.ini");
+        var iniPath = _mod.PathOf("Menu.ini");
         var statePath = _mod.PathOf("editor", "state.json");
         var sentinel = new DateTime(2001, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         File.SetLastWriteTimeUtc(iniPath, sentinel);
@@ -80,7 +80,7 @@ public sealed class SwitchTests : IDisposable
     public void Reopening_regenerates_a_state_file_that_was_edited_by_hand()
     {
         _mod.Open();
-        var iniPath = _mod.PathOf("Icons.ini");
+        var iniPath = _mod.PathOf("Menu.ini");
         var expected = File.ReadAllBytes(iniPath);
         File.WriteAllText(iniPath, "tampered");
 
@@ -96,7 +96,7 @@ public sealed class SwitchTests : IDisposable
 
         _mod.Open();
 
-        Assert.Equal(expected, File.ReadAllBytes(_mod.PathOf("Icons.ini")));
+        Assert.Equal(expected, File.ReadAllBytes(_mod.PathOf("Menu.ini")));
     }
 
     [Fact]
@@ -114,7 +114,7 @@ public sealed class SwitchTests : IDisposable
     {
         _mod.Open();
 
-        var iniPath = _mod.PathOf("Icons.ini");
+        var iniPath = _mod.PathOf("Menu.ini");
         var regenerated = File.ReadAllBytes(iniPath);
         File.WriteAllBytes(iniPath, new byte[16 * 1024 * 1024 + 1]);
 

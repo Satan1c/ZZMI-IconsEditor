@@ -9,19 +9,10 @@ namespace ZZMI.IconsEditor;
 // Icon operations on the skin shown in the editor.
 internal sealed partial class EditorWindow
 {
-    private const string PreviousArtwork = ModWorkspace.PreviousVariant;
-    private const string ParkedArtwork = ModWorkspace.ParkedVariant;
-
     // Every change passes the id it saw as active, so Core rejects it if the catalog changed meanwhile.
     private string? ExpectedIcon => editorData?.Active?.Id;
 
-    public string IconLabel(IconChoice choice) => (choice.Id, choice.Name) switch
-    {
-        (_, null) => L("bundledArtwork"),
-        (PreviousArtwork, ModWorkspace.PreviousVariantName) => L("previousArtwork", choice.Name),
-        (ParkedArtwork, ModWorkspace.ParkedVariantName) => L("parkedArtwork", choice.Name),
-        _ => choice.Name
-    };
+    public string IconLabel(IconChoice choice) => choice.Name ?? L("bundledArtwork");
 
     public Task ActivateIcon(Slot item, IconChoice choice) => choice.IsActive
         ? Task.CompletedTask

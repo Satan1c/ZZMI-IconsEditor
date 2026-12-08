@@ -1,15 +1,15 @@
 {
   "agents": [
-    {"id": "anby", "gender": "female", "skins": ["default"]},
+    {"id": "anby", "gender": "female", "skins": ["default", "skin1"]},
     {"id": "ellen", "gender": "female", "skins": ["default"]},
     {"id": "pyrois-male", "gender": "male", "skins": ["default"]},
     {"id": "pyrois-female", "gender": "female", "skins": ["default"]}
   ],
   "slots": [
-    {"file": "CI_Icon_001", "hash": "EA820CF1", "agent": "anby", "skin": "default", "width": 64, "height": 64, "crop": [0, 0, 64, 64]},
-    {"file": "CI_Icon_002", "hash": "EA820CF2", "agent": "anby", "skin": "default", "width": 64, "height": 64, "crop": [0, 0, 64, 64]},
-    {"file": "CI_Icon_008", "hash": "6FDD590C", "agent": "ellen", "skin": "default", "width": 64, "height": 64, "crop": [0, 0, 64, 64]},
-    {"file": "CI_Icon_055", "hash": "8108A7B1", "agent": "pyrois-male", "skin": "default", "width": 64, "height": 64, "crop": [0, 0, 64, 64]},
-    {"file": "CI_Icon_055_Female", "hash": "8108A7B1", "agent": "pyrois-female", "skin": "default", "width": 64, "height": 64, "crop": [0, 0, 64, 64]}
+    {"hash": "EA820CF1", "agent": "anby", "skin": "default", "width": 64, "height": 64, "crop": [0, 0, 64, 64]},
+    {"hash": "EA820CF2", "agent": "anby", "skin": "skin1", "width": 64, "height": 64, "crop": [0, 0, 64, 64]},
+    {"hash": "6FDD590C", "agent": "ellen", "skin": "default", "width": 64, "height": 64, "crop": [0, 0, 64, 64]},
+    {"hash": "8108A7B1", "agent": "pyrois-male", "skin": "default", "width": 64, "height": 64, "crop": [0, 0, 64, 64]},
+    {"hash": "8108A7B1", "agent": "pyrois-female", "skin": "default", "width": 64, "height": 64, "crop": [0, 0, 64, 64]}
   ]
 }

@@ -112,7 +112,7 @@ internal sealed class CharacterEditorView : Grid
     {
         IconKind.Circle => "kindCircleHint",
         IconKind.Rectangle => "kindRectangleHint",
-        _ => "iconAvatarHint"
+        _ => "menuIconHint"
     };
 
     private void ShowEditCrop(EditorData value)

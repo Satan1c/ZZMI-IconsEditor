@@ -33,7 +33,6 @@ public sealed class ShapeIconTests : IDisposable
         Assert.Equal("alice", circle.AgentId);
         Assert.Equal("female", circle.Gender);
         Assert.Equal("default", circle.SkinId);
-        Assert.Null(circle.LegacyName);
         Assert.Equal("alice.default", workspace.Slots.Single(slot => slot.Kind == IconKind.Menu).Key);
         Assert.Empty(workspace.MigrationIssues);
     }
@@ -45,7 +44,7 @@ public sealed class ShapeIconTests : IDisposable
         var workspace = ModWorkspace.Open(_directory);
         var circle = workspace.Slots.Single(slot => slot.Kind == IconKind.Circle);
 
-        var before = File.ReadAllText(Path.Combine(_directory, "Icons.ini"));
+        var before = File.ReadAllText(Path.Combine(_directory, "Circle.ini"));
         Assert.DoesNotContain(".Circle]", before, StringComparison.Ordinal);
 
         // The 256x256 roster dimensions make the texture buildable; the ini is rebuilt on the next open.
@@ -53,7 +52,7 @@ public sealed class ShapeIconTests : IDisposable
         workspace.SaveArtwork(circle, png);
         ModWorkspace.Open(_directory);
 
-        var ini = File.ReadAllText(Path.Combine(_directory, "Icons.ini"));
+        var ini = File.ReadAllText(Path.Combine(_directory, "Circle.ini"));
         Assert.Contains(
             "[TextureOverride.Alice.Default.Circle]\nhash = 4c8624e0\nthis = Resource.Alice.Default.Circle\n",
             ini, StringComparison.Ordinal);
@@ -71,7 +70,7 @@ public sealed class ShapeIconTests : IDisposable
         var workspace = ModWorkspace.Open(_directory);
 
         Assert.Empty(workspace.MigrationIssues);
-        var ini = File.ReadAllText(Path.Combine(_directory, "Icons.ini"));
+        var ini = ModFixture.AllInis(_directory);
         Assert.DoesNotContain(".Circle]", ini, StringComparison.Ordinal);
         Assert.DoesNotContain(".Rectangle]", ini, StringComparison.Ordinal);
         Assert.Empty(workspace.GetIconChoices(workspace.Slots.Single(slot => slot.Kind == IconKind.Circle)));
@@ -94,7 +93,7 @@ public sealed class ShapeIconTests : IDisposable
         TestImages.WriteDefault(_directory, "female/alice/skin1/skin1.be5c555f.png", 64);
 
         var workspace = ModWorkspace.Open(_directory);
-        var ini = File.ReadAllText(Path.Combine(_directory, "Icons.ini"));
+        var ini = File.ReadAllText(Path.Combine(_directory, "Menu.ini"));
 
         Assert.Contains("[TextureOverride.Alice.Default]\nhash = 7bf57b2b\nthis = Resource.Alice.Default\n",
             ini, StringComparison.Ordinal);
@@ -106,7 +105,7 @@ public sealed class ShapeIconTests : IDisposable
         workspace.SetSlot(workspace.Slots.Single(slot => slot.Kind == IconKind.Menu && slot.SkinId == "skin1"), false);
         var reopened = ModWorkspace.Open(_directory);
 
-        Assert.DoesNotContain("be5c555f", File.ReadAllText(Path.Combine(_directory, "Icons.ini")), StringComparison.Ordinal);
+        Assert.DoesNotContain("be5c555f", File.ReadAllText(Path.Combine(_directory, "Menu.ini")), StringComparison.Ordinal);
         Assert.False(reopened.GetSwitches().Slots["alice.skin1"]);
         Assert.True(reopened.GetSwitches().Slots["alice.default.circle"]); // kind keys default to enabled
         var circle = reopened.Slots.Single(slot => slot.Kind == IconKind.Circle && slot.SkinId == "default");
