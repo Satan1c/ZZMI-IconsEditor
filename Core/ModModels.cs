@@ -17,7 +17,7 @@ internal sealed record Slot(
     string? DefaultFile = null,
     string? Gender = null)
 {
-    // The editor renders shape icons at twice the roster size so they stay sharp in the UI; the
+    // The editor renders shape icons at twice the default PNG size so they stay sharp in the UI; the
     // game contract stays the slot dimensions. Menu slots never scale: their card art IS the
     // interop frame. Every render site and ValidateTexture reads the size from here.
     internal const int KindRenderScale = 2;
@@ -26,7 +26,7 @@ internal sealed record Slot(
     // Init-only, like the ModSwitches switch: discovery fills it after construction.
     internal IconKind Kind { get; init; }
 
-    // True when the slot has a bundled default PNG to fall back to; kind slots start without one.
+    // True when the slot has a bundled default PNG to fall back to; discovered slots always do.
     internal bool HasArtworkSource => DefaultFile is not null;
 
     // The size an editor render of this slot must produce: the game reference dimensions for menu
@@ -41,9 +41,11 @@ internal sealed record Slot(
     internal bool AcceptsTextureSize(int width, int height) =>
         (width, height) == (Width, Height) || (Kind != IconKind.Menu && (width, height) == RenderSize);
 
-    internal string Key => Kind == IconKind.Menu
-        ? $"{AgentId}.{SkinId}"
-        : $"{AgentId}.{SkinId}.{Kind.Suffix()}";
+    internal string Key => KeyOf(AgentId, SkinId, Kind);
+
+    internal static string KeyOf(string agentId, string skinId, IconKind kind) => kind == IconKind.Menu
+        ? $"{agentId}.{skinId}"
+        : $"{agentId}.{skinId}.{kind.Suffix()}";
 
     private string IniSuffix => Kind == IconKind.Menu
         ? $".{IniName(AgentId)}.{IniName(SkinId)}"

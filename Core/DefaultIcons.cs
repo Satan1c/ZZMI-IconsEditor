@@ -71,20 +71,24 @@ internal static class DefaultIcons
     private static bool TryParseSlot(string[] fields, string gender, string agent, string skin, out Slot slot)
     {
         slot = null!;
-        if (fields.Length is < 2 or > 3 || gender is not ("female" or "male" or "unknown")
+        if (fields.Length is < 3 or > 4 || gender is not ("female" or "male" or "unknown")
             || !IsKey(agent) || !IsKey(skin) || !IsKey(fields[0])
-            || fields[1].Length != 8 || !fields[1].All(Uri.IsHexDigit))
+            || !IconKindExtensions.TryFromToken(fields[1], out var kind)
+            || fields[2].Length != 8 || !fields[2].All(Uri.IsHexDigit))
         {
             return false;
         }
 
-        var crop = fields.Length == 3 ? ParseCrop(fields[2]) : null;
-        if (fields.Length == 3 && crop is null)
+        var crop = fields.Length == 4 ? ParseCrop(fields[3]) : null;
+        if (fields.Length == 4 && crop is null)
             return false;
 
         var agentId = agent.ToLowerInvariant();
         var skinId = NormalizeSkinId(skin);
-        slot = new Slot($"{agentId}.{skinId}", fields[1].ToUpperInvariant(), agentId, skinId, 0, 0, crop);
+        slot = new Slot(Slot.KeyOf(agentId, skinId, kind), fields[2].ToUpperInvariant(), agentId, skinId, 0, 0, crop)
+        {
+            Kind = kind
+        };
         return true;
     }
 

@@ -65,7 +65,7 @@ internal sealed class ModFixture : IDisposable
     // the editor/defaults directory, so DefaultFile is the file name relative to it, extension included.
     private static string? BundledDefault(string gender, SlotRow row)
     {
-        var file = $"{gender}/{row.Agent}/{row.Skin}/{row.Skin}.{row.Hash}.png";
+        var file = $"{gender}/{row.Agent}/{row.Skin}/{row.Skin}.menu.{row.Hash}.png";
         return File.Exists(Path.Combine(FixtureRoot, "editor", "defaults", file)) ? file : null;
     }
 

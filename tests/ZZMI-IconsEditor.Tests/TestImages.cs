@@ -18,9 +18,26 @@ internal static class TestImages
         return path;
     }
 
-    internal static byte[] SolidPng(int size, SKColor color)
+    // Alice's circle (256x256) and rectangle (128x64) defaults next to her menu card, so discovery finds all three shapes.
+    internal static void WriteShapeDefaults(string directory)
     {
-        using var bitmap = new SKBitmap(size, size, SKColorType.Rgba8888, SKAlphaType.Unpremul);
+        WriteDefault(directory, "female/alice/default/default.circle.4c8624e0.png", 256, 256);
+        WriteDefault(directory, "female/alice/default/default.rectangle.93ef2127.png", 128, 64);
+    }
+
+    internal static string WriteDefault(string directory, string relativePath, int width, int height)
+    {
+        var path = Path.Combine(directory, "editor", "defaults", relativePath);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllBytes(path, SolidPng(width, height, SKColors.Green));
+        return path;
+    }
+
+    internal static byte[] SolidPng(int size, SKColor color) => SolidPng(size, size, color);
+
+    internal static byte[] SolidPng(int width, int height, SKColor color)
+    {
+        using var bitmap = new SKBitmap(width, height, SKColorType.Rgba8888, SKAlphaType.Unpremul);
         bitmap.Erase(color);
         using var data = bitmap.Encode(SKEncodedImageFormat.Png, 100);
         return data.ToArray();

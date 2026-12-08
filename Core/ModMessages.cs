@@ -51,11 +51,7 @@ internal static class ModMessages
     internal static ModException DataFolderMissing(Exception cause) =>
         new("dataFolderMissing", "The app folder is missing its data folder.", cause);
 
-    // A kind slot starts unconfigured, so "Restore bundled" has nothing to activate there.
+    // Only a slot built without a default PNG (never a discovered one) has nothing to restore.
     internal static ModException BundledArtworkMissing() =>
         new("bundledArtworkMissing", "This icon has no bundled default to restore.");
-
-    // The CSV template has no placeholder, so the invalid row is diagnostics and does not travel through values.
-    internal static ModException ShapeDefaultsInvalid() =>
-        new("shapeDefaultsInvalid", "The shape defaults roster has an invalid row.");
 }

@@ -6,29 +6,33 @@ internal enum IconKind { Menu, Circle, Rectangle }
 
 internal static class IconKindExtensions
 {
-    // The roster CSV stores the shape as the literal column value; anything else is a broken roster.
-    internal static bool TryFromRosterValue(string value, out IconKind kind)
+    // The shape token of a default icon file name (<skin>.<token>.<HASH>.png); lowercase and required.
+    internal static string Token(this IconKind kind) => kind switch
     {
-        kind = value switch
-        {
-            "circle" => IconKind.Circle,
-            "rectangle" => IconKind.Rectangle,
-            _ => IconKind.Menu
-        };
-
-        return kind != IconKind.Menu;
-    }
-
-    internal static IconKind FromRosterValue(string value) =>
-        TryFromRosterValue(value, out var kind) ? kind : throw new ArgumentOutOfRangeException(nameof(value));
-
-    // The kind suffix in file/key positions and the roster column (lowercase, matching the texture file name).
-    internal static string Suffix(this IconKind kind) => kind switch
-    {
+        IconKind.Menu => "menu",
         IconKind.Circle => "circle",
         IconKind.Rectangle => "rectangle",
         _ => throw new ArgumentOutOfRangeException(nameof(kind))
     };
+
+    internal static bool TryFromToken(string value, out IconKind kind)
+    {
+        foreach (var candidate in Enum.GetValues<IconKind>())
+        {
+            if (candidate.Token() != value)
+                continue;
+
+            kind = candidate;
+            return true;
+        }
+
+        kind = IconKind.Menu;
+        return false;
+    }
+
+    // The kind suffix in key and texture file positions; Menu is the unsuffixed default.
+    internal static string Suffix(this IconKind kind) =>
+        kind == IconKind.Menu ? throw new ArgumentOutOfRangeException(nameof(kind)) : kind.Token();
 
     // The kind segment in INI section names, capitalized like the IniName segments around it.
     internal static string IniSegment(this IconKind kind) => kind switch

@@ -15,8 +15,8 @@ public sealed class SlotTableTests : IDisposable
     [Fact]
     public void A_fresh_app_folder_discovers_portraits_and_generates_the_ini()
     {
-        TestImages.WriteDefault(_directory, "female/alice/default/default.7bf57b2b.1_2_31_32.png", 32);
-        TestImages.WriteDefault(_directory, "female/alice/skin1/skin1.be5c555f.png", 64);
+        TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.1_2_31_32.png", 32);
+        TestImages.WriteDefault(_directory, "female/alice/skin1/skin1.menu.be5c555f.png", 64);
 
         var workspace = ModWorkspace.Open(_directory);
 
@@ -45,7 +45,7 @@ public sealed class SlotTableTests : IDisposable
         workspace.SetSlot(first, false);
         var reopened = ModWorkspace.Open(_directory);
 
-        Assert.Equal(6, reopened.Slots.Count);
+        Assert.Equal(2, reopened.Slots.Count);
         Assert.False(reopened.GetSwitches().Slots[first.Key]);
         Assert.DoesNotContain("7bf57b2b", File.ReadAllText(Path.Combine(_directory, "Menu.ini")));
     }
@@ -53,15 +53,15 @@ public sealed class SlotTableTests : IDisposable
     [Fact]
     public void Refresh_preserves_switches_for_removed_portraits_and_rebuilds_changed_defaults()
     {
-        const string first = "female/anby/default/default.ea820cf1.png";
-        const string second = "female/anby/extra/extra.abcdef02.png";
+        const string first = "female/anby/default/default.menu.ea820cf1.png";
+        const string second = "female/anby/extra/extra.menu.abcdef02.png";
         var firstPath = TestImages.WriteDefault(_directory, first, 32);
         var secondPath = TestImages.WriteDefault(_directory, second, 32);
         var workspace = ModWorkspace.Open(_directory);
         workspace.SetSlot(workspace.Slots.Single(slot => slot.SkinId == "extra"), false);
 
         File.Delete(secondPath);
-        Assert.Equal(3, ModWorkspace.Open(_directory).Slots.Count);
+        Assert.Single(ModWorkspace.Open(_directory).Slots);
 
         TestImages.WriteDefault(_directory, second, 32);
         var replacement = TestImages.SolidPng(32, SKColors.Red);
@@ -81,8 +81,8 @@ public sealed class SlotTableTests : IDisposable
     {
         const string resource = "ResourceImported";
         const string filename = "icons/default/female/pyrois-female/default/default.dds";
-        TestImages.WriteDefault(_directory, "male/pyrois-male/default/default.8108a7b1.png", 32);
-        TestImages.WriteDefault(_directory, "female/pyrois-female/default/default.8108a7b1.png", 32);
+        TestImages.WriteDefault(_directory, "male/pyrois-male/default/default.menu.8108a7b1.png", 32);
+        TestImages.WriteDefault(_directory, "female/pyrois-female/default/default.menu.8108a7b1.png", 32);
         var workspace = ModWorkspace.Open(_directory);
         var zip = Path.Combine(_directory, "import.zip");
         var ini = $"[TextureOverride.Imported]\nhash = 8108a7b1\nthis = {resource}\n\n[{resource}]\nfilename = {filename}\n";
@@ -97,7 +97,7 @@ public sealed class SlotTableTests : IDisposable
     [Fact]
     public void An_older_ini_listing_known_hashes_is_superseded_by_the_shape_inis()
     {
-        TestImages.WriteDefault(_directory, "female/alice/default/default.7bf57b2b.png", 32);
+        TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);
         var old = Path.Combine(_directory, "old.ini");
         File.WriteAllText(old, "[TextureOverrideOld]\nhash = 7BF57B2B\nthis = ResourceOld\n");
         var unrelated = Path.Combine(_directory, "unrelated.ini");
@@ -113,7 +113,7 @@ public sealed class SlotTableTests : IDisposable
     [Fact]
     public void An_ini_mixing_known_and_foreign_hashes_is_kept()
     {
-        TestImages.WriteDefault(_directory, "female/alice/default/default.7bf57b2b.png", 32);
+        TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);
         var mixed = Path.Combine(_directory, "mixed.ini");
         File.WriteAllText(mixed, "[TextureOverrideOurs]\nhash = 7bf57b2b\n\n[TextureOverrideTheirs]\nhash = deadbeef\n");
 
@@ -125,7 +125,7 @@ public sealed class SlotTableTests : IDisposable
     [Fact]
     public void An_ini_in_a_subfolder_listing_only_known_hashes_is_kept()
     {
-        TestImages.WriteDefault(_directory, "female/alice/default/default.7bf57b2b.png", 32);
+        TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);
         var nested = Path.Combine(_directory, "sub", "nested.ini");
         Directory.CreateDirectory(Path.GetDirectoryName(nested)!);
         File.WriteAllText(nested, "[TextureOverrideOld]\nhash = 7bf57b2b\n");
@@ -138,8 +138,8 @@ public sealed class SlotTableTests : IDisposable
     [Fact]
     public void Duplicate_slot_files_leave_the_existing_ini_intact()
     {
-        TestImages.WriteDefault(_directory, "female/anby/default/default.ea820cf1.png", 32);
-        TestImages.WriteDefault(_directory, "female/anby/default/default.ea820cf2.png", 32);
+        TestImages.WriteDefault(_directory, "female/anby/default/default.menu.ea820cf1.png", 32);
+        TestImages.WriteDefault(_directory, "female/anby/default/default.menu.ea820cf2.png", 32);
         var ini = Path.Combine(_directory, "Menu.ini");
         File.WriteAllText(ini, "original");
 

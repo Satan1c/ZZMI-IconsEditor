@@ -6,9 +6,8 @@ using ZZMI.IconsEditor.Localization;
 
 namespace ZZMI.IconsEditor.Tests;
 
-// Discovery, identity, INI and artwork behavior of the circle/rectangle slots derived from the
-// embedded roster. The roster is real data (alice.default.circle = 4c8624e0, 256x256), so the tests
-// assert through it.
+// Discovery, identity, INI and artwork behavior of the circle/rectangle slots discovered from
+// <skin>.<shape>.<HASH>.png files (alice.default.circle = 4c8624e0, 256x256).
 public sealed class ShapeIconTests : IDisposable
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("zzmi-shapes-").FullName;
@@ -16,9 +15,10 @@ public sealed class ShapeIconTests : IDisposable
     public void Dispose() => Directory.Delete(_directory, recursive: true);
 
     [Fact]
-    public void A_joined_menu_slot_gains_circle_and_rectangle_slots_with_roster_identity()
+    public void A_skin_with_all_three_files_has_a_slot_per_shape_with_the_file_identity()
     {
-        TestImages.WriteDefault(_directory, "female/alice/default/default.7bf57b2b.png", 32);
+        TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);
+        TestImages.WriteShapeDefaults(_directory);
 
         var workspace = ModWorkspace.Open(_directory);
 
@@ -38,16 +38,15 @@ public sealed class ShapeIconTests : IDisposable
     }
 
     [Fact]
-    public void The_ini_gains_kind_entries_once_their_textures_exist()
+    public void The_ini_lists_a_discovered_shape_and_a_saved_artwork_replaces_its_texture()
     {
-        TestImages.WriteDefault(_directory, "female/alice/default/default.7bf57b2b.png", 32);
+        TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);
+        TestImages.WriteShapeDefaults(_directory);
         var workspace = ModWorkspace.Open(_directory);
         var circle = workspace.Slots.Single(slot => slot.Kind == IconKind.Circle);
 
-        var before = File.ReadAllText(Path.Combine(_directory, "Circle.ini"));
-        Assert.DoesNotContain(".Circle]", before, StringComparison.Ordinal);
+        Assert.Contains("[TextureOverride.Alice.Default.Circle]", File.ReadAllText(Path.Combine(_directory, "Circle.ini")), StringComparison.Ordinal);
 
-        // The 256x256 roster dimensions make the texture buildable; the ini is rebuilt on the next open.
         var png = TestImages.SolidPng(256, SKColors.Red);
         workspace.SaveArtwork(circle, png);
         ModWorkspace.Open(_directory);
@@ -63,34 +62,73 @@ public sealed class ShapeIconTests : IDisposable
     }
 
     [Fact]
-    public void Unconfigured_kind_slots_stay_out_of_the_ini_and_produce_no_issues()
+    public void A_shape_slot_exists_only_when_its_file_exists_and_takes_its_size_from_the_png()
     {
-        TestImages.WriteDefault(_directory, "female/alice/default/default.7bf57b2b.png", 32);
+        TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);
+        TestImages.WriteDefault(_directory, "female/alice/default/default.circle.4c8624e0.png", 128, 128);
 
         var workspace = ModWorkspace.Open(_directory);
 
+        var circle = Assert.Single(workspace.Slots, slot => slot.Kind == IconKind.Circle);
+        Assert.Equal((128, 128), (circle.Width, circle.Height));
+        Assert.Equal((256, 256), circle.RenderSize);
+        Assert.DoesNotContain(workspace.Slots, slot => slot.Kind == IconKind.Rectangle);
         Assert.Empty(workspace.MigrationIssues);
-        var ini = ModFixture.AllInis(_directory);
-        Assert.DoesNotContain(".Circle]", ini, StringComparison.Ordinal);
-        Assert.DoesNotContain(".Rectangle]", ini, StringComparison.Ordinal);
-        Assert.Empty(workspace.GetIconChoices(workspace.Slots.Single(slot => slot.Kind == IconKind.Circle)));
+    }
+
+    [Theory]
+    [InlineData("menu", "")]
+    [InlineData("circle", "")]
+    [InlineData("rectangle", "")]
+    [InlineData("menu", ".1_2_31_32")]
+    [InlineData("circle", ".1_2_31_32")]
+    [InlineData("rectangle", ".1_2_31_32")]
+    public void Every_shape_parses_with_and_without_the_crop_suffix(string shape, string crop)
+    {
+        TestImages.WriteDefault(_directory, $"female/alice/default/default.{shape}.7bf57b2b{crop}.png", 32);
+
+        var workspace = ModWorkspace.Open(_directory);
+
+        var slot = Assert.Single(workspace.Slots);
+        Assert.Equal(shape, slot.Kind.Token());
+        Assert.Equal("7BF57B2B", slot.Hash);
+        Assert.Equal(crop.Length == 0 ? null : new[] { 1, 2, 31, 32 }, slot.DefaultSourceCrop);
     }
 
     [Fact]
-    public void Roster_rows_for_unknown_characters_are_skipped_without_error()
+    public void A_file_without_a_shape_token_is_rejected()
     {
-        TestImages.WriteDefault(_directory, "female/nobody/default/default.aaaaaaa1.png", 32);
+        TestImages.WriteDefault(_directory, "female/alice/default/default.7bf57b2b.png", 32);
 
+        Assert.Throws<ModException>(() => ModWorkspace.Open(_directory));
+    }
+
+    [Fact]
+    public void A_new_agent_folder_appears_after_a_refresh_without_code_or_data_changes()
+    {
+        TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);
         var workspace = ModWorkspace.Open(_directory);
+        Assert.Single(workspace.Agents);
 
-        Assert.DoesNotContain(workspace.Slots, slot => slot.AgentId == "nobody" && slot.Kind != IconKind.Menu);
+        TestImages.WriteDefault(_directory, "male/newcomer/skin1/skin1.menu.11111111.png", 32);
+        TestImages.WriteDefault(_directory, "male/newcomer/skin1/skin1.circle.22222222.png", 64, 64);
+        TestImages.WriteDefault(_directory, "male/newcomer/skin1/skin1.rectangle.33333333.png", 64, 32);
+        var refreshed = ModWorkspace.Open(_directory);
+
+        var agent = Assert.Single(refreshed.Agents, candidate => candidate.Id == "newcomer");
+        Assert.Equal("male", agent.Gender);
+        Assert.Equal(3, refreshed.Slots.Count(slot => slot.AgentId == "newcomer"));
+        var rectangle = Assert.Single(refreshed.Slots, slot => slot.AgentId == "newcomer" && slot.Kind == IconKind.Rectangle);
+        Assert.Equal((64, 32), (rectangle.Width, rectangle.Height));
+        Assert.Contains("hash = 22222222", File.ReadAllText(Path.Combine(_directory, "Circle.ini")), StringComparison.Ordinal);
     }
 
     [Fact]
     public void Existing_menu_identity_survives_a_reopen_unchanged()
     {
-        TestImages.WriteDefault(_directory, "female/alice/default/default.7bf57b2b.png", 32);
-        TestImages.WriteDefault(_directory, "female/alice/skin1/skin1.be5c555f.png", 64);
+        TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);
+        TestImages.WriteShapeDefaults(_directory);
+        TestImages.WriteDefault(_directory, "female/alice/skin1/skin1.menu.be5c555f.png", 64);
 
         var workspace = ModWorkspace.Open(_directory);
         var ini = File.ReadAllText(Path.Combine(_directory, "Menu.ini"));
@@ -113,27 +151,28 @@ public sealed class ShapeIconTests : IDisposable
     }
 
     [Fact]
-    public void Saving_then_deleting_the_only_artwork_returns_the_kind_slot_to_unconfigured()
+    public void Deleting_the_only_custom_artwork_returns_the_shape_slot_to_its_bundled_file()
     {
-        TestImages.WriteDefault(_directory, "female/alice/default/default.7bf57b2b.png", 32);
+        TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);
+        TestImages.WriteShapeDefaults(_directory);
         var workspace = ModWorkspace.Open(_directory);
         var circle = workspace.Slots.Single(slot => slot.Kind == IconKind.Circle);
 
         workspace.SaveArtwork(circle, TestImages.SolidPng(256, SKColors.Red));
-        var choice = Assert.Single(workspace.GetIconChoices(circle));
-        Assert.False(choice.IsBundled);
+        var choice = Assert.Single(workspace.GetIconChoices(circle), candidate => !candidate.IsBundled);
 
         workspace.DeleteArtwork(circle, choice.Id);
 
-        Assert.Empty(workspace.GetIconChoices(circle));
-        Assert.False(File.Exists(Path.Combine(_directory, "icons", "default", "female", "alice", "default", "default.circle.dds")));
+        Assert.Single(workspace.GetIconChoices(circle), candidate => candidate.IsBundled && candidate.IsActive);
+        Assert.True(File.Exists(Path.Combine(_directory, "icons", "default", "female", "alice", "default", "default.circle.dds")));
         Assert.Equal(32, Assert.Single(workspace.Slots, slot => slot.Kind == IconKind.Menu).Width);
     }
 
     [Fact]
     public void A_zip_texture_matching_a_kind_hash_attaches_to_the_kind_slot()
     {
-        TestImages.WriteDefault(_directory, "female/alice/default/default.7bf57b2b.png", 32);
+        TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);
+        TestImages.WriteShapeDefaults(_directory);
         var workspace = ModWorkspace.Open(_directory);
         var circle = workspace.Slots.Single(slot => slot.Kind == IconKind.Circle);
 
@@ -158,7 +197,8 @@ public sealed class ShapeIconTests : IDisposable
     [Fact]
     public void A_kind_slot_accepts_both_the_roster_size_and_twice_it()
     {
-        TestImages.WriteDefault(_directory, "female/alice/default/default.7bf57b2b.png", 32);
+        TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);
+        TestImages.WriteShapeDefaults(_directory);
         var workspace = ModWorkspace.Open(_directory);
         var circle = workspace.Slots.Single(slot => slot.Kind == IconKind.Circle);
 
@@ -172,7 +212,8 @@ public sealed class ShapeIconTests : IDisposable
     [Fact]
     public void A_kind_slot_still_rejects_a_size_between_the_roster_size_and_twice_it()
     {
-        TestImages.WriteDefault(_directory, "female/alice/default/default.7bf57b2b.png", 32);
+        TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);
+        TestImages.WriteShapeDefaults(_directory);
         var workspace = ModWorkspace.Open(_directory);
         var circle = workspace.Slots.Single(slot => slot.Kind == IconKind.Circle);
 
@@ -184,7 +225,8 @@ public sealed class ShapeIconTests : IDisposable
     [Fact]
     public void A_menu_slot_rejects_the_render_size_even_when_a_kind_would_accept_it()
     {
-        TestImages.WriteDefault(_directory, "female/alice/default/default.7bf57b2b.png", 32);
+        TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);
+        TestImages.WriteShapeDefaults(_directory);
         var workspace = ModWorkspace.Open(_directory);
         var menu = workspace.Slots.Single(slot => slot.Kind == IconKind.Menu);
 
@@ -197,7 +239,8 @@ public sealed class ShapeIconTests : IDisposable
     [Fact]
     public void A_2x_kind_texture_survives_a_reopen_without_being_flagged_stale()
     {
-        TestImages.WriteDefault(_directory, "female/alice/default/default.7bf57b2b.png", 32);
+        TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);
+        TestImages.WriteShapeDefaults(_directory);
         var workspace = ModWorkspace.Open(_directory);
         var circle = workspace.Slots.Single(slot => slot.Kind == IconKind.Circle);
 

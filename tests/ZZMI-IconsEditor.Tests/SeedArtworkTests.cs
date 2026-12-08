@@ -16,9 +16,10 @@ public sealed class SeedArtworkTests : IDisposable
 
     private ModWorkspace OpenWithAlice()
     {
-        var path = Path.Combine(_directory, "editor", "defaults", "female", "alice", "default", "default.7bf57b2b.png");
+        var path = Path.Combine(_directory, "editor", "defaults", "female", "alice", "default", "default.menu.7bf57b2b.png");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllBytes(path, TestImages.SolidPng(32, SKColors.Green));
+        TestImages.WriteShapeDefaults(_directory);
         return ModWorkspace.Open(_directory);
     }
 
@@ -42,7 +43,7 @@ public sealed class SeedArtworkTests : IDisposable
 
         SeedSlot(workspace, circle);
 
-        var choice = Assert.Single(workspace.GetIconChoices(circle));
+        var choice = Assert.Single(workspace.GetIconChoices(circle), candidate => !candidate.IsBundled);
         Assert.False(choice.IsBundled);
         Assert.Null(choice.Crop); // the seed keeps no stored source to re-crop from
 
@@ -61,7 +62,7 @@ public sealed class SeedArtworkTests : IDisposable
 
         SeedSlot(workspace, rectangle);
 
-        var choice = Assert.Single(workspace.GetIconChoices(rectangle));
+        var choice = Assert.Single(workspace.GetIconChoices(rectangle), candidate => !candidate.IsBundled);
         using var rendered = SKBitmap.Decode(File.ReadAllBytes(choice.ImagePath));
         Assert.Equal(256, rendered.Width);  // 128 roster dims × KindRenderScale
         Assert.Equal(128, rendered.Height);
@@ -99,9 +100,10 @@ public sealed class SeedArtworkTests : IDisposable
     [Fact]
     public void A_portrait_seed_is_stored_flipped_relative_to_the_upright_source()
     {
-        var path = Path.Combine(_directory, "editor", "defaults", "female", "alice", "default", "default.7bf57b2b.png");
+        var path = Path.Combine(_directory, "editor", "defaults", "female", "alice", "default", "default.menu.7bf57b2b.png");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllBytes(path, TestImages.SolidPng(32, SKColors.Green));
+        TestImages.WriteShapeDefaults(_directory);
         var portrait = Path.Combine(_directory, "editor", "sources", "alice.png");
         Directory.CreateDirectory(Path.GetDirectoryName(portrait)!);
         File.WriteAllBytes(portrait, TestImages.TopWhiteBottomBlackPng(64));
@@ -110,7 +112,7 @@ public sealed class SeedArtworkTests : IDisposable
 
         SeedSlot(workspace, rectangle);
 
-        var choice = Assert.Single(workspace.GetIconChoices(rectangle));
+        var choice = Assert.Single(workspace.GetIconChoices(rectangle), candidate => !candidate.IsBundled);
         using var rendered = SKBitmap.Decode(File.ReadAllBytes(choice.ImagePath));
         Assert.Equal(SKColors.Black, rendered.GetPixel(128, 8));   // the upright top marker ends up in the bottom row
         Assert.Equal(SKColors.White, rendered.GetPixel(128, 120));
@@ -122,15 +124,16 @@ public sealed class SeedArtworkTests : IDisposable
         // A stored menu texture is in game orientation: vertically flipped relative to upright art.
         // The seed must render it without a second flip, so the stored top row stays the top row of
         // the result instead of ending up at the bottom.
-        var path = Path.Combine(_directory, "editor", "defaults", "female", "alice", "default", "default.7bf57b2b.png");
+        var path = Path.Combine(_directory, "editor", "defaults", "female", "alice", "default", "default.menu.7bf57b2b.png");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllBytes(path, TestImages.FlipVertical(TestImages.TopWhiteBottomBlackPng(64)));
+        TestImages.WriteShapeDefaults(_directory);
         var workspace = ModWorkspace.Open(_directory);
         var rectangle = workspace.Slots.Single(slot => slot.Kind == IconKind.Rectangle);
 
         SeedSlot(workspace, rectangle);
 
-        var choice = Assert.Single(workspace.GetIconChoices(rectangle));
+        var choice = Assert.Single(workspace.GetIconChoices(rectangle), candidate => !candidate.IsBundled);
         using var rendered = SKBitmap.Decode(File.ReadAllBytes(choice.ImagePath));
         Assert.Equal(SKColors.Black, rendered.GetPixel(128, 8));   // stored (game-orientation) top stays on top
         Assert.Equal(SKColors.White, rendered.GetPixel(128, 120)); // stored bottom stays at the bottom
@@ -144,9 +147,10 @@ public sealed class SeedArtworkTests : IDisposable
         // Crop.Render(gameOrientation: true) applies and must land on the seed's orientation -
         // never on a second, inverted one.
         var upright = TestImages.TopWhiteBottomBlackPng(64);
-        var card = Path.Combine(_directory, "editor", "defaults", "female", "alice", "default", "default.7bf57b2b.png");
+        var card = Path.Combine(_directory, "editor", "defaults", "female", "alice", "default", "default.menu.7bf57b2b.png");
         Directory.CreateDirectory(Path.GetDirectoryName(card)!);
         File.WriteAllBytes(card, TestImages.FlipVertical(upright));
+        TestImages.WriteShapeDefaults(_directory);
         var workspace = ModWorkspace.Open(_directory);
         var rectangle = workspace.Slots.Single(slot => slot.Kind == IconKind.Rectangle);
 
@@ -161,7 +165,7 @@ public sealed class SeedArtworkTests : IDisposable
 
         // The seed renders the game-oriented card without a second flip: the same rows as the crop.
         SeedSlot(workspace, rectangle);
-        var choice = Assert.Single(workspace.GetIconChoices(rectangle));
+        var choice = Assert.Single(workspace.GetIconChoices(rectangle), candidate => !candidate.IsBundled);
         using var seeded = SKBitmap.Decode(File.ReadAllBytes(choice.ImagePath));
         Assert.Equal(expected.GetPixel(128, 8), seeded.GetPixel(128, 8));
         Assert.Equal(expected.GetPixel(128, 120), seeded.GetPixel(128, 120));
@@ -190,9 +194,10 @@ public sealed class SeedArtworkTests : IDisposable
         // (no flip), and the save render flips exactly once. The stored texture must match the
         // bundled file's own orientation (pixel-row probe), not an inverted one.
         var upright = TestImages.TopWhiteBottomBlackPng(64);
-        var card = Path.Combine(_directory, "editor", "defaults", "female", "alice", "default", "default.7bf57b2b.png");
+        var card = Path.Combine(_directory, "editor", "defaults", "female", "alice", "default", "default.menu.7bf57b2b.png");
         Directory.CreateDirectory(Path.GetDirectoryName(card)!);
         File.WriteAllBytes(card, TestImages.FlipVertical(upright));
+        TestImages.WriteShapeDefaults(_directory);
         var workspace = ModWorkspace.Open(_directory);
         var menu = workspace.Slots.Single(slot => slot.Kind == IconKind.Menu);
         var bundled = workspace.GetDefaultTexture(menu);
@@ -243,7 +248,7 @@ public sealed class SeedArtworkTests : IDisposable
     }
 
     [Fact]
-    public void Resetting_all_defaults_restores_menu_slots_and_unconfigures_kind_slots()
+    public void Resetting_all_defaults_restores_every_slot_to_its_bundled_file()
     {
         var workspace = OpenWithAlice();
         var menu = workspace.Slots.Single(slot => slot.Kind == IconKind.Menu);
@@ -259,24 +264,26 @@ public sealed class SeedArtworkTests : IDisposable
 
         Assert.Empty(result.Failures.Select(failure => failure.Error.Message));
         Assert.True(result.Restored >= 3);
-        // The menu slot falls back to its bundled default; the kind slots return to the unconfigured state.
         Assert.Equal(menuBytes, File.ReadAllBytes(workspace.GetLiveTexture(menu)));
-        Assert.Empty(workspace.GetIconChoices(circle));
-        Assert.Empty(workspace.GetIconChoices(rectangle));
-        Assert.False(File.Exists(CircleTexturePath()));
-        Assert.False(File.Exists(RectangleTexturePath()));
+        Assert.Equal(File.ReadAllBytes(workspace.GetDefaultTexture(circle)), File.ReadAllBytes(workspace.GetLiveTexture(circle)));
+        Assert.Equal(File.ReadAllBytes(workspace.GetDefaultTexture(rectangle)), File.ReadAllBytes(workspace.GetLiveTexture(rectangle)));
+        Assert.Single(workspace.GetIconChoices(circle), choice => choice.IsBundled && choice.IsActive);
+        Assert.True(File.Exists(CircleTexturePath()));
+        Assert.True(File.Exists(RectangleTexturePath()));
     }
 
     [Fact]
-    public void Restoring_the_bundled_default_of_a_kind_slot_fails_with_a_localized_key()
+    public void Restoring_the_bundled_default_of_a_circle_slot_restores_the_bundled_png()
     {
         var workspace = OpenWithAlice();
         var circle = workspace.Slots.Single(slot => slot.Kind == IconKind.Circle);
 
         SeedSlot(workspace, circle);
 
-        var error = Assert.Throws<ModException>(() => workspace.ActivateArtwork(circle, ModWorkspace.Bundled));
-        Assert.Equal("bundledArtworkMissing", error.MessageKey);
+        workspace.ActivateArtwork(circle, ModWorkspace.Bundled);
+
+        Assert.Single(workspace.GetIconChoices(circle), choice => choice.IsBundled && choice.IsActive);
+        Assert.Equal(DdsWriter.FromPng(File.ReadAllBytes(workspace.GetDefaultTexture(circle))), File.ReadAllBytes(CircleTexturePath()));
     }
 
     [Fact]
@@ -284,9 +291,10 @@ public sealed class SeedArtworkTests : IDisposable
     {
         // A blue portrait at editor/sources/alice.png must reach the seed: the card default stays
         // green, so the rendered colors prove which source was used.
-        var path = Path.Combine(_directory, "editor", "defaults", "female", "alice", "default", "default.7bf57b2b.png");
+        var path = Path.Combine(_directory, "editor", "defaults", "female", "alice", "default", "default.menu.7bf57b2b.png");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllBytes(path, TestImages.SolidPng(32, SKColors.Green));
+        TestImages.WriteShapeDefaults(_directory);
         var portrait = Path.Combine(_directory, "editor", "sources", "alice.png");
         Directory.CreateDirectory(Path.GetDirectoryName(portrait)!);
         File.WriteAllBytes(portrait, TestImages.SolidPng(64, SKColors.Blue));
@@ -295,7 +303,7 @@ public sealed class SeedArtworkTests : IDisposable
 
         SeedSlot(workspace, rectangle);
 
-        var choice = Assert.Single(workspace.GetIconChoices(rectangle));
+        var choice = Assert.Single(workspace.GetIconChoices(rectangle), candidate => !candidate.IsBundled);
         using var rendered = SKBitmap.Decode(File.ReadAllBytes(choice.ImagePath));
         Assert.Equal(SKColors.Blue, rendered.GetPixel(128, 64)); // the portrait's blue, not the card's green
     }
