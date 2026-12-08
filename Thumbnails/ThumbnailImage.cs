@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using ZZMI.IconsEditor.Core;
 
 namespace ZZMI.IconsEditor.Thumbnails;
 
@@ -10,22 +9,22 @@ internal sealed class ThumbnailImage : Image
 
     protected override Type StyleKeyOverride => typeof(Image);
 
-    internal void Show(ThumbnailCache cache, string? path, int size, IconKind kind)
+    internal void Show(ThumbnailCache cache, string? path, int size)
     {
         shown = path;
         Source = null;
         if (path is null)
             return;
 
-        if (cache.TryGet(path, size, kind) is { } ready)
+        if (cache.TryGet(path, size) is { } ready)
             Source = ready;
         else
-            _ = Load(cache, path, size, kind);
+            _ = Load(cache, path, size);
     }
 
-    private async Task Load(ThumbnailCache cache, string path, int size, IconKind kind)
+    private async Task Load(ThumbnailCache cache, string path, int size)
     {
-        var bitmap = await cache.LoadAsync(path, size, kind);
+        var bitmap = await cache.LoadAsync(path, size);
         if (shown == path)
             Source = bitmap;
     }

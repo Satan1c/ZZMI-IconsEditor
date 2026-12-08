@@ -30,9 +30,6 @@ internal static class IconKindExtensions
         return false;
     }
 
-    // The game stores rectangle icons upright and menu and circle icons vertically flipped.
-    internal static bool IsStoredFlipped(this IconKind kind) => kind != IconKind.Rectangle;
-
     // The kind suffix in key and texture file positions; Menu is the unsuffixed default.
     internal static string Suffix(this IconKind kind) =>
         kind == IconKind.Menu ? throw new ArgumentOutOfRangeException(nameof(kind)) : kind.Token();

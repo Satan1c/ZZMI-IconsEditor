@@ -62,43 +62,11 @@ public sealed class CropTests : IDisposable
         var path = Path.Combine(_directory, "icon.png");
         File.WriteAllBytes(path, TestImages.SolidPng(ModFixture.TextureSize, SKColors.Red));
 
-        using var small = SKBitmap.Decode(Crop.Upright(path, 16, IconKind.Menu));
-        using var untouched = SKBitmap.Decode(Crop.Upright(path, 256, IconKind.Menu));
+        using var small = SKBitmap.Decode(Crop.Upright(path, 16));
+        using var untouched = SKBitmap.Decode(Crop.Upright(path, 256));
 
         Assert.Equal((16, 16), (small.Width, small.Height));
         Assert.Equal((ModFixture.TextureSize, ModFixture.TextureSize), (untouched.Width, untouched.Height));
-    }
-
-    [Fact]
-    public void Menu_thumbnails_are_flipped_upright()
-    {
-        using var thumbnail = RedTopThumbnail(IconKind.Menu);
-
-        Assert.True(IsBlue(thumbnail.GetPixel(4, 1)));
-    }
-
-    [Fact]
-    public void Rectangle_thumbnails_are_left_unflipped()
-    {
-        using var thumbnail = RedTopThumbnail(IconKind.Rectangle);
-
-        Assert.True(IsRed(thumbnail.GetPixel(4, 1)));
-    }
-
-    private SKBitmap RedTopThumbnail(IconKind kind)
-    {
-        var path = Path.Combine(_directory, "halves.png");
-        using (var source = new SKBitmap(8, 8))
-        {
-            source.Erase(SKColors.Blue);
-            using var canvas = new SKCanvas(source);
-            using var red = new SKPaint { Color = SKColors.Red };
-            canvas.DrawRect(0, 0, 8, 4, red);
-            using var data = source.Encode(SKEncodedImageFormat.Png, 100);
-            File.WriteAllBytes(path, data.ToArray());
-        }
-
-        return SKBitmap.Decode(Crop.Upright(path, 8, kind));
     }
 
     [Fact]
@@ -178,20 +146,6 @@ public sealed class CropTests : IDisposable
         using var rendered = SKBitmap.Decode(saved);
         Assert.Equal(SKColors.Black, rendered.GetPixel(16, 8));   // upright bottom ends up on top
         Assert.Equal(SKColors.White, rendered.GetPixel(16, 24));
-    }
-
-    [Fact]
-    public void Saved_texture_is_flipped_only_for_kinds_the_game_stores_flipped()
-    {
-        using var source = SKBitmap.Decode(TestImages.TopWhiteBottomBlackPng(32));
-
-        using var menu = SKBitmap.Decode(Crop.Render(
-            source, null, 32, 32, Framing.Centered, IconKind.Menu.IsStoredFlipped()));
-        using var rectangle = SKBitmap.Decode(Crop.Render(
-            source, null, 32, 32, Framing.Centered, IconKind.Rectangle.IsStoredFlipped()));
-
-        Assert.Equal(SKColors.Black, menu.GetPixel(16, 8));
-        Assert.Equal(SKColors.White, rectangle.GetPixel(16, 8));
     }
 
     [Theory]

@@ -34,8 +34,7 @@ internal sealed partial class EditorWindow
         // so preview and pan work in source space and the save render's single flip lands the texture in
         // game orientation. The save stores this same upright bitmap as the re-crop source, so RecropIcon
         // renders it with exactly one flip like every other stored source.
-        var flipOnLoad = gameOrientedSource && current.Kind.IsStoredFlipped();
-        using var source = await Task.Run(() => Crop.LoadUpright(path, flipOnLoad, import: seed == CropSeed.Upload));
+        using var source = await Task.Run(() => Crop.LoadUpright(path, gameOrientedSource, import: seed == CropSeed.Upload));
         using var mask = await Task.Run(() => IconMask.Load(current.Kind));
 
         // Bundled seeds open on the slot's recorded default crop; with none (kind slots),

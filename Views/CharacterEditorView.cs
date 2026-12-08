@@ -87,7 +87,7 @@ internal sealed class CharacterEditorView : Grid
         kinds.Bind(value.Kinds, value.Kind, selected => host.SelectKind(value.Agent, selected));
 
         ShowSkins(value);
-        preview.Show(host.Thumbnails, value.Active?.ImagePath, PreviewSize, value.Kind);
+        preview.Show(host.Thumbnails, value.Active?.ImagePath, PreviewSize);
         previewCaption.Text = value.Selected is { } selected
             ? $"{selected.Width} × {selected.Height}{Ui.DetailSeparator}{selected.TextureFile}"
             : "";

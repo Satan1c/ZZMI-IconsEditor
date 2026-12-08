@@ -100,8 +100,8 @@ internal static class Crop
             throw ModMessages.ImageTooLarge(limitBytes / ByteUnits.Megabyte);
     }
 
-    // The orientation contract: stored Menu and Circle PNGs are game-oriented (upside down),
-    // while Rectangle ones are already upright. Dialog sources must be upright: pan operates in source space,
+    // The orientation contract: stored PNGs (editor/variants, editor/defaults) are game-oriented, so
+    // they look upside-down to a person, while dialog sources must be upright: pan operates in source space,
     // so the preview needs no flip, and the save render flips exactly once. A game-oriented source is
     // therefore normalized to upright right after Load; Upright (the thumbnail path) flips for display
     // instead, leaving stored bytes untouched.
@@ -178,7 +178,7 @@ internal static class Crop
     };
 
     // Also the thumbnail loader: it never upscales and is safe to call from any thread.
-    public static byte[] Upright(string path, int maxSize, IconKind kind)
+    public static byte[] Upright(string path, int maxSize)
     {
         using var input = Load(path);
         var scale = Math.Min(1, (double)maxSize / Math.Max(input.Width, input.Height));
@@ -186,9 +186,7 @@ internal static class Crop
         using var canvas = new SKCanvas(output);
         using var image = SKImage.FromBitmap(input);
 
-        if (kind.IsStoredFlipped())
-            canvas.Scale(1, -1, 0, output.Height / 2f);
-
+        canvas.Scale(1, -1, 0, output.Height / 2f);
         canvas.DrawImage(image, new SKRect(0, 0, output.Width, output.Height), Downscale);
         return Encode(output);
     }

@@ -169,8 +169,7 @@ internal sealed class CropSession
                 // Each target renders at its own render size (Slot.RenderSize):
                 // menu targets at the game reference size, kind targets at twice it.
                 var (width, height) = item.RenderSize;
-                return Crop.Render(
-                    source, mask, width, height, framing, gameOrientation: item.Kind.IsStoredFlipped(), partial);
+                return Crop.Render(source, mask, width, height, framing, gameOrientation: true, partial);
             }));
     }
 
@@ -187,8 +186,7 @@ internal sealed class CropSession
     {
         var (framing, partial) = (Framing, AllowPartial);
         var (width, height) = slot.RenderSize;
-        return Task.Run(() => Crop.Render(
-            source, mask, width, height, framing, gameOrientation: slot.Kind.IsStoredFlipped(), partial));
+        return Task.Run(() => Crop.Render(source, mask, width, height, framing, gameOrientation: true, partial));
     }
 
     // The source and mask bitmaps are disposed by the caller, so any in-flight render must finish first.
