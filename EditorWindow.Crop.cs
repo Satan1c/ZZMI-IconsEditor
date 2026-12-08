@@ -37,10 +37,12 @@ internal sealed partial class EditorWindow
         using var source = await Task.Run(() => Crop.LoadUpright(path, gameOrientedSource, import: seed == CropSeed.Upload));
         using var mask = await Task.Run(() => IconMask.Load(current.Kind));
 
-        // Bundled seeds open on the slot's recorded default crop (none on kind slots:
-        // FromCrop returns Centered there); uploads and full images start centered.
-        var initial = seed == CropSeed.Bundled ? Framing.FromCrop(source, current) : Framing.Centered;
-        var session = NewCropSession(source, mask, current, initial);
+        // Bundled seeds open on the slot's recorded default crop; with none (kind slots),
+        // like uploads and full images, they start with the visible content fitted in the frame.
+        var initial = seed == CropSeed.Bundled && current.DefaultSourceCrop is not null
+            ? new CropStart(Framing.FromCrop(source, current), false)
+            : CropStart.ContentFit(source, current.Width, current.Height);
+        var session = NewCropSession(source, mask, current, initial, initial);
         session.CanApplyToAll = SlotsFor(owner, current.Kind).Skip(1).Any();
         var otherKinds = OtherKindsOf(owner, current.Kind);
 
@@ -60,16 +62,16 @@ internal sealed partial class EditorWindow
         using var source = await Task.Run(() => Crop.Load(sourcePath));
         using var mask = await Task.Run(() => IconMask.Load(current.Kind));
 
-        var session = NewCropSession(source, mask, current, crop.ToFraming());
-        session.Partial.IsChecked = crop.Partial;
+        var saved = new CropStart(crop.ToFraming(), crop.Partial);
+        var session = NewCropSession(source, mask, current, saved, CropStart.ContentFit(source, current.Width, current.Height));
         session.ApplyToAll.IsVisible = false;
 
         if (await ShowCrop(session, IconLabel(choice), current, [], L("editCrop")))
             await SaveRecrop(session, current, choice, expected);
     });
 
-    private CropSession NewCropSession(SKBitmap source, SKBitmap? mask, Slot current, Framing initial) =>
-        new(source, mask, current, initial, Caption(""), key => L(key), ex => SetStatus(Describe(ex), error: true));
+    private CropSession NewCropSession(SKBitmap source, SKBitmap? mask, Slot current, CropStart initial, CropStart reset) =>
+        new(source, mask, current, initial, reset, Caption(""), key => L(key), ex => SetStatus(Describe(ex), error: true));
 
     private async Task<bool> ShowCrop(
         CropSession session, string caption, Slot current, IReadOnlyList<CropKindGroup> otherKinds, string title)

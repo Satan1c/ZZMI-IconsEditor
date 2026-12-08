@@ -25,6 +25,38 @@ public sealed class CropTests : IDisposable
     }
 
     [Fact]
+    public void Content_fit_centres_an_off_centre_rectangle_inside_the_frame()
+    {
+        using var source = new SKBitmap(200, 100);
+        source.Erase(SKColors.Transparent);
+        using (var canvas = new SKCanvas(source))
+        using (var paint = new SKPaint { Color = SKColors.Red })
+            canvas.DrawRect(SKRect.Create(20, 10, 60, 40), paint);
+
+        var start = CropStart.ContentFit(source, 64, 64);
+        using var rendered = SKBitmap.Decode(Crop.Render(source, null, 64, 64, start.Framing, gameOrientation: false, start.Partial));
+
+        var (left, top, right, bottom) = (rendered.Width, rendered.Height, -1, -1);
+        for (var y = 0; y < rendered.Height; y++)
+            for (var x = 0; x < rendered.Width; x++)
+                if (rendered.GetPixel(x, y).Alpha > CropStart.VisibleAlpha)
+                    (left, top, right, bottom) = (Math.Min(left, x), Math.Min(top, y), Math.Max(right, x), Math.Max(bottom, y));
+
+        Assert.True(left >= 0 && top >= 0 && right < 64 && bottom < 64);
+        Assert.InRange((left + right + 1) / 2.0, 31, 33);
+        Assert.InRange((top + bottom + 1) / 2.0, 31, 33);
+    }
+
+    [Fact]
+    public void Content_fit_keeps_the_centred_framing_for_an_opaque_square()
+    {
+        using var source = new SKBitmap(32, 32);
+        source.Erase(SKColors.Red);
+
+        Assert.Equal(CropStart.Centered, CropStart.ContentFit(source, 64, 64));
+    }
+
+    [Fact]
     public void Thumbnails_are_downscaled_to_the_requested_size_and_never_upscaled()
     {
         var path = Path.Combine(_directory, "icon.png");

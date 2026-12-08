@@ -23,7 +23,7 @@ internal sealed class CropSession
 
     private readonly SKBitmap source;
     private readonly SKBitmap? mask;
-    private readonly Framing initial;
+    private readonly CropStart reset;
     private readonly Func<string, string> label;
     private readonly Action<Exception> onError;
     private readonly int previewHeight;
@@ -35,16 +35,16 @@ internal sealed class CropSession
     private bool closed;
 
     public CropSession(
-        SKBitmap source, SKBitmap? mask, Slot slot, Framing initial, TextBlock note,
+        SKBitmap source, SKBitmap? mask, Slot slot, CropStart initial, CropStart reset, TextBlock note,
         Func<string, string> label, Action<Exception> onError)
     {
         this.source = source;
         this.mask = mask;
-        this.initial = initial;
+        this.reset = reset;
         this.label = label;
         this.onError = onError;
         Slot = slot;
-        Framing = initial;
+        Framing = initial.Framing;
         Note = note;
         previewHeight = (int)Math.Round((double)PreviewWidth * slot.Height / slot.Width);
 
@@ -52,9 +52,9 @@ internal sealed class CropSession
 
         Preview = new Image { Width = canvasSize.Width, Height = canvasSize.Height, Stretch = Stretch.Fill };
         Surface = new Grid { Children = { Preview, FrameOutline() } };
-        Zoom = new Slider { Minimum = 1, Maximum = Framing.MaxZoom, Value = initial.Zoom, Width = CropSliderWidth };
+        Zoom = new Slider { Minimum = 1, Maximum = Framing.MaxZoom, Value = initial.Framing.Zoom, Width = CropSliderWidth };
         AutomationProperties.SetName(Zoom, label("cropZoom"));
-        Partial = new CheckBox { Content = label("allowPartialCrop") };
+        Partial = new CheckBox { Content = label("allowPartialCrop"), IsChecked = initial.Partial };
         ApplyToAll = new CheckBox { Content = label("applyAllSkins") };
 
         Zoom.ValueChanged += (_, e) =>
@@ -115,8 +115,9 @@ internal sealed class CropSession
 
     public void Reset()
     {
-        Framing = initial;
-        Zoom.Value = initial.Zoom;
+        Partial.IsChecked = reset.Partial;
+        Framing = reset.Framing;
+        Zoom.Value = reset.Framing.Zoom;
         Draw();
     }
 
