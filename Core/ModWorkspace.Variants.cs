@@ -6,7 +6,6 @@ internal sealed partial class ModWorkspace
     internal const string Bundled = "bundled";
     internal const int MaxNameLength = 64;
 
-
     internal ArtworkCatalog RenameArtwork(Slot slot, string id, string name, string? expected = null) =>
         EditArtwork(slot, expected, edit =>
         {
