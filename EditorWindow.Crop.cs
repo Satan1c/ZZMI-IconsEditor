@@ -45,7 +45,7 @@ internal sealed partial class EditorWindow
             : CropStart.ContentFit(source, current.Width, current.Height);
         var session = NewCropSession(source, mask, current, initial, initial);
         session.CanApplyToAll = SlotsFor(owner, current.Kind).Skip(1).Any();
-        var otherKinds = OtherKindsOf(owner, current.Kind);
+        var otherKinds = BatchKinds(OtherKindsOf(owner, current.Kind), gameOrientedSource);
 
         if (await ShowCrop(session, Path.GetFileName(path), current, otherKinds, L("cropAndFocus")))
             await SaveCrop(session, path, current, owner, expected, gameOrientedSource);
@@ -156,6 +156,11 @@ internal sealed partial class EditorWindow
         Crop.EnsureWithinImportLimit(length);
         return await File.ReadAllBytesAsync(path);
     }
+
+    // A game-oriented source is a bundled default, already cut to its own kind's mask:
+    // rendering another kind from it would carry that cut-out over, so no other kind is offered.
+    internal static IReadOnlyList<CropKindGroup> BatchKinds(IReadOnlyList<CropKindGroup> others, bool maskedSource) =>
+        maskedSource ? [] : others;
 
     // The character's kinds beyond the current one, for the crop dialog's cross-kind batch section.
     private IReadOnlyList<CropKindGroup> OtherKindsOf(Agent owner, IconKind current) =>
