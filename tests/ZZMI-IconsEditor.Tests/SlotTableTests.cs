@@ -111,6 +111,31 @@ public sealed class SlotTableTests : IDisposable
     }
 
     [Fact]
+    public void An_ini_mixing_known_and_foreign_hashes_is_kept()
+    {
+        TestImages.WriteDefault(_directory, "female/alice/default/default.7bf57b2b.png", 32);
+        var mixed = Path.Combine(_directory, "mixed.ini");
+        File.WriteAllText(mixed, "[TextureOverrideOurs]\nhash = 7bf57b2b\n\n[TextureOverrideTheirs]\nhash = deadbeef\n");
+
+        ModWorkspace.Open(_directory);
+
+        Assert.True(File.Exists(mixed));
+    }
+
+    [Fact]
+    public void An_ini_in_a_subfolder_listing_only_known_hashes_is_kept()
+    {
+        TestImages.WriteDefault(_directory, "female/alice/default/default.7bf57b2b.png", 32);
+        var nested = Path.Combine(_directory, "sub", "nested.ini");
+        Directory.CreateDirectory(Path.GetDirectoryName(nested)!);
+        File.WriteAllText(nested, "[TextureOverrideOld]\nhash = 7bf57b2b\n");
+
+        ModWorkspace.Open(_directory);
+
+        Assert.True(File.Exists(nested));
+    }
+
+    [Fact]
     public void Duplicate_slot_files_leave_the_existing_ini_intact()
     {
         TestImages.WriteDefault(_directory, "female/anby/default/default.ea820cf1.png", 32);

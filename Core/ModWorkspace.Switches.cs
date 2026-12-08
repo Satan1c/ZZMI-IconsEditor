@@ -190,19 +190,21 @@ internal sealed partial class ModWorkspace
         foreach (var path in Directory.EnumerateFiles(_files.Root, "*.ini"))
         {
             var name = Path.GetFileName(path);
-            if (!current.Contains(name) && ListsHash(path, hashes))
+            if (!current.Contains(name) && IsSuperseded(path, hashes))
                 files[_files.PathInside(name)] = null;
         }
     }
 
-    // Our inis are small, so a file over the cap is someone else's and stays.
-    private static bool ListsHash(string path, HashSet<string> hashes)
+    // Our inis are small, so a file over the cap is someone else's and stays;
+    // so does one with any hash that is not ours, since it overrides textures we did not write.
+    private static bool IsSuperseded(string path, HashSet<string> hashes)
     {
         if (new FileInfo(path).Length > BoundedRead.MaxDataFileBytes)
             return false;
 
         var text = Encoding.UTF8.GetString(BoundedRead.ReadAllBytes(path, BoundedRead.MaxDataFileBytes));
-        return HashLine().Matches(text).Any(match => hashes.Contains(match.Groups[1].Value));
+        var listed = HashLine().Matches(text).Select(match => match.Groups[1].Value).ToList();
+        return listed.Count > 0 && listed.All(hashes.Contains);
     }
 
     [GeneratedRegex(@"^\s*hash\s*=\s*([0-9a-fA-F]{8})\s*$", RegexOptions.Multiline)]
