@@ -76,7 +76,7 @@ Below the strip, **Restore bundled image** makes the bundled icon active for eve
 **Edit crop** re-crops the selected custom icon from its stored original.
 On a bundled icon the same button reads **Adjust a copy of ...** and opens a copy of the bundled image in the crop dialog, or of the full portrait when there is one.
 Saving makes the result the new active custom icon; the bundled file is never changed.
-Edit crop is disabled for icons with no stored original, such as icons from a zip import or a starter icon.
+Edit crop is disabled for icons with no stored original, such as icons from a zip import.
 
 ### Crop dialog
 
@@ -94,11 +94,7 @@ Edit crop is disabled for icons with no stored original, such as icons from a zi
 ### Icon shapes
 
 A character can also have circle and rectangle icons, which use the same crop dialog and icon strip as menu skins.
-A shape slot starts empty and is left out of its ini until it has an icon.
 
-- **Start from menu art** appears on an empty shape.
-  It creates the first icon from the full portrait, or from the menu card when there is no portrait, centred in the shape.
-  The starter icon has no stored original, so it cannot be re-cropped.
 - A circle icon keeps only the pixels inside the circle; a rectangle icon keeps the full frame.
 - Shape icons are saved at twice the roster size, so a 256 × 256 circle is stored as 512 × 512; the roster size is also accepted.
 
