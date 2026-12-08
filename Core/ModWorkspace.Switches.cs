@@ -10,6 +10,7 @@ internal sealed partial class ModWorkspace
     private const int CurrentSwitchSchema = 11;
     private const int LastSinglePyroisSchema = 3;
     private const string LegacyPyrois = "pyrois";
+    private const int OverridePriority = 9999;
 
     internal ModSwitches GetSwitches()
     {
@@ -248,17 +249,25 @@ internal sealed partial class ModWorkspace
     private static byte[] BuildIni(IEnumerable<Slot> slots)
     {
         var enabled = slots.ToArray();
-        var ini = new StringBuilder("namespace = CleanIconPack\n");
+        var ini = new StringBuilder();
         foreach (var slot in enabled)
         {
-            ini.Append(CultureInfo.InvariantCulture,
-                $"\n[{slot.Override}]\nhash = {slot.Hash.ToLowerInvariant()}\nthis = {slot.Resource}\n");
+            AppendSection(ini,
+                $"[{slot.Override}]\nhash = {slot.Hash.ToLowerInvariant()}\nmatch_priority = {OverridePriority}\nthis = {slot.Resource}\n");
         }
 
         foreach (var slot in enabled)
-            ini.Append(CultureInfo.InvariantCulture, $"\n[{slot.Resource}]\nfilename = {ModLayout.IniFilename(slot)}\n");
+            AppendSection(ini, $"[{slot.Resource}]\nfilename = {ModLayout.IniFilename(slot)}\n");
 
         return Encoding.UTF8.GetBytes(ini.ToString());
+    }
+
+    private static void AppendSection(StringBuilder ini, FormattableString section)
+    {
+        if (ini.Length > 0)
+            ini.Append('\n');
+
+        ini.Append(section.ToString(CultureInfo.InvariantCulture));
     }
 
     private void DisablePyrois(ModSwitches state, string agentId)

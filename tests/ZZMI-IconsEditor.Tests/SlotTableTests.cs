@@ -34,8 +34,11 @@ public sealed class SlotTableTests : IDisposable
         Assert.All(textures, path => Assert.True(File.Exists(path), path));
 
         var ini = File.ReadAllText(Path.Combine(_directory, "Menu.ini"));
-        Assert.Contains("[TextureOverride.Alice.Default]\nhash = 7bf57b2b\nthis = Resource.Alice.Default\n", ini, StringComparison.Ordinal);
-        Assert.Contains("[TextureOverride.Alice.Skin1]\nhash = be5c555f\nthis = Resource.Alice.Skin1\n", ini, StringComparison.Ordinal);
+        Assert.Contains("[TextureOverride.Alice.Default]\nhash = 7bf57b2b\nmatch_priority = 9999\nthis = Resource.Alice.Default\n", ini, StringComparison.Ordinal);
+        Assert.Contains("[TextureOverride.Alice.Skin1]\nhash = be5c555f\nmatch_priority = 9999\nthis = Resource.Alice.Skin1\n", ini, StringComparison.Ordinal);
+        var overrides = ini.Split("\n\n", StringSplitOptions.RemoveEmptyEntries)
+            .Where(section => section.StartsWith("[TextureOverride", StringComparison.Ordinal));
+        Assert.All(overrides, section => Assert.Contains("\nmatch_priority = 9999\n", section, StringComparison.Ordinal));
         Assert.Contains("[Resource.Alice.Default]\nfilename = icons/default/female/alice/default/default.dds", ini, StringComparison.Ordinal);
         Assert.Contains("[Resource.Alice.Skin1]\nfilename = icons/default/female/alice/skin1/skin1.dds", ini, StringComparison.Ordinal);
 

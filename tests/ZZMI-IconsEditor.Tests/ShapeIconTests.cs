@@ -54,7 +54,7 @@ public sealed class ShapeIconTests : IDisposable
 
         var ini = File.ReadAllText(Path.Combine(_directory, "Circle.ini"));
         Assert.Contains(
-            "[TextureOverride.Alice.Default.Circle]\nhash = 4c8624e0\nthis = Resource.Alice.Default.Circle\n",
+            "[TextureOverride.Alice.Default.Circle]\nhash = 4c8624e0\nmatch_priority = 9999\nthis = Resource.Alice.Default.Circle\n",
             ini, StringComparison.Ordinal);
         Assert.Contains("[Resource.Alice.Default.Circle]\nfilename = icons/default/female/alice/default/default.circle.dds",
             ini, StringComparison.Ordinal);
@@ -95,9 +95,9 @@ public sealed class ShapeIconTests : IDisposable
         var workspace = ModWorkspace.Open(_directory);
         var ini = File.ReadAllText(Path.Combine(_directory, "Menu.ini"));
 
-        Assert.Contains("[TextureOverride.Alice.Default]\nhash = 7bf57b2b\nthis = Resource.Alice.Default\n",
+        Assert.Contains("[TextureOverride.Alice.Default]\nhash = 7bf57b2b\nmatch_priority = 9999\nthis = Resource.Alice.Default\n",
             ini, StringComparison.Ordinal);
-        Assert.Contains("[TextureOverride.Alice.Skin1]\nhash = be5c555f\nthis = Resource.Alice.Skin1\n",
+        Assert.Contains("[TextureOverride.Alice.Skin1]\nhash = be5c555f\nmatch_priority = 9999\nthis = Resource.Alice.Skin1\n",
             ini, StringComparison.Ordinal);
         Assert.Contains("[Resource.Alice.Default]\nfilename = icons/default/female/alice/default/default.dds",
             ini, StringComparison.Ordinal);
