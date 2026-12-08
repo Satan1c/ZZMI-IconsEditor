@@ -23,7 +23,7 @@ internal sealed class IconTile : StackPanel
 
         var label = host.IconLabel(choice);
         var portrait = new ThumbnailImage { Stretch = Stretch.Uniform };
-        portrait.Show(host.Thumbnails, choice.ImagePath, ThumbSize);
+        portrait.Show(host.Thumbnails, choice.ImagePath, ThumbSize, slot.Kind);
 
         var content = new Grid { Children = { portrait } };
         if (!choice.IsBundled)

@@ -52,7 +52,7 @@ internal sealed class CharacterCard : Border
         ToolTip.SetTip(this, value.Name);
 
         Ui.NameCharacterSwitch(pill, host.Text, value.Name, value.State);
-        portrait.Show(host.Thumbnails, value.ThumbPath, ThumbSize);
+        portrait.Show(host.Thumbnails, value.ThumbPath, ThumbSize, IconKind.Menu);
     }
 
     private Task Open() => entry is null ? Task.CompletedTask : host.OpenCharacter(entry.Agent);

@@ -62,14 +62,14 @@ public sealed class ViewLogicTests : IDisposable
     {
         var path = Path.Combine(_dir, "a.png");
         File.WriteAllText(path, "x");
-        var first = ThumbnailKey.For(path, 64);
+        var first = ThumbnailKey.For(path, 64, IconKind.Menu);
 
         File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddMinutes(5));
 
         Assert.NotNull(first);
-        Assert.NotEqual(first, ThumbnailKey.For(path, 64));
-        Assert.NotEqual(ThumbnailKey.For(path, 64), ThumbnailKey.For(path, 128));
-        Assert.Null(ThumbnailKey.For(Path.Combine(_dir, "missing.png"), 64));
+        Assert.NotEqual(first, ThumbnailKey.For(path, 64, IconKind.Menu));
+        Assert.NotEqual(ThumbnailKey.For(path, 64, IconKind.Menu), ThumbnailKey.For(path, 128, IconKind.Menu));
+        Assert.Null(ThumbnailKey.For(Path.Combine(_dir, "missing.png"), 64, IconKind.Menu));
     }
 
     [Fact]

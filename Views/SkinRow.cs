@@ -53,7 +53,7 @@ internal sealed class SkinRow : Border
         Classes.Set("off", !value.Enabled);
         ToolTip.SetTip(this, value.Name);
         AutomationProperties.SetName(pill, host.Text.Format(value.Enabled ? "disableSlot" : "enableSlot"));
-        portrait.Show(host.Thumbnails, value.ThumbPath, ThumbSize);
+        portrait.Show(host.Thumbnails, value.ThumbPath, ThumbSize, value.Slot.Kind);
     }
 
     private Task Select() => entry is null ? Task.CompletedTask : host.SelectSlot(entry.Slot);
