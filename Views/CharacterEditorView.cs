@@ -28,7 +28,6 @@ internal sealed class CharacterEditorView : Grid
     private readonly Button restore;
     private readonly Button fullImage;
     private readonly Button editCrop;
-    private readonly Button seedFromMenu;
     private readonly Button resetCharacter;
     private EditorData? data;
 
@@ -60,13 +59,6 @@ internal sealed class CharacterEditorView : Grid
                 await host.RecropIcon(current.Selected);
         });
         ToolTip.SetShowOnDisabled(editCrop, true);
-        // Hidden unless the shown kind is unconfigured and the character has library-card menu art.
-        seedFromMenu = Ui.CommandButton(host.L("kindStarter"), async () =>
-        {
-            if (data is { } current && current.MenuThumb is not null)
-                await host.SeedFromMenuArt(current.Agent, current.Selected);
-        });
-        seedFromMenu.IsVisible = false;
         resetCharacter = Ui.CommandButton(host.L("resetCharacterDefaults"), async () =>
         {
             if (data is { } current)
@@ -101,11 +93,9 @@ internal sealed class CharacterEditorView : Grid
             : "";
         strip.Bind(value.Selected, value.Choices);
         restore.IsEnabled = value.CanRestoreBundled;
-        ToolTip.SetTip(restore, value.Selected.HasArtworkSource ? null : host.L("bundledArtworkMissing"));
         fullImage.IsEnabled = value.FullImage is not null;
         ShowEditCrop(value);
-        cropHint.Text = host.L(value.Unconfigured ? "kindUnconfigured" : HintKey(value.Kind));
-        seedFromMenu.IsVisible = value.Unconfigured && value.MenuThumb is not null;
+        cropHint.Text = host.L(HintKey(value.Kind));
     }
 
     private static string HintKey(IconKind kind) => kind switch
@@ -180,7 +170,7 @@ internal sealed class CharacterEditorView : Grid
             Ui.Heading(host.L("currentTexture")), well, previewCaption,
             Ui.Heading(host.L("iconsHeading")), strip,
             Ui.Row(restore, fullImage, editCrop),
-            Ui.Row(cropHint, seedFromMenu));
+            cropHint);
     }
 
     private void ShowSkins(EditorData value)

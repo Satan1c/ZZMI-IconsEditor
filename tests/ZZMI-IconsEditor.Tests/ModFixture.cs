@@ -60,9 +60,8 @@ internal sealed class ModFixture : IDisposable
         return new SlotTable(agents.ToArray(), slots.ToArray());
     }
 
-    // Discovery fills DefaultFile for every bundled portrait; the fixture table must match or the
-    // HasArtworkSource guards treat the injected slots as unconfigured. ModLayout.Default prefixes
-    // the editor/defaults directory, so DefaultFile is the file name relative to it, extension included.
+    // Discovery fills DefaultFile for every bundled portrait; the fixture table must match.
+    // ModLayout.Default prefixes the editor/defaults directory, so DefaultFile is the file name relative to it, extension included.
     private static string? BundledDefault(string gender, SlotRow row)
     {
         var file = $"{gender}/{row.Agent}/{row.Skin}/{row.Skin}.menu.{row.Hash}.png";

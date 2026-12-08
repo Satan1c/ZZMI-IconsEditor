@@ -19,16 +19,11 @@ internal sealed record EditorData(
     IReadOnlyList<SkinEntry> Skins,
     Slot Selected,
     IReadOnlyList<IconChoice> Choices,
-    string? FullImage,
-    string? MenuThumb)
+    string? FullImage)
 {
-    // Null while a kind slot is unconfigured (no choices at all); every reader null-checks.
     internal IconChoice? Active => Choices.FirstOrDefault(choice => choice.IsActive) ?? Choices.FirstOrDefault();
 
-    internal bool Unconfigured => Choices.Count == 0;
-
-    // Kind slots have no bundled default, so they can never be restored to one.
-    internal bool CanRestoreBundled => Selected.HasArtworkSource && Active is { IsBundled: false };
+    internal bool CanRestoreBundled => Active is { IsBundled: false };
 
     internal IEnumerable<string> ThumbPaths => Choices.Select(choice => choice.ImagePath)
         .Concat(Skins.Where(skin => skin.ThumbPath is not null).Select(skin => skin.ThumbPath!));

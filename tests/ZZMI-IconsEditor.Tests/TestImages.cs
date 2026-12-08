@@ -19,7 +19,7 @@ internal static class TestImages
     }
 
     // Alice's circle (256x256) and rectangle (128x64) defaults next to her menu card, so discovery finds all three shapes.
-    internal static void WriteShapeDefaults(string directory)
+    internal static void WriteDefaultIcons(string directory)
     {
         WriteDefault(directory, "female/alice/default/default.circle.4c8624e0.png", 256, 256);
         WriteDefault(directory, "female/alice/default/default.rectangle.93ef2127.png", 128, 64);

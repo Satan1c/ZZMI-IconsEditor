@@ -45,7 +45,6 @@ deleteArtworkLabel,Delete {name}
 confirmDeleteArtwork,Delete “{name}” from this skin?
 confirmDeleteActiveArtwork,Delete “{name}” from this skin? This skin will switch to the bundled image.
 bundledArtwork,Bundled
-bundledArtworkMissing,This icon has no bundled default to restore.
 editedArtwork,Edited
 character.anby,Anby
 character.anton,Anton
@@ -253,9 +252,7 @@ kindCircle,Circle
 kindRectangle,Rectangle
 kindCircleHint,256 × 256 or 128 × 128 square texture; the area outside the circle is saved as transparent pixels
 kindRectangleHint,"Landscape texture; the full frame is kept, nothing is cut out"
-kindUnconfigured,This icon has no artwork yet. Upload an image to add the first icon.
 shapeDefaultsMissing,The embedded shape defaults are missing.
 shapeDefaultsInvalid,The shape defaults roster has an invalid row.
-kindStarter,Start from menu art
 cropOtherKinds,Also save this framing to the other shapes
 fileTooLarge,Cannot read {path}: the file is larger than {limit}.

@@ -18,7 +18,7 @@ public sealed class ShapeIconTests : IDisposable
     public void A_skin_with_all_three_files_has_a_slot_per_shape_with_the_file_identity()
     {
         TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);
-        TestImages.WriteShapeDefaults(_directory);
+        TestImages.WriteDefaultIcons(_directory);
 
         var workspace = ModWorkspace.Open(_directory);
 
@@ -41,7 +41,7 @@ public sealed class ShapeIconTests : IDisposable
     public void The_ini_lists_a_discovered_shape_and_a_saved_artwork_replaces_its_texture()
     {
         TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);
-        TestImages.WriteShapeDefaults(_directory);
+        TestImages.WriteDefaultIcons(_directory);
         var workspace = ModWorkspace.Open(_directory);
         var circle = workspace.Slots.Single(slot => slot.Kind == IconKind.Circle);
 
@@ -127,7 +127,7 @@ public sealed class ShapeIconTests : IDisposable
     public void Existing_menu_identity_survives_a_reopen_unchanged()
     {
         TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);
-        TestImages.WriteShapeDefaults(_directory);
+        TestImages.WriteDefaultIcons(_directory);
         TestImages.WriteDefault(_directory, "female/alice/skin1/skin1.menu.be5c555f.png", 64);
 
         var workspace = ModWorkspace.Open(_directory);
@@ -154,7 +154,7 @@ public sealed class ShapeIconTests : IDisposable
     public void Deleting_the_only_custom_artwork_returns_the_shape_slot_to_its_bundled_file()
     {
         TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);
-        TestImages.WriteShapeDefaults(_directory);
+        TestImages.WriteDefaultIcons(_directory);
         var workspace = ModWorkspace.Open(_directory);
         var circle = workspace.Slots.Single(slot => slot.Kind == IconKind.Circle);
 
@@ -172,7 +172,7 @@ public sealed class ShapeIconTests : IDisposable
     public void A_zip_texture_matching_a_kind_hash_attaches_to_the_kind_slot()
     {
         TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);
-        TestImages.WriteShapeDefaults(_directory);
+        TestImages.WriteDefaultIcons(_directory);
         var workspace = ModWorkspace.Open(_directory);
         var circle = workspace.Slots.Single(slot => slot.Kind == IconKind.Circle);
 
@@ -198,7 +198,7 @@ public sealed class ShapeIconTests : IDisposable
     public void A_kind_slot_accepts_both_the_roster_size_and_twice_it()
     {
         TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);
-        TestImages.WriteShapeDefaults(_directory);
+        TestImages.WriteDefaultIcons(_directory);
         var workspace = ModWorkspace.Open(_directory);
         var circle = workspace.Slots.Single(slot => slot.Kind == IconKind.Circle);
 
@@ -213,7 +213,7 @@ public sealed class ShapeIconTests : IDisposable
     public void A_kind_slot_still_rejects_a_size_between_the_roster_size_and_twice_it()
     {
         TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);
-        TestImages.WriteShapeDefaults(_directory);
+        TestImages.WriteDefaultIcons(_directory);
         var workspace = ModWorkspace.Open(_directory);
         var circle = workspace.Slots.Single(slot => slot.Kind == IconKind.Circle);
 
@@ -226,7 +226,7 @@ public sealed class ShapeIconTests : IDisposable
     public void A_menu_slot_rejects_the_render_size_even_when_a_kind_would_accept_it()
     {
         TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);
-        TestImages.WriteShapeDefaults(_directory);
+        TestImages.WriteDefaultIcons(_directory);
         var workspace = ModWorkspace.Open(_directory);
         var menu = workspace.Slots.Single(slot => slot.Kind == IconKind.Menu);
 
@@ -240,7 +240,7 @@ public sealed class ShapeIconTests : IDisposable
     public void A_2x_kind_texture_survives_a_reopen_without_being_flagged_stale()
     {
         TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);
-        TestImages.WriteShapeDefaults(_directory);
+        TestImages.WriteDefaultIcons(_directory);
         var workspace = ModWorkspace.Open(_directory);
         var circle = workspace.Slots.Single(slot => slot.Kind == IconKind.Circle);
 

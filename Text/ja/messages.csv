@@ -45,7 +45,6 @@ deleteArtworkLabel,{name} を削除
 confirmDeleteArtwork,このスキンから「{name}」を削除しますか？
 confirmDeleteActiveArtwork,このスキンから「{name}」を削除しますか？このスキンは同梱画像に戻ります。
 bundledArtwork,同梱画像
-bundledArtworkMissing,このアイコンには復元する同梱のデフォルトがありません。
 editedArtwork,編集済み
 character.anby,アンビー・デマラ
 character.anton,アンドー・イワノフ
@@ -253,9 +252,7 @@ kindCircle,円形
 kindRectangle,長方形
 kindCircleHint,256 × 256 または 128 × 128 の正方形テクスチャ；円の外側は透明なピクセルとして保存されます
 kindRectangleHint,横向きテクスチャ；フレーム全体を保持し、切り取りません
-kindUnconfigured,このアイコンにはまだ画像がありません。画像をアップロードして最初のアイコンを追加してください。
 shapeDefaultsMissing,内蔵のシェイプデータが見つかりません。
 shapeDefaultsInvalid,シェイプデータに不正な行があります。
-kindStarter,メニュー画像から開始
 cropOtherKinds,このフレーミングを他のシェイプにも保存する
 fileTooLarge,{path} を読み込めません: ファイルが {limit} を超えています

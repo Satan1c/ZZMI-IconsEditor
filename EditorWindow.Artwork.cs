@@ -18,9 +18,8 @@ internal sealed partial class EditorWindow
         ? Task.CompletedTask
         : ChangeIcons(item, current => current.ActivateArtwork(item, choice.Id, ExpectedIcon));
 
-    public Task RestoreBundled(Slot item) => item.HasArtworkSource
-        ? ChangeIcons(item, current => current.ActivateArtwork(item, ModWorkspace.Bundled, ExpectedIcon))
-        : Task.CompletedTask;
+    public Task RestoreBundled(Slot item) =>
+        ChangeIcons(item, current => current.ActivateArtwork(item, ModWorkspace.Bundled, ExpectedIcon));
 
     public Task RenameIcon(Slot item, IconChoice choice) => Run(async () =>
     {
@@ -50,9 +49,7 @@ internal sealed partial class EditorWindow
     {
         var current = RequireWorkspace();
         var portrait = current.PreferredKindSource(item);
-        var seed = portrait ?? (item.HasArtworkSource ? current.GetDefaultTexture(item) : null);
-        if (seed is null)
-            throw ModMessages.NoSlots();
+        var seed = portrait ?? current.GetDefaultTexture(item);
 
         // The bundled-default fallback is the only game-oriented dialog source; a full portrait is
         // an upright raw file.
@@ -60,39 +57,6 @@ internal sealed partial class EditorWindow
     });
 
     public Task ResetCharacter(Agent owner) => Restore(SlotsFor(owner).ToArray(), all: false);
-
-    // Seeds an unconfigured kind slot, preferring the agent's full portrait when it exists
-    // (the uncropped original keeps the most detail) and falling back to the live menu-card texture.
-    // Centered framing, the kind's own mask at the kind's dimensions, saved as a new custom variant.
-    // No stored source is kept — seeds are one-shot by design; uploads and the adjust-a-copy path
-    // are the re-croppable ones.
-    public Task SeedFromMenuArt(Agent owner, Slot target) => Run(async () =>
-    {
-        var current = RequireWorkspace();
-        var portrait = current.PreferredKindSource(target);
-        var source = portrait
-            ?? CardImage(current, RequireSwitches(), owner)
-            ?? throw ModMessages.NoSlots();
-        var png = await Task.Run(() => RenderSeed(source, target, uprightSource: portrait is not null));
-        await Task.Run(() => current.SaveArtwork(
-            target, png, ExpectedIcon, n => text.Format("customArtworkName", ("number", n)), asNew: true));
-        ForgetThumbnails();
-        SetStatus(text.Format("saved", ("width", target.Width), ("height", target.Height)));
-    });
-
-    // The portrait is an upright raw file, so it needs the one flip into game orientation;
-    // the stored menu card already is game-oriented and must not be flipped again.
-    // The cubic pre-scale keeps the large downscale free of aliasing.
-    // Kind slots render at twice the game reference size (Slot.RenderSize); menu slots stay 1x.
-    internal static byte[] RenderSeed(string source, Slot target, bool uprightSource)
-    {
-        using var bitmap = Crop.Load(source);
-        using var mask = IconMask.Load(target.Kind);
-        var (width, height) = target.RenderSize;
-        using var scaled = Crop.PreScale(bitmap, width, height);
-
-        return Crop.Render(scaled, mask, width, height, Framing.Centered, gameOrientation: uprightSource);
-    }
 
     private Task ChangeIcons(Slot item, Func<ModWorkspace, ArtworkCatalog> change) => Run(() => ChangeIconsNow(item, change));
 

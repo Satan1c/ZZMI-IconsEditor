@@ -45,7 +45,6 @@ deleteArtworkLabel,Supprimer {name}
 confirmDeleteArtwork,Supprimer « {name} » de ce skin ?
 confirmDeleteActiveArtwork,Supprimer « {name} » de ce skin ? Ce skin utilisera l’illustration incluse.
 bundledArtwork,Incluse
-bundledArtworkMissing,Cette icône n'a pas d'icône incluse à restaurer.
 editedArtwork,Modifiée
 allAgents,Tous les agents
 multipleSkins,Plusieurs tenues
@@ -185,9 +184,7 @@ kindCircle,Cercle
 kindRectangle,Rectangle
 kindCircleHint,Texture carrée (256 × 256 ou 128 × 128) ; la zone hors du cercle est enregistrée en pixels transparents
 kindRectangleHint,"Texture paysage ; le cadre complet est conservé, rien n'est recadré"
-kindUnconfigured,Cette icône n'a pas encore d'illustration. Téléversez une image pour ajouter la première.
 shapeDefaultsMissing,Les formes intégrées sont manquantes.
 shapeDefaultsInvalid,Le formulaire de formes intégré contient une ligne invalide.
-kindStarter,Partir de l’illustration du menu
 cropOtherKinds,Enregistrer aussi ce cadrage pour les autres formes
 fileTooLarge,Impossible de lire {path} : le fichier dépasse {limit}

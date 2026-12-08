@@ -50,8 +50,4 @@ internal static class ModMessages
 
     internal static ModException DataFolderMissing(Exception cause) =>
         new("dataFolderMissing", "The app folder is missing its data folder.", cause);
-
-    // Only a slot built without a default PNG (never a discovered one) has nothing to restore.
-    internal static ModException BundledArtworkMissing() =>
-        new("bundledArtworkMissing", "This icon has no bundled default to restore.");
 }

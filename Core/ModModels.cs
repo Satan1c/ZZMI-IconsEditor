@@ -26,9 +26,6 @@ internal sealed record Slot(
     // Init-only, like the ModSwitches switch: discovery fills it after construction.
     internal IconKind Kind { get; init; }
 
-    // True when the slot has a bundled default PNG to fall back to; discovered slots always do.
-    internal bool HasArtworkSource => DefaultFile is not null;
-
     // The size an editor render of this slot must produce: the game reference dimensions for menu
     // slots, twice them for kind slots (see KindRenderScale).
     internal (int Width, int Height) RenderSize => Kind == IconKind.Menu

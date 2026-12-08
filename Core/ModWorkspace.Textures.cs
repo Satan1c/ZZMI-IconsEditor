@@ -26,28 +26,7 @@ internal sealed partial class ModWorkspace
     }
 
     // A disabled slot is not in an ini, so its texture is not rebuilt.
-    // A kind slot starts unconfigured (no bundled default, no artwork);
-    // rebuilding it then has nothing to read and would report a bogus failure for every roster row.
-    // Once artwork is saved it is configured like any slot, so the staleness rebuild resumes.
-    // Keyed on the catalog state, not the slot's kind or bundled source:
-    // fixture-built and menu slots alike keep the staleness rebuild.
-    private bool NeedsTexture(Slot slot, bool enabled) =>
-        enabled && !IsUnconfiguredKindSlot(slot) && IsTextureStale(slot);
-
-    // No bundled default and no saved artwork: the unconfigured state a kind slot starts in and returns to
-    // when its last artwork is deleted. It has no texture to build and nothing to list in the ini.
-    private bool IsUnconfiguredKindSlot(Slot slot)
-    {
-        if (slot.HasArtworkSource)
-            return false;
-
-        var metadata = _files.PathInside(ArtworkDirectory(slot), ModLayout.CatalogFile);
-        if (!File.Exists(metadata))
-            return true;
-
-        var catalog = ReadJson(metadata, ModCompactJson.Default.ArtworkCatalog);
-        return catalog.Active == Bundled && catalog.Variants.Count == 0;
-    }
+    private bool NeedsTexture(Slot slot, bool enabled) => enabled && IsTextureStale(slot);
 
     private bool IsTextureStale(Slot slot)
     {

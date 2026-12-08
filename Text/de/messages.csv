@@ -45,7 +45,6 @@ deleteArtworkLabel,{name} löschen
 confirmDeleteArtwork,„{name}“ für diesen Skin löschen?
 confirmDeleteActiveArtwork,„{name}“ für diesen Skin löschen? Für diesen Skin wird das mitgelieferte Bild aktiviert.
 bundledArtwork,Mitgeliefert
-bundledArtworkMissing,Dieses Symbol hat keinen mitgelieferten Standard, der wiederhergestellt werden kann.
 editedArtwork,Bearbeitet
 allAgents,Alle Agenten
 multipleSkins,Mehrere Skins
@@ -185,9 +184,7 @@ kindCircle,Kreis
 kindRectangle,Rechteck
 kindCircleHint,Quadratische Textur (256 × 256 oder 128 × 128); der Bereich außerhalb des Kreises wird als transparente Pixel gespeichert
 kindRectangleHint,"Querformat-Textur; der vollständige Rahmen bleibt erhalten, nichts wird abgeschnitten"
-kindUnconfigured,"Dieses Symbol hat noch kein Artwork. Lade ein Bild hoch, um das erste Symbol hinzuzufügen."
 shapeDefaultsMissing,Die integrierten Shape-Standardwerte fehlen.
 shapeDefaultsInvalid,Die Shape-Standardwerte enthalten eine ungültige Zeile.
-kindStarter,Von Menü-Artwork starten
 cropOtherKinds,Diese Rahmenanpassung auch für die anderen Formen speichern
 fileTooLarge,{path} kann nicht gelesen werden: die Datei ist größer als {limit}.

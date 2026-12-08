@@ -45,7 +45,6 @@ deleteArtworkLabel,{name} 삭제
 confirmDeleteArtwork,이 스킨에서 ‘{name}’ 이미지를 삭제하시겠습니까?
 confirmDeleteActiveArtwork,이 스킨에서 ‘{name}’ 이미지를 삭제하시겠습니까? 이 스킨은 내장 이미지로 전환됩니다.
 bundledArtwork,내장 이미지
-bundledArtworkMissing,이 아이콘은 복원할 내장 기본 아이콘이 없습니다.
 editedArtwork,편집한 이미지
 character.anby,엔비 데마라
 character.anton,앤톤 이바노프
@@ -253,9 +252,7 @@ kindCircle,원형
 kindRectangle,직사각형
 kindCircleHint,256 × 256 또는 128 × 128 정사각형 텍스처; 원 바깥 영역은 투명한 픽셀로 저장됩니다
 kindRectangleHint,가로형 텍스처; 전체 프레임을 유지하며 잘라내지 않습니다
-kindUnconfigured,이 아이콘에는 아직 아트워크가 없습니다. 이미지를 업로드하여 첫 번째 아이콘을 추가하세요.
 shapeDefaultsMissing,내장 모양 데이터가 없습니다.
 shapeDefaultsInvalid,모양 데이터에 잘못된 행이 있습니다.
-kindStarter,메뉴 이미지에서 시작
 cropOtherKinds,이 프레임을 다른 모양에도 저장합니다
 fileTooLarge,{path}을(를) 읽을 수 없습니다: 파일이 {limit}를 초과합니다

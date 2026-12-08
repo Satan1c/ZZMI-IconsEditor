@@ -15,7 +15,6 @@ public sealed class IconKindTests
         Assert.Equal("TextureOverride.Alice.Default", slot.Override);
         Assert.Equal("Resource.Alice.Default", slot.Resource);
         Assert.Equal("default.dds", slot.TextureFile);
-        Assert.True(slot.HasArtworkSource is false); // DefaultFile is null in this bare slot
     }
 
     [Theory]
@@ -35,17 +34,6 @@ public sealed class IconKindTests
         Assert.Equal(section, slot.Override);
         Assert.Equal(resource, slot.Resource);
         Assert.Equal(texture, slot.TextureFile);
-    }
-
-    [Fact]
-    public void Kind_slots_have_no_artwork_source()
-    {
-        var kindSlot = new Slot("alice.default.circle", "4C8624E0", "alice", "default", 256, 256, Gender: "female")
-        {
-            Kind = IconKind.Circle
-        };
-
-        Assert.False(kindSlot.HasArtworkSource);
     }
 
     [Fact]

@@ -24,19 +24,7 @@ internal sealed partial class ModWorkspace
             edit.HasCatalog = true;
             edit.Updates[ArtworkPath(edit, id)] = null;
             if (edit.Catalog.Active == id)
-            {
-                // A kind slot has no bundled default to fall back to; deleting its last artwork returns it
-                // to the unconfigured state. The catalog lands on Active = Bundled with no variants, because
-                // ValidateCatalog rejects a catalog whose Active names a deleted variant, and the texture it
-                // encoded is removed so the slot has no live icon until new artwork is saved.
-                if (edit.Slot.HasArtworkSource)
-                    Activate(edit, Bundled, DefaultBytes(edit.Slot));
-                else
-                {
-                    edit.Catalog = edit.Catalog with { Active = Bundled };
-                    edit.Updates[TexturePath(edit.Slot)] = null;
-                }
-            }
+                Activate(edit, Bundled, DefaultBytes(edit.Slot));
         });
 
     private static void ValidateCatalog(ArtworkCatalog catalog)

@@ -45,7 +45,6 @@ deleteArtworkLabel,Eliminar {name}
 confirmDeleteArtwork,¿Eliminar «{name}» de este skin?
 confirmDeleteActiveArtwork,¿Eliminar «{name}» de este skin? Este skin volverá a la imagen incluida.
 bundledArtwork,Incluida
-bundledArtworkMissing,Este icono no tiene un icono incluido que restaurar.
 editedArtwork,Editada
 allAgents,Todos los agentes
 multipleSkins,Varias apariencias
@@ -185,9 +184,7 @@ kindCircle,Círculo
 kindRectangle,Rectángulo
 kindCircleHint,Textura cuadrada (256 × 256 o 128 × 128); el área fuera del círculo se guarda como píxeles transparentes
 kindRectangleHint,"Textura apaisada; se conserva el fotograma completo, no se recorta nada"
-kindUnconfigured,Este icono aún no tiene imagen. Sube una imagen para añadir el primer icono.
 shapeDefaultsMissing,Faltan los valores de forma integrados.
 shapeDefaultsInvalid,La lista de formas integradas tiene una fila no válida.
-kindStarter,Empezar desde el arte del menú
 cropOtherKinds,Guardar también este encuadre en las otras formas
 fileTooLarge,No se puede leer {path}: el archivo supera los {limit}

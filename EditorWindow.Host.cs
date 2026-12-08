@@ -92,7 +92,7 @@ internal sealed partial class EditorWindow
                     state.Slots.GetValueOrDefault(item.Key, true), current.TryGetLiveTexture(item)))
                 .ToArray();
             return new EditorData(owner, name, current.CharacterState(state, owner), selected.Kind, kinds, skins, selected,
-                current.GetIconChoices(selected), current.GetFullImage(owner), CardImage(current, state, owner));
+                current.GetIconChoices(selected), current.GetFullImage(owner));
         });
     }
 

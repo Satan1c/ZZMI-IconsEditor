@@ -91,21 +91,6 @@ public sealed class ViewLogicTests : IDisposable
     }
 
     [Fact]
-    public void An_unconfigured_kind_slot_has_no_active_choice_and_no_thumb()
-    {
-        var slot = new Slot("wise.default.circle", "11111111", "wise", "default", 256, 256) { Gender = "female", Kind = IconKind.Circle };
-        var data = new EditorData(
-            new Agent("wise", "female", [new Skin("default")]), "Wise", SwitchState.On,
-            IconKind.Circle, [IconKind.Circle],
-            [new SkinEntry(slot, "Default", false, true, null)],
-            slot, [], null, null);
-
-        Assert.Null(data.Active);
-        Assert.True(data.Unconfigured);
-        Assert.Empty(data.ThumbPaths);
-    }
-
-    [Fact]
     public void A_configured_kind_slot_previews_its_active_choice()
     {
         var slot = new Slot("alice.default.circle", "4C8624E0", "alice", "default", 256, 256) { Gender = "female", Kind = IconKind.Circle };
@@ -114,28 +99,23 @@ public sealed class ViewLogicTests : IDisposable
             new Agent("alice", "female", [new Skin("default")]), "Alice", SwitchState.On,
             IconKind.Circle, [IconKind.Circle],
             [new SkinEntry(slot, "Default", false, true, "icons/x.png")],
-            slot, [choice], "icons/default/female/alice/default/default.dds",
-            "icons/default/female/alice/default/default.dds");
+            slot, [choice], "icons/default/female/alice/default/default.dds");
 
         Assert.Equal(choice, data.Active);
-        Assert.False(data.Unconfigured);
-        Assert.NotNull(data.MenuThumb);
     }
 
     [Theory]
-    [InlineData(false, false, false)]
-    [InlineData(false, true, false)]
-    [InlineData(true, false, true)]
-    [InlineData(true, true, false)]
-    public void Restore_bundled_needs_a_default_and_a_custom_active_choice(bool hasDefault, bool activeIsBundled, bool expected)
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void Restore_bundled_needs_a_custom_active_choice(bool activeIsBundled, bool expected)
     {
-        var slot = new Slot("alice.default", "4C8624E0", "alice", "default", 256, 256, DefaultFile: hasDefault ? "alice.png" : null) { Gender = "female" };
+        var slot = new Slot("alice.default", "4C8624E0", "alice", "default", 256, 256, DefaultFile: "alice.png") { Gender = "female" };
         var choice = new IconChoice("c", "Custom", activeIsBundled, true, "icons/x.png", null, null);
         var data = new EditorData(
             new Agent("alice", "female", [new Skin("default")]), "Alice", SwitchState.On,
             IconKind.Menu, [IconKind.Menu],
             [new SkinEntry(slot, "Default", false, true, null)],
-            slot, [choice], null, null);
+            slot, [choice], null);
 
         Assert.Equal(expected, data.CanRestoreBundled);
     }

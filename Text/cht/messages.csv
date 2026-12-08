@@ -45,7 +45,6 @@ deleteArtworkLabel,刪除 {name}
 confirmDeleteArtwork,要從此皮膚刪除「{name}」嗎？
 confirmDeleteActiveArtwork,要從此皮膚刪除「{name}」嗎？此皮膚會切換到內建圖片。
 bundledArtwork,內建圖片
-bundledArtworkMissing,此圖示沒有可還原的內建預設圖。
 editedArtwork,已編輯圖片
 character.anby,安比
 character.anton,安東
@@ -253,9 +252,7 @@ kindCircle,圓形
 kindRectangle,矩形
 kindCircleHint,256 × 256 或 128 × 128 方形貼圖；圓形以外的區域會存成透明像素
 kindRectangleHint,横向貼圖；保留完整畫面，不裁切任何區域
-kindUnconfigured,這個圖示還沒有圖片。請上傳圖片來新增第一個圖示。
 shapeDefaultsMissing,內建造型資料遺失。
 shapeDefaultsInvalid,造型資料包含無效的列。
-kindStarter,從選單美術開始
 cropOtherKinds,也將此取景儲存到其他形狀
 fileTooLarge,無法讀取 {path}：檔案超過 {limit}

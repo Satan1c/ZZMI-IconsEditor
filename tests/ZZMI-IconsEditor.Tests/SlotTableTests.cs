@@ -123,6 +123,18 @@ public sealed class SlotTableTests : IDisposable
     }
 
     [Fact]
+    public void An_ini_without_any_hashes_is_kept()
+    {
+        TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);
+        var plain = Path.Combine(_directory, "plain.ini");
+        File.WriteAllText(plain, "[Constants]\nglobal $active = 1\n");
+
+        ModWorkspace.Open(_directory);
+
+        Assert.True(File.Exists(plain));
+    }
+
+    [Fact]
     public void An_ini_in_a_subfolder_listing_only_known_hashes_is_kept()
     {
         TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);

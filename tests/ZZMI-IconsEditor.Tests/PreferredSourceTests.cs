@@ -18,7 +18,7 @@ public sealed class PreferredSourceTests : IDisposable
         var defaults = Path.Combine(_directory, "editor", "defaults", "female", "alice", "default", "default.menu.7bf57b2b.png");
         Directory.CreateDirectory(Path.GetDirectoryName(defaults)!);
         File.WriteAllBytes(defaults, TestImages.SolidPng(32, SKColors.Green));
-        TestImages.WriteShapeDefaults(_directory);
+        TestImages.WriteDefaultIcons(_directory);
         if (withPortrait)
         {
             var portrait = Path.Combine(_directory, "editor", "sources", "alice.png");
