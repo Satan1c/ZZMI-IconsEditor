@@ -8,12 +8,12 @@ internal static class IconMask
     private const string MenuResource = "ZZMI.IconsEditor.Data.icon-mask.png";
     private const string CircleResource = "ZZMI.IconsEditor.Data.circle-mask.png";
 
-    internal static SKBitmap Load(Slot slot) => Load(slot.Kind, RectangleCutout.IsWide(slot));
+    internal static SKBitmap Load(Slot slot) => Load(slot.Kind);
 
-    internal static SKBitmap Load(IconKind kind, bool wideRectangle = false) => kind switch
+    internal static SKBitmap Load(IconKind kind) => kind switch
     {
         IconKind.Circle => Decode(CircleResource),
-        IconKind.Rectangle => RectangleCutout.CreateMask(wideRectangle),
+        IconKind.Rectangle => RectangleCutout.CreateMask(),
         _ => Decode(MenuResource)
     };
 

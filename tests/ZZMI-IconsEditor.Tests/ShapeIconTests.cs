@@ -95,7 +95,7 @@ public sealed class ShapeIconTests : IDisposable
         var bundled = Assert.Single(workspace.GetIconChoices(slot));
         using var preview = SKBitmap.Decode(Crop.Upright(bundled.ImagePath, 256));
         Assert.Equal((256, 128), (preview.Width, preview.Height));
-        Assert.Equal(0, preview.GetPixel(40, 8).Alpha);
+        Assert.Equal(0, preview.GetPixel(25, 8).Alpha);
         Assert.Equal(SKColors.Blue, preview.GetPixel(128, 8));
         Assert.Equal(SKColors.Red, preview.GetPixel(40, 120));
         Assert.Equal(original, File.ReadAllBytes(path));

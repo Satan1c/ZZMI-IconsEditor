@@ -14,6 +14,7 @@ public sealed class CrossKindRenderTests
     [Theory]
     [InlineData(128)]
     [InlineData(164)]
+    [InlineData(180)]
     public void The_rectangle_crop_slants_left_toward_the_bottom_in_the_upright_view(int rosterWidth)
     {
         var slot = new Slot("rectangle", "12345678", "alice", "default", rosterWidth, 64) { Kind = IconKind.Rectangle };
@@ -26,7 +27,7 @@ public sealed class CrossKindRenderTests
             source, mask, (width, height), (width, height), Framing.Centered, partial: false));
         using var saved = SKBitmap.Decode(Crop.Render(source, mask, width, height, Framing.Centered, gameOrientation: true));
 
-        const int left = 40;
+        const int left = 25;
         const int right = 224;
         Assert.Equal(51, preview.GetPixel(left, 4).Alpha);
         Assert.Equal(128, preview.GetPixel(left, height - 5).Alpha);
@@ -36,6 +37,16 @@ public sealed class CrossKindRenderTests
         Assert.Equal(0, saved.GetPixel(left, height - 5).Alpha);
         Assert.Equal(0, saved.GetPixel(right, 4).Alpha);
         Assert.Equal(128, saved.GetPixel(right, height - 5).Alpha);
+
+        // The frame dump shows the middle of each slanted edge and the rounded lower-left corner.
+        Assert.Equal(51, preview.GetPixel(10, 64).Alpha);
+        Assert.Equal(128, preview.GetPixel(20, 64).Alpha);
+        Assert.Equal(128, preview.GetPixel(232, 64).Alpha);
+        Assert.Equal(51, preview.GetPixel(243, 64).Alpha);
+        Assert.Equal(128, preview.GetPixel(3, 115).Alpha);
+        Assert.InRange(preview.GetPixel(3, 127).Alpha, 51, 64);
+        Assert.Equal(128, saved.GetPixel(3, 12).Alpha);
+        Assert.InRange(saved.GetPixel(3, 0).Alpha, 0, 24);
     }
 
     [Fact]

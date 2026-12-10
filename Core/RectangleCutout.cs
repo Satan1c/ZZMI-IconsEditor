@@ -4,26 +4,7 @@ namespace ZZMI.IconsEditor.Core;
 
 internal static class RectangleCutout
 {
-    internal static bool IsWide(Slot slot) => slot.Width > 2L * slot.Height;
-
-    // Keep the bundled padding, with the slant oriented as it appears in the highlighted game frame.
-    internal static SKPoint[] Points(SKRect frame, bool wide)
-    {
-        var (referenceWidth, topLeft, topRight, bottomRight, bottomLeft) = wide
-            ? (164, 31, 150, 132, 14)
-            : (128, 26, 119, 101, 9);
-        var scale = frame.Width / referenceWidth;
-
-        return
-        [
-            new(frame.Left + topLeft * scale, frame.Top),
-            new(frame.Left + topRight * scale, frame.Top),
-            new(frame.Left + bottomRight * scale, frame.Bottom),
-            new(frame.Left + bottomLeft * scale, frame.Bottom)
-        ];
-    }
-
-    internal static SKBitmap CreateMask(bool wide)
+    internal static SKBitmap CreateMask()
     {
         const int width = 512;
         const int height = 256;
@@ -31,9 +12,21 @@ internal static class RectangleCutout
         using var canvas = new SKCanvas(bitmap);
         using var paint = new SKPaint { Color = SKColors.White, IsAntialias = true };
         using var path = new SKPath();
-        path.AddPoly(Points(SKRect.Create(width, height), wide), close: true);
+
+        // The unselected Icons row opening, measured in upright 180 × 64 texture coordinates.
+        path.MoveTo(32, 0);
+        path.LineTo(174, 0);
+        path.QuadTo(184, 0, 180, 9);
+        path.LineTo(155, 58);
+        path.QuadTo(152, 64, 145, 64);
+        path.LineTo(6, 64);
+        path.QuadTo(-4, 64, 1, 54);
+        path.LineTo(24, 7);
+        path.QuadTo(28, 0, 32, 0);
+        path.Close();
 
         canvas.Clear(SKColors.Transparent);
+        canvas.Scale(width / 180f, height / 64f);
         canvas.DrawPath(path, paint);
         return bitmap;
     }

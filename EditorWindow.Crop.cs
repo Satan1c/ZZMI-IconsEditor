@@ -120,7 +120,7 @@ internal sealed partial class EditorWindow
         {
             using var mask = await Task.Run(() => IconMask.Load(group.Slots[0]));
             foreach (var slot in group.Slots)
-                output[slot] = await session.RenderKindAsync(slot, mask, group.Slots[0]);
+                output[slot] = await session.RenderKindAsync(slot, mask);
         }
 
         return output;

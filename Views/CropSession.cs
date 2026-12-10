@@ -166,7 +166,7 @@ internal sealed class CropSession
     {
         var (framing, partial) = (Framing, AllowPartial);
         return Task.Run(() => targets.ToDictionary(item => item,
-            item => RenderTarget(item, mask, Slot, framing, partial)));
+            item => RenderTarget(item, mask, framing, partial)));
     }
 
     // Built once, when the crop dialog lays out its per-kind section (the dialog's Fill is the only caller).
@@ -178,19 +178,16 @@ internal sealed class CropSession
 
     // Renders one extra-kind target through the given kind's mask, for the cross-kind batch on save,
     // at the target's render size (Slot.RenderSize).
-    internal Task<byte[]> RenderKindAsync(Slot slot, SKBitmap mask, Slot maskSlot)
+    internal Task<byte[]> RenderKindAsync(Slot slot, SKBitmap mask)
     {
         var (framing, partial) = (Framing, AllowPartial);
-        return Task.Run(() => RenderTarget(slot, mask, maskSlot, framing, partial));
+        return Task.Run(() => RenderTarget(slot, mask, framing, partial));
     }
 
-    private byte[] RenderTarget(Slot slot, SKBitmap? mask, Slot maskSlot, Framing framing, bool partial)
+    private byte[] RenderTarget(Slot slot, SKBitmap? mask, Framing framing, bool partial)
     {
-        using var alternateMask = slot.Kind == IconKind.Rectangle && RectangleCutout.IsWide(slot) != RectangleCutout.IsWide(maskSlot)
-            ? IconMask.Load(slot)
-            : null;
         var (width, height) = slot.RenderSize;
-        return Crop.Render(source, alternateMask ?? mask, width, height, framing, gameOrientation: true, partial);
+        return Crop.Render(source, mask, width, height, framing, gameOrientation: true, partial);
     }
 
     // The source and mask bitmaps are disposed by the caller, so any in-flight render must finish first.

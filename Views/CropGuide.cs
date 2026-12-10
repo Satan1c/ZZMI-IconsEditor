@@ -28,8 +28,7 @@ internal sealed class CropGuide : Control
         outline = slot.Kind switch
         {
             IconKind.Circle => new EllipseGeometry(bounds),
-            IconKind.Rectangle => Trace(RectangleCutout.Points(frame, RectangleCutout.IsWide(slot))),
-            _ => mask is null ? new RectangleGeometry(bounds) : TraceMenuMask(frame, mask)
+            _ => mask is null ? new RectangleGeometry(bounds) : TraceMask(frame, mask)
         };
     }
 
@@ -55,8 +54,8 @@ internal sealed class CropGuide : Control
         return geometry;
     }
 
-    // The menu mask has rounded corners. Sample its alpha at the same resolution as the preview.
-    private static StreamGeometry TraceMenuMask(SKRect frame, SKBitmap mask)
+    // Sample the rounded mask at the same resolution as the preview.
+    private static StreamGeometry TraceMask(SKRect frame, SKBitmap mask)
     {
         using var samples = new SKBitmap((int)frame.Width, (int)frame.Height, SKColorType.Rgba8888, SKAlphaType.Premul);
         using var canvas = new SKCanvas(samples);
