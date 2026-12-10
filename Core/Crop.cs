@@ -55,11 +55,12 @@ internal readonly record struct Framing(double Zoom, double X, double Y)
         if (slot.DefaultSourceCrop is not { Length: 4 } crop || crop[2] <= crop[0] || crop[3] <= crop[1])
             return Centered;
 
-        var scale = (double)slot.Width / (crop[2] - crop[0]);
+        var (width, height) = slot.RenderSize;
+        var scale = (double)width / (crop[2] - crop[0]);
         return new Framing(
-            Math.Clamp(scale / BaseScale(source.Width, source.Height, slot.Width, slot.Height), 1, MaxZoom),
-            (source.Width / 2.0 - (crop[0] + crop[2]) / 2.0) * scale / slot.Width,
-            (source.Height / 2.0 - (crop[1] + crop[3]) / 2.0) * scale / slot.Height);
+            Math.Clamp(scale / BaseScale(source.Width, source.Height, width, height), 1, MaxZoom),
+            (source.Width / 2.0 - (crop[0] + crop[2]) / 2.0) * scale / width,
+            (source.Height / 2.0 - (crop[1] + crop[3]) / 2.0) * scale / height);
     }
 }
 
@@ -207,7 +208,7 @@ internal static class Crop
             ?? throw ModMessages.ImageDecodeFailed();
     }
 
-    // A null mask (the rectangle kind) keeps the full frame: no cut-out is applied.
+    // A null mask keeps the full frame: no cut-out is applied.
     public static byte[] Render(
         SKBitmap source, SKBitmap? mask, int width, int height, Framing framing, bool gameOrientation, bool partial = false)
     {

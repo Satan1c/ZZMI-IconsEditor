@@ -88,12 +88,37 @@ internal sealed partial class EditorWindow
         {
             var skins = current.Slots
                 .Where(item => item.AgentId == owner.Id && item.Kind == selected.Kind)
-                .Select(item => new SkinEntry(item, names[item.Key], broken.Contains(item.Key),
-                    state.Slots.GetValueOrDefault(item.Key, true), current.TryGetLiveTexture(item)))
+                .Select(item => SkinPreview(current, state, item, names[item.Key], broken.Contains(item.Key)))
                 .ToArray();
+            var choices = current.GetIconChoices(selected);
+            var active = choices.FirstOrDefault(choice => choice.IsActive);
             return new EditorData(owner, name, current.CharacterState(state, owner), selected.Kind, kinds, skins, selected,
-                current.GetIconChoices(selected), current.GetFullImage(owner));
+                choices, current.GetFullImage(owner), ReadImageSize(active?.ImagePath),
+                skins.Single(skin => skin.Slot.Key == selected.Key).ThumbPath is null);
         });
+    }
+
+    private static SkinEntry SkinPreview(ModWorkspace current, ModSwitches state, Slot slot, string name, bool broken)
+    {
+        var enabled = state.Slots.GetValueOrDefault(slot.Key, true);
+        var removed = slot.Kind != IconKind.Menu && !enabled && !current.HasGameTexture(slot);
+        return new SkinEntry(slot, name, broken, enabled, removed ? null : current.TryGetLiveTexture(slot));
+    }
+
+    private static (int Width, int Height)? ReadImageSize(string? path)
+    {
+        if (path is null)
+            return null;
+
+        try
+        {
+            return PngChunks.ReadHeaderFile(path, out var width, out var height) ? (width, height) : null;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            // An unreadable thumbnail still has the roster dimensions available for the caption.
+            return null;
+        }
     }
 
     // Kinds the character actually has slots for, menu first.

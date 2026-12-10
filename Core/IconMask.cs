@@ -2,19 +2,18 @@ using SkiaSharp;
 
 namespace ZZMI.IconsEditor.Core;
 
-// The game cut-outs applied when cropping: the slanted mask for menu portraits,
-// an inscribed circle for circle icons, and nothing for rectangles (the full frame is kept).
-// Each ships in the exe, because the same mask applies to every slot of its kind.
+// The game cut-outs applied when cropping. Menu and circle masks are embedded PNGs.
 internal static class IconMask
 {
     private const string MenuResource = "ZZMI.IconsEditor.Data.icon-mask.png";
     private const string CircleResource = "ZZMI.IconsEditor.Data.circle-mask.png";
 
-    // Null for the rectangle kind: Crop.Render and CropPreview.Render treat a missing mask as the full frame.
-    internal static SKBitmap? Load(IconKind kind) => kind switch
+    internal static SKBitmap Load(Slot slot) => Load(slot.Kind, RectangleCutout.IsWide(slot));
+
+    internal static SKBitmap Load(IconKind kind, bool wideRectangle = false) => kind switch
     {
         IconKind.Circle => Decode(CircleResource),
-        IconKind.Rectangle => null,
+        IconKind.Rectangle => RectangleCutout.CreateMask(wideRectangle),
         _ => Decode(MenuResource)
     };
 

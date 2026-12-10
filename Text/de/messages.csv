@@ -14,12 +14,8 @@ width,Breite
 height,Höhe
 resetCharacterDefaults,Standardwerte dieses Agenten wiederherstellen
 resetAllDefaults,Alle Standardwerte wiederherstellen
-confirmResetCharacter,"Alle Avatar-Slots von {name} auf die mitgelieferten Standardwerte zurücksetzen?
-
-Dies überschreibt die entsprechenden Texturdateien."
-confirmResetAll,"Alle {count} Avatar-Slots auf die mitgelieferten Standardwerte zurücksetzen?
-
-Dies überschreibt jede Avatar-Textur in diesem MOD."
+confirmResetCharacter,"Menü-Avatare von {name} auf die mitgelieferten Standardwerte zurücksetzen und Kreis- und Rechteck-Overrides entfernen?"
+confirmResetAll,"Menü-Avatare für alle Agenten auf die mitgelieferten Standardwerte zurücksetzen und Kreis- und Rechteck-Overrides entfernen ({count} Slots)?"
 allResetDone,{count} Avatar-Slots wiederhergestellt.
 resetPartial,{count} Slot(s) wiederhergestellt; {failed} fehlgeschlagen.
 cropAndFocus,Zuschnitt und Fokus anpassen
@@ -148,7 +144,8 @@ back,Zurück
 skinsHeading,Skins
 iconsHeading,Icons
 editCrop,Zuschnitt bearbeiten
-adjustCopy,Eine Kopie von {slot} anpassen
+adjustArtworkCopy,Kopie anpassen
+noShapeOverride,Kein Form-Override installiert
 editCropNoSourceTip,"Für dieses Icon ist kein Originalbild gespeichert, daher kann es nicht neu zugeschnitten werden. Icons aus einem ZIP-Import oder aus älteren Versionen haben keins."
 zipSelectAll,Alle auswählen
 zipSelectNone,Keine auswählen
@@ -183,7 +180,7 @@ kindMenu,Menü
 kindCircle,Kreis
 kindRectangle,Rechteck
 kindCircleHint,Quadratische Textur (256 × 256 oder 128 × 128); der Bereich außerhalb des Kreises wird als transparente Pixel gespeichert
-kindRectangleHint,"Querformat-Textur; der vollständige Rahmen bleibt erhalten, nichts wird abgeschnitten"
+kindRectangleHint,Pixel außerhalb des schrägen Rahmens werden transparent gespeichert.
 shapeDefaultsMissing,Die integrierten Shape-Standardwerte fehlen.
 shapeDefaultsInvalid,Die Shape-Standardwerte enthalten eine ungültige Zeile.
 cropOtherKinds,Diese Rahmenanpassung auch für die anderen Formen speichern

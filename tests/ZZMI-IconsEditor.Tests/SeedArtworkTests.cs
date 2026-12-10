@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using SkiaSharp;
 using Xunit;
 using ZZMI.IconsEditor.Core;
@@ -120,30 +121,113 @@ public sealed class SeedArtworkTests : IDisposable
 
 
     [Fact]
-    public void Resetting_all_defaults_restores_every_slot_to_its_bundled_file()
+    public void Resetting_all_defaults_restores_menus_and_removes_shapes_for_every_agent()
     {
+        TestImages.WriteDefault(_directory, "female/ellen/default/default.menu.6fdd590c.png", 32);
+        TestImages.WriteDefault(_directory, "female/ellen/default/default.circle.aaaa0001.png", 128);
+        TestImages.WriteDefault(_directory, "female/ellen/default/default.rectangle.6c54850d.png", 128, 64);
         var workspace = OpenWithAlice();
-        var menu = workspace.Slots.Single(slot => slot.Kind == IconKind.Menu);
-        var circle = workspace.Slots.Single(slot => slot.Kind == IconKind.Circle);
-        var rectangle = workspace.Slots.Single(slot => slot.Kind == IconKind.Rectangle);
-
-        AddCustom(workspace, circle);
-        AddCustom(workspace, rectangle);
-        var menuBefore = workspace.GetLiveTexture(menu);
-        var menuBytes = File.ReadAllBytes(menuBefore);
+        foreach (var slot in workspace.Slots)
+            AddCustom(workspace, slot);
 
         var result = workspace.ResetArtwork(workspace.Slots);
+        var reopened = ModWorkspace.Open(_directory);
+        var switches = reopened.GetSwitches();
 
-        Assert.Empty(result.Failures.Select(failure => failure.Error.Message));
-        Assert.True(result.Restored >= 3);
-        Assert.Equal(menuBytes, File.ReadAllBytes(workspace.GetLiveTexture(menu)));
-        Assert.Equal(File.ReadAllBytes(workspace.GetDefaultTexture(circle)), File.ReadAllBytes(workspace.GetLiveTexture(circle)));
-        Assert.Equal(File.ReadAllBytes(workspace.GetDefaultTexture(rectangle)), File.ReadAllBytes(workspace.GetLiveTexture(rectangle)));
-        Assert.Single(workspace.GetIconChoices(circle), choice => choice.IsBundled && choice.IsActive);
-        Assert.True(File.Exists(CircleTexturePath()));
-        Assert.True(File.Exists(RectangleTexturePath()));
+        Assert.Empty(result.Failures);
+        Assert.Equal(6, result.Restored);
+        foreach (var menu in reopened.Slots.Where(slot => slot.Kind == IconKind.Menu))
+        {
+            Assert.True(switches.IsEnabled(menu));
+            Assert.Equal(reopened.GetDefaultTexture(menu), reopened.GetLiveTexture(menu));
+        }
+
+        foreach (var shape in reopened.Slots.Where(slot => slot.Kind != IconKind.Menu))
+        {
+            Assert.False(switches.IsEnabled(shape));
+            Assert.False(reopened.HasGameTexture(shape));
+            Assert.Contains(reopened.GetIconChoices(shape), choice => !choice.IsBundled);
+            Assert.DoesNotContain(shape.Override, File.ReadAllText(Path.Combine(_directory, shape.Kind.IniFile())));
+        }
     }
 
+    [Fact]
+    public void Restoring_one_agent_removes_only_that_agents_shape_overrides()
+    {
+        TestImages.WriteDefault(_directory, "female/ellen/default/default.menu.6fdd590c.png", 32);
+        TestImages.WriteDefault(_directory, "female/ellen/default/default.rectangle.6c54850d.png", 128, 64);
+        var workspace = OpenWithAlice();
+        var slots = workspace.Slots.Where(slot => slot.AgentId == "alice").ToArray();
+        foreach (var slot in slots)
+            AddCustom(workspace, slot);
+
+        var menu = slots.Single(slot => slot.Kind == IconKind.Menu);
+        File.Delete(workspace.GetLiveTexture(menu));
+        File.Delete(Path.Combine(_directory, "icons", "default", "female", "alice", "default", "default.dds"));
+        workspace = ModWorkspace.Open(_directory);
+        Assert.Contains(workspace.MigrationIssues, issue => issue.Slot.Key == menu.Key);
+
+        var result = workspace.ResetArtwork(slots);
+        Assert.Empty(workspace.MigrationIssues);
+        Assert.Contains(menu.Override, File.ReadAllText(Path.Combine(_directory, menu.Kind.IniFile())));
+
+        var reopened = ModWorkspace.Open(_directory);
+        var switches = reopened.GetSwitches();
+
+        Assert.Empty(result.Failures);
+        Assert.Equal(3, result.Restored);
+        Assert.True(switches.IsEnabled(menu));
+        Assert.Contains(reopened.GetIconChoices(menu), choice => choice.IsBundled && choice.IsActive);
+
+        foreach (var shape in slots.Where(slot => slot.Kind != IconKind.Menu))
+        {
+            Assert.False(switches.IsEnabled(shape));
+            Assert.False(reopened.HasGameTexture(shape));
+            Assert.Contains(reopened.GetIconChoices(shape), choice => !choice.IsBundled && choice.IsActive);
+            Assert.DoesNotContain(shape.Override, File.ReadAllText(Path.Combine(_directory, shape.Kind.IniFile())));
+        }
+
+        var ellen = reopened.Slots.Single(slot => slot.AgentId == "ellen" && slot.Kind == IconKind.Rectangle);
+        Assert.True(switches.IsEnabled(ellen));
+        Assert.True(reopened.HasGameTexture(ellen));
+        Assert.Contains(ellen.Override, File.ReadAllText(Path.Combine(_directory, ellen.Kind.IniFile())));
+
+        var rectangle = slots.Single(slot => slot.Kind == IconKind.Rectangle);
+        reopened.SetSlot(rectangle, true);
+        Assert.True(reopened.HasGameTexture(rectangle));
+        Assert.Contains(rectangle.Override, File.ReadAllText(Path.Combine(_directory, rectangle.Kind.IniFile())));
+    }
+
+    [Fact]
+    public void A_wide_rectangle_slot_accepts_legacy_art_and_saves_new_crops_at_256_by_128()
+    {
+        var path = TestImages.WriteDefault(_directory, "female/alice/default/default.rectangle.93ef2127.png", 164, 64);
+        var workspace = ModWorkspace.Open(_directory);
+        var slot = Assert.Single(workspace.Slots);
+        var legacy = TestImages.SolidPng(328, 128, SKColors.Green);
+        workspace.SaveArtwork(slot, legacy);
+
+        workspace = ModWorkspace.Open(_directory);
+        Assert.Empty(workspace.MigrationIssues);
+        Assert.Equal(legacy, File.ReadAllBytes(workspace.GetLiveTexture(slot)));
+        Assert.Equal((256, 128), slot.RenderSize);
+
+        using var source = Crop.LoadUpright(path, gameOriented: true);
+        var (width, height) = slot.RenderSize;
+        var crop = Crop.Render(source, null, width, height, Framing.Centered, gameOrientation: true);
+        workspace.SaveArtwork(slot, crop);
+
+        Assert.Equal(crop, File.ReadAllBytes(workspace.GetLiveTexture(slot)));
+        Assert.Equal((width, height), DdsSize(RectangleTexturePath()));
+    }
+
+    private static (int Width, int Height) DdsSize(string path)
+    {
+        var header = File.ReadAllBytes(path);
+        return (
+            BinaryPrimitives.ReadInt32LittleEndian(header.AsSpan(DdsHeader.WidthOffset)),
+            BinaryPrimitives.ReadInt32LittleEndian(header.AsSpan(DdsHeader.HeightOffset)));
+    }
 
     [Fact]
     public void Restoring_the_bundled_default_of_a_circle_slot_restores_the_bundled_png()

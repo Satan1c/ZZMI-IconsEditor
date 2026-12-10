@@ -14,12 +14,8 @@ width,寬度
 height,高度
 resetCharacterDefaults,還原此角色預設
 resetAllDefaults,整體還原預設
-confirmResetCharacter,"要將 {name} 的全部頭像槽位還原為內建預設嗎？
-
-這會覆蓋對應的貼圖檔案。"
-confirmResetAll,"要將全部 {count} 個頭像槽位還原為內建預設嗎？
-
-這會覆蓋本 MOD 的所有頭像貼圖。"
+confirmResetCharacter,"要將 {name} 的選單頭像還原為內建預設，並移除圓形和矩形頭像覆蓋嗎？"
+confirmResetAll,"要將所有代理人的選單頭像還原為內建預設，並移除圓形和矩形頭像覆蓋嗎？（{count} 個槽位）"
 allResetDone,已還原 {count} 個頭像槽位。
 resetPartial,已還原 {count} 個槽位；{failed} 個失敗。
 cropAndFocus,裁剪並調整焦點
@@ -216,7 +212,8 @@ back,返回
 skinsHeading,皮膚
 iconsHeading,圖示
 editCrop,編輯裁切
-adjustCopy,調整 {slot} 的複本
+adjustArtworkCopy,調整複本
+noShapeOverride,尚未安裝此形狀的頭像覆蓋
 editCropNoSourceTip,此圖示沒有儲存原圖，因此無法重新裁切。來自 zip 匯入或舊版本的圖示沒有原圖。
 zipSelectAll,全選
 zipSelectNone,全不選
@@ -251,7 +248,7 @@ kindMenu,選單
 kindCircle,圓形
 kindRectangle,矩形
 kindCircleHint,256 × 256 或 128 × 128 方形貼圖；圓形以外的區域會存成透明像素
-kindRectangleHint,横向貼圖；保留完整畫面，不裁切任何區域
+kindRectangleHint,斜框外的像素會以透明儲存。
 shapeDefaultsMissing,內建造型資料遺失。
 shapeDefaultsInvalid,造型資料包含無效的列。
 cropOtherKinds,也將此取景儲存到其他形狀

@@ -14,12 +14,8 @@ width,幅
 height,高さ
 resetCharacterDefaults,このエージェントの既定値に戻す
 resetAllDefaults,すべて既定値に戻す
-confirmResetCharacter,"{name}のすべてのアバタースロットを内蔵の既定値に戻しますか？
-
-対応するテクスチャファイルを上書きします。"
-confirmResetAll,"すべての{count}アバタースロットを内蔵の既定値に戻しますか？
-
-このMODのすべてのアバターテクスチャを上書きします。"
+confirmResetCharacter,"{name}のメニューアバターを内蔵の既定値に戻し、円形と長方形の上書きを削除しますか？"
+confirmResetAll,"すべてのエージェントのメニューアバターを内蔵の既定値に戻し、円形と長方形の上書きを削除しますか？（{count}スロット）"
 allResetDone,{count}アバタースロットを復元しました。
 resetPartial,{count}スロットを復元し、{failed}件失敗しました。
 cropAndFocus,切り抜きとフォーカス調整
@@ -216,7 +212,8 @@ back,戻る
 skinsHeading,スキン
 iconsHeading,アイコン
 editCrop,トリミングを編集
-adjustCopy,{slot} のコピーを調整
+adjustArtworkCopy,コピーを調整
+noShapeOverride,この形状の上書きはインストールされていません
 editCropNoSourceTip,このアイコンには元画像が保存されていないため、再トリミングできません。zip インポートや旧バージョンのアイコンには元画像がありません。
 zipSelectAll,すべて選択
 zipSelectNone,選択を解除
@@ -251,7 +248,7 @@ kindMenu,メニュー
 kindCircle,円形
 kindRectangle,長方形
 kindCircleHint,256 × 256 または 128 × 128 の正方形テクスチャ；円の外側は透明なピクセルとして保存されます
-kindRectangleHint,横向きテクスチャ；フレーム全体を保持し、切り取りません
+kindRectangleHint,斜めの枠の外側は透明になります。
 shapeDefaultsMissing,内蔵のシェイプデータが見つかりません。
 shapeDefaultsInvalid,シェイプデータに不正な行があります。
 cropOtherKinds,このフレーミングを他のシェイプにも保存する

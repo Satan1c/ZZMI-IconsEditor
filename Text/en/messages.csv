@@ -14,12 +14,8 @@ width,Width
 height,Height
 resetCharacterDefaults,Restore this agent's defaults
 resetAllDefaults,Restore all defaults
-confirmResetCharacter,"Restore all avatar slots for {name} to the included defaults?
-
-This overwrites the matching texture files."
-confirmResetAll,"Restore all {count} avatar slots to the included defaults?
-
-This overwrites every avatar texture in this MOD."
+confirmResetCharacter,"Restore {name}’s menu avatars to the bundled defaults and remove the circle and rectangle overrides?"
+confirmResetAll,"Restore bundled menu artwork and remove circle and rectangle overrides for all agents ({count} slots)?"
 allResetDone,Restored {count} avatar slots.
 resetPartial,Restored {count} slot(s); {failed} failed.
 cropAndFocus,Crop and adjust focus
@@ -217,7 +213,8 @@ back,Back
 skinsHeading,Skins
 iconsHeading,Icons
 editCrop,Edit crop
-adjustCopy,Adjust a copy of {slot}
+adjustArtworkCopy,Adjust a copy
+noShapeOverride,No shape override installed
 editCropNoSourceTip,"This icon has no stored original image, so it cannot be re-cropped. Icons from a zip import or from older versions have none."
 zipSelectAll,Select all
 zipSelectNone,Select none
@@ -251,7 +248,7 @@ kindMenu,Menu
 kindCircle,Circle
 kindRectangle,Rectangle
 kindCircleHint,256 × 256 or 128 × 128 square texture; the area outside the circle is saved as transparent pixels
-kindRectangleHint,"Landscape texture; the full frame is kept, nothing is cut out"
+kindRectangleHint,Pixels outside the slanted frame are saved as transparent.
 shapeDefaultsMissing,The embedded shape defaults are missing.
 shapeDefaultsInvalid,The shape defaults roster has an invalid row.
 cropOtherKinds,Also save this framing to the other shapes

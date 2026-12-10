@@ -34,9 +34,10 @@ internal static class CropDialog
         var cancel = CommandButton(label("cancel"), () => { close(false); return Task.CompletedTask; });
         cancel.IsCancel = true;
 
+        var (width, height) = current.RenderSize;
         var children = new List<Control>
         {
-            Caption($"{caption}{DetailSeparator}{current.Width} × {current.Height}"),
+            Caption($"{caption}{DetailSeparator}{width} × {height}"),
             BuildFrame(session), Row(Caption(label("cropZoom")), session.Zoom, reset),
             Row(
                 CommandButton(label("copyFraming"), () => { session.Copy(); return Task.CompletedTask; }),

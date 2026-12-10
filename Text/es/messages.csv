@@ -14,12 +14,8 @@ width,Ancho
 height,Alto
 resetCharacterDefaults,Restaurar los valores predeterminados de este agente
 resetAllDefaults,Restaurar todos los valores predeterminados
-confirmResetCharacter,"¿Restaurar todas las ranuras de avatar de {name} a los valores predeterminados incluidos?
-
-Esto sobrescribe los archivos de textura correspondientes."
-confirmResetAll,"¿Restaurar las {count} ranuras de avatar a los valores predeterminados incluidos?
-
-Esto sobrescribe todas las texturas de avatar de este MOD."
+confirmResetCharacter,"¿Restaurar los avatares de menú de {name} a los valores incluidos y eliminar los reemplazos circulares y rectangulares?"
+confirmResetAll,"¿Restaurar los avatares de menú incluidos y eliminar los reemplazos circulares y rectangulares de todos los agentes ({count} ranuras)?"
 allResetDone,Se restauraron {count} ranuras de avatar.
 resetPartial,Se restauraron {count} ranura(s); {failed} con error.
 cropAndFocus,Recortar y ajustar el enfoque
@@ -148,7 +144,8 @@ back,Atrás
 skinsHeading,Skins
 iconsHeading,Iconos
 editCrop,Editar recorte
-adjustCopy,Ajustar una copia de {slot}
+adjustArtworkCopy,Ajustar una copia
+noShapeOverride,No hay un reemplazo instalado para esta forma
 editCropNoSourceTip,"Este icono no tiene imagen original guardada, así que no se puede volver a recortar. Los iconos de una importación zip o de versiones anteriores no la tienen."
 zipSelectAll,Seleccionar todo
 zipSelectNone,Deseleccionar todo
@@ -183,7 +180,7 @@ kindMenu,Menú
 kindCircle,Círculo
 kindRectangle,Rectángulo
 kindCircleHint,Textura cuadrada (256 × 256 o 128 × 128); el área fuera del círculo se guarda como píxeles transparentes
-kindRectangleHint,"Textura apaisada; se conserva el fotograma completo, no se recorta nada"
+kindRectangleHint,Los píxeles fuera del marco inclinado se guardan como transparentes.
 shapeDefaultsMissing,Faltan los valores de forma integrados.
 shapeDefaultsInvalid,La lista de formas integradas tiene una fila no válida.
 cropOtherKinds,Guardar también este encuadre en las otras formas

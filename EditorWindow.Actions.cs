@@ -41,6 +41,8 @@ internal sealed partial class EditorWindow
             return;
 
         var result = await Task.Run(() => current.ResetArtwork(items));
+        switches = await Task.Run(current.GetSwitches);
+
         SetStatus(result.Failures.Count == 0
             ? text.Format("allResetDone", ("count", result.Restored))
             : $"{text.Format("resetPartial", ("count", result.Restored), ("failed", result.Failures.Count))} " +

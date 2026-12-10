@@ -42,7 +42,7 @@ Plain theme with the Japanese pack.
 
 ### Library
 
-The first screen. Its top bar has **Import ZIP…**, **Refresh**, **Install language pack…**, **Restore all defaults** and **DDS: BC3**, with the language and theme menus on the right.
+The first screen. Its top bar has **Import ZIP…**, **Refresh**, **Install language pack…**, **Restore all defaults** and **DDS: BC3**, with the language and theme menus on the right. **Restore all defaults** restores menu artwork and removes circle and rectangle overrides across all agents.
 **Conversion problems** appears when a DDS conversion fails.
 
 Below the top bar are the enabled portrait count, the search box, the filter (All agents, Multiple skins, Female, Male) and the **Enable icons** switch.
@@ -55,8 +55,8 @@ Clicking OFF or PART turns the switch on; clicking ON turns it off.
 
 ### Character editor
 
-Opened from a card. The header has **← Back**, the character name, the character switch and **Restore this agent's defaults**, which restores every skin of the character after a confirmation.
-Shape icons go back to empty.
+Opened from a card. The header has **← Back**, the character name, the character switch and **Restore this agent's defaults**, which restores the bundled menu artwork for every skin and removes the generated circle and rectangle textures and their game overrides after a confirmation.
+Saved shape artwork remains available in the editor.
 Esc or Backspace also goes back, unless a text box has focus or an operation is running.
 
 The left column lists the skins.
@@ -95,8 +95,8 @@ Edit crop is disabled for icons with no stored original, such as icons from a zi
 
 A character can also have circle and rectangle icons, which use the same crop dialog and icon strip as menu skins.
 
-- A circle icon keeps only the pixels inside the circle; a rectangle icon keeps the full frame.
-- Shape icons are saved at twice the roster size, so a 256 × 256 circle is stored as 512 × 512; the roster size is also accepted.
+- Circle and rectangle crops make pixels outside their guides transparent. Rectangle guides follow the slant of the in-game frame.
+- New circle crops are saved at twice the roster size. New rectangle crops are saved at 256 × 128. Bundled and imported textures use the roster dimensions.
 
 ## App folder
 

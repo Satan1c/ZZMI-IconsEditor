@@ -11,15 +11,31 @@ public sealed class CrossKindRenderTests
     private const int RectangleWidth = 128;
     private const int RectangleHeight = 64;
 
-    [Fact]
-    public void A_rectangle_rendered_from_the_full_source_keeps_every_pixel()
+    [Theory]
+    [InlineData(128)]
+    [InlineData(164)]
+    public void The_rectangle_crop_slants_left_toward_the_bottom_in_the_upright_view(int rosterWidth)
     {
-        using var full = SKBitmap.Decode(TestImages.SolidPng(200, 100, SKColors.Orange));
+        var slot = new Slot("rectangle", "12345678", "alice", "default", rosterWidth, 64) { Kind = IconKind.Rectangle };
+        var (width, height) = slot.RenderSize;
+        using var mask = IconMask.Load(slot);
+        using var source = new SKBitmap(width, height);
+        source.Erase(new SKColor(0, 0, 255, 128));
 
-        using var rectangle = SKBitmap.Decode(
-            Crop.Render(full, null, RectangleWidth, RectangleHeight, Framing.Centered, gameOrientation: false));
+        using var preview = SKBitmap.Decode(CropPreview.Render(
+            source, mask, (width, height), (width, height), Framing.Centered, partial: false));
+        using var saved = SKBitmap.Decode(Crop.Render(source, mask, width, height, Framing.Centered, gameOrientation: true));
 
-        Assert.All(Pixels(rectangle), pixel => Assert.Equal(byte.MaxValue, pixel.Alpha));
+        const int left = 40;
+        const int right = 224;
+        Assert.Equal(51, preview.GetPixel(left, 4).Alpha);
+        Assert.Equal(128, preview.GetPixel(left, height - 5).Alpha);
+        Assert.Equal(128, preview.GetPixel(right, 4).Alpha);
+        Assert.Equal(51, preview.GetPixel(right, height - 5).Alpha);
+        Assert.Equal(128, saved.GetPixel(left, 4).Alpha);
+        Assert.Equal(0, saved.GetPixel(left, height - 5).Alpha);
+        Assert.Equal(0, saved.GetPixel(right, 4).Alpha);
+        Assert.Equal(128, saved.GetPixel(right, height - 5).Alpha);
     }
 
     [Fact]

@@ -35,13 +35,14 @@ internal sealed partial class EditorWindow
         // game orientation. The save stores this same upright bitmap as the re-crop source, so RecropIcon
         // renders it with exactly one flip like every other stored source.
         using var source = await Task.Run(() => Crop.LoadUpright(path, gameOrientedSource, import: seed == CropSeed.Upload));
-        using var mask = await Task.Run(() => IconMask.Load(current.Kind));
+        using var mask = await Task.Run(() => IconMask.Load(current));
 
         // Bundled seeds open on the slot's recorded default crop; with none (kind slots),
         // like uploads and full images, they start with the visible content fitted in the frame.
+        var (width, height) = current.RenderSize;
         var initial = seed == CropSeed.Bundled && current.DefaultSourceCrop is not null
             ? new CropStart(Framing.FromCrop(source, current), false)
-            : CropStart.ContentFit(source, current.Width, current.Height);
+            : CropStart.ContentFit(source, width, height);
         var session = NewCropSession(source, mask, current, initial, initial);
         session.CanApplyToAll = SlotsFor(owner, current.Kind).Skip(1).Any();
         var otherKinds = BatchKinds(OtherKindsOf(owner, current.Kind), gameOrientedSource);
@@ -60,10 +61,11 @@ internal sealed partial class EditorWindow
 
         var expected = ExpectedIcon;
         using var source = await Task.Run(() => Crop.Load(sourcePath));
-        using var mask = await Task.Run(() => IconMask.Load(current.Kind));
+        using var mask = await Task.Run(() => IconMask.Load(current));
 
+        var (width, height) = current.RenderSize;
         var saved = new CropStart(crop.ToFraming(), crop.Partial);
-        var session = NewCropSession(source, mask, current, saved, CropStart.ContentFit(source, current.Width, current.Height));
+        var session = NewCropSession(source, mask, current, saved, CropStart.ContentFit(source, width, height));
         session.ApplyToAll.IsVisible = false;
 
         if (await ShowCrop(session, IconLabel(choice), current, [], L("editCrop")))
@@ -105,7 +107,7 @@ internal sealed partial class EditorWindow
                 target.SaveArtworkBatch(output, name, upload);
         });
         ForgetThumbnails();
-        SetStatus(text.Format("saved", ("width", current.Width), ("height", current.Height)));
+        ShowCropSaved(current);
     }
 
     private async Task<Dictionary<Slot, byte[]>> RenderOutputs(CropSession session, Slot current, Agent owner)
@@ -116,9 +118,9 @@ internal sealed partial class EditorWindow
         // Checked other kinds join the same batch, rendered through their own masks at their dimensions.
         foreach (var group in session.Previews?.CheckedGroups() ?? [])
         {
-            using var mask = await Task.Run(() => IconMask.Load(group.Kind));
+            using var mask = await Task.Run(() => IconMask.Load(group.Slots[0]));
             foreach (var slot in group.Slots)
-                output[slot] = await session.RenderKindAsync(slot, mask);
+                output[slot] = await session.RenderKindAsync(slot, mask, group.Slots[0]);
         }
 
         return output;
@@ -144,7 +146,13 @@ internal sealed partial class EditorWindow
 
         await Task.Run(() => target.RecropArtwork(current, choice.Id, output[current], framing, partial, expected));
         ForgetThumbnails();
-        SetStatus(text.Format("saved", ("width", current.Width), ("height", current.Height)));
+        ShowCropSaved(current);
+    }
+
+    private void ShowCropSaved(Slot slot)
+    {
+        var (width, height) = slot.RenderSize;
+        SetStatus(text.Format("saved", ("width", width), ("height", height)));
     }
 
     // The file on disk may have been swapped after the picker returned, so the import cap is re-checked here

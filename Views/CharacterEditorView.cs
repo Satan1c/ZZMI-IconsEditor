@@ -46,8 +46,8 @@ internal sealed class CharacterEditorView : Grid
         ToolTip.SetShowOnDisabled(restore, true);
         fullImage = Ui.CommandButton(host.L("loadFullImage"), async () =>
         {
-            if (data is { } current && current.FullImage is { } image)
-                await host.LoadFullImage(current.Agent, current.Selected, image);
+            if (data is { } current)
+                await host.LoadFullImage(current.Agent, current.Selected, current.FullImage);
         });
         editCrop = Ui.CommandButton(host.L("editCrop"), async () =>
         {
@@ -87,13 +87,13 @@ internal sealed class CharacterEditorView : Grid
         kinds.Bind(value.Kinds, value.Kind, selected => host.SelectKind(value.Agent, selected));
 
         ShowSkins(value);
-        preview.Show(host.Thumbnails, value.Active?.ImagePath, PreviewSize);
-        previewCaption.Text = value.Selected is { } selected
-            ? $"{selected.Width} × {selected.Height}{Ui.DetailSeparator}{selected.TextureFile}"
-            : "";
+        preview.Show(host.Thumbnails, value.ShapeOverrideRemoved ? null : value.Active?.ImagePath, PreviewSize);
+        var (width, height) = value.ActiveImageSize ?? (value.Selected.Width, value.Selected.Height);
+        previewCaption.Text = value.ShapeOverrideRemoved
+            ? host.L("noShapeOverride")
+            : $"{width} × {height}{Ui.DetailSeparator}{value.Selected.TextureFile}";
         strip.Bind(value.Selected, value.Choices);
         restore.IsEnabled = value.CanRestoreBundled;
-        fullImage.IsEnabled = value.FullImage is not null;
         ShowEditCrop(value);
         cropHint.Text = host.L(HintKey(value.Kind));
     }
@@ -114,7 +114,7 @@ internal sealed class CharacterEditorView : Grid
             // copy", enabled when there is something to seed from (the full portrait; the bundled
             // fallback needs neither, but a kind slot's bundled arm is unreachable when
             // unconfigured — Active is null there and the button stays disabled below).
-            editCrop.Content = host.Text.Format("adjustCopy", ("slot", value.Selected.Name));
+            editCrop.Content = host.L("adjustArtworkCopy");
             editCrop.IsEnabled = true;
             ToolTip.SetTip(editCrop, null);
             return;

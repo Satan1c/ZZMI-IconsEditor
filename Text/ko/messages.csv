@@ -14,12 +14,8 @@ width,너비
 height,높이
 resetCharacterDefaults,이 에이전트 기본값 복원
 resetAllDefaults,전체 기본값 복원
-confirmResetCharacter,"{name}의 모든 아바타 슬롯을 내장 기본값으로 복원할까요?
-
-해당 텍스처 파일을 덮어씁니다."
-confirmResetAll,"전체 {count}개 아바타 슬롯을 내장 기본값으로 복원할까요?
-
-이 MOD의 모든 아바타 텍스처를 덮어씁니다."
+confirmResetCharacter,"{name}의 메뉴 아바타를 내장 기본값으로 복원하고 원형 및 직사각형 덮어쓰기를 제거할까요?"
+confirmResetAll,"모든 에이전트의 메뉴 아바타를 내장 기본값으로 복원하고 원형 및 직사각형 덮어쓰기를 제거할까요? (슬롯 {count}개)"
 allResetDone,아바타 슬롯 {count}개를 복원했습니다.
 resetPartial,"슬롯 {count}개 복원, {failed}개 실패."
 cropAndFocus,자르기 및 초점 조정
@@ -216,7 +212,8 @@ back,뒤로
 skinsHeading,스킨
 iconsHeading,아이콘
 editCrop,자르기 편집
-adjustCopy,{slot} 복사본 조정
+adjustArtworkCopy,복사본 조정
+noShapeOverride,설치된 아이콘 덮어쓰기가 없습니다
 editCropNoSourceTip,이 아이콘에는 저장된 원본 이미지가 없어 다시 자를 수 없습니다. zip 가져오기나 이전 버전의 아이콘에는 원본이 없습니다.
 zipSelectAll,모두 선택
 zipSelectNone,선택 해제
@@ -251,7 +248,7 @@ kindMenu,메뉴
 kindCircle,원형
 kindRectangle,직사각형
 kindCircleHint,256 × 256 또는 128 × 128 정사각형 텍스처; 원 바깥 영역은 투명한 픽셀로 저장됩니다
-kindRectangleHint,가로형 텍스처; 전체 프레임을 유지하며 잘라내지 않습니다
+kindRectangleHint,기울어진 프레임 바깥 영역은 투명하게 저장됩니다.
 shapeDefaultsMissing,내장 모양 데이터가 없습니다.
 shapeDefaultsInvalid,모양 데이터에 잘못된 행이 있습니다.
 cropOtherKinds,이 프레임을 다른 모양에도 저장합니다

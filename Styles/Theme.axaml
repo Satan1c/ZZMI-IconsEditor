@@ -1,10 +1,11 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="using:ZZMI.IconsEditor.Controls"
+        xmlns:v="using:ZZMI.IconsEditor.Views"
         x:Class="ZZMI.IconsEditor.ThemeStyles">
 
 	<!-- Every value is a Theme.* resource (see ThemeResources.cs), so a theme restyles the app without touching these files.
-	     Classes: .action .danger .title .heading (.page .brand) .muted .caption .error .panel .well .cropFrame .dialog .card .thumb .skin .tile .tileActions .tileAction; c|PillSwitch.
+	     Classes: .action .danger .title .heading (.page .brand) .muted .caption .error .panel .well .dialog .card .thumb .skin .tile .tileActions .tileAction; c|PillSwitch.
 	     ThemeStyles.cs adds the other files after this one, in this order. -->
 
 	<!-- Tooltips wait the theme's delay, and moving from one to the next does not skip it. -->
@@ -73,9 +74,8 @@
 		<Setter Property="CornerRadius" Value="{DynamicResource Theme.SmallRadius}" />
 	</Style>
 
-	<Style Selector="Border.cropFrame">
-		<Setter Property="BorderBrush" Value="{DynamicResource Theme.Action}" />
-		<Setter Property="BorderThickness" Value="2" />
+	<Style Selector="v|CropGuide">
+		<Setter Property="Stroke" Value="{DynamicResource Theme.Action}" />
 	</Style>
 
 </Styles>

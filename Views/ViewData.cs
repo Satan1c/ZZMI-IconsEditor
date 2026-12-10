@@ -19,7 +19,9 @@ internal sealed record EditorData(
     IReadOnlyList<SkinEntry> Skins,
     Slot Selected,
     IReadOnlyList<IconChoice> Choices,
-    string? FullImage)
+    string? FullImage,
+    (int Width, int Height)? ActiveImageSize = null,
+    bool ShapeOverrideRemoved = false)
 {
     internal IconChoice? Active => Choices.FirstOrDefault(choice => choice.IsActive) ?? Choices.FirstOrDefault();
 

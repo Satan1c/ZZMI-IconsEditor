@@ -35,11 +35,15 @@ internal sealed partial class EditorWindow
             await ChangeIconsNow(item, current => current.DeleteArtwork(item, choice.Id, ExpectedIcon));
     });
 
-    public Task AddIcon(Slot item) => RunWithFile(L("importImage"),
-        FileType("imageFileType", "*.png", "*.jpg", "*.jpeg", "*.webp"),
-        path => EditCrop(item, agent ?? throw ModMessages.UnknownAgent(), path, CropSeed.Upload));
+    public Task AddIcon(Slot item) => PickCropImage(item, agent, L("importImage"));
 
-    public Task LoadFullImage(Agent owner, Slot item, string path) => Run(() => EditCrop(item, owner, path, CropSeed.FullImage));
+    public Task LoadFullImage(Agent owner, Slot item, string? path) => path is null
+        ? PickCropImage(item, owner, L("loadFullImage"))
+        : Run(() => EditCrop(item, owner, path, CropSeed.FullImage));
+
+    private Task PickCropImage(Slot item, Agent? owner, string title) => RunWithFile(title,
+        FileType("imageFileType", "*.png", "*.jpg", "*.jpeg", "*.webp"),
+        path => EditCrop(item, owner ?? throw ModMessages.UnknownAgent(), path, CropSeed.Upload));
 
     // Bundled defaults are read-only, so this opens the crop dialog on a copy:
     // the agent's full portrait when one exists (upright), otherwise the bundled default for this slot

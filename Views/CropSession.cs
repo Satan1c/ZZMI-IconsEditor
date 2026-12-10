@@ -19,7 +19,6 @@ internal sealed class CropSession
     // The canvas extends past the frame so the dimmed overflow of a wide or zoomed image stays visible.
     private const int CanvasMarginX = 110;
     private const int CanvasMarginY = 36;
-    private const int OutlineThickness = 2;
 
     private readonly SKBitmap source;
     private readonly SKBitmap? mask;
@@ -46,12 +45,14 @@ internal sealed class CropSession
         Slot = slot;
         Framing = initial.Framing;
         Note = note;
-        previewHeight = (int)Math.Round((double)PreviewWidth * slot.Height / slot.Width);
+        var (renderWidth, renderHeight) = slot.RenderSize;
+        previewHeight = Math.Max(1, (int)Math.Round((double)PreviewWidth * renderHeight / renderWidth));
 
         canvasSize = (PreviewWidth + 2 * CanvasMarginX, previewHeight + 2 * CanvasMarginY);
 
         Preview = new Image { Width = canvasSize.Width, Height = canvasSize.Height, Stretch = Stretch.Fill };
-        Surface = new Grid { Children = { Preview, FrameOutline() } };
+        var frame = SKRect.Create(CanvasMarginX, CanvasMarginY, PreviewWidth, previewHeight);
+        Surface = new Grid { Children = { Preview, new CropGuide(frame, slot, mask) } };
         Zoom = new Slider { Minimum = 1, Maximum = Framing.MaxZoom, Value = initial.Framing.Zoom, Width = CropSliderWidth };
         AutomationProperties.SetName(Zoom, label("cropZoom"));
         Partial = new CheckBox { Content = label("allowPartialCrop"), IsChecked = initial.Partial };
@@ -84,7 +85,8 @@ internal sealed class CropSession
 
     public void Draw()
     {
-        Framing = Framing.Fit(source.Width, source.Height, Slot.Width, Slot.Height, AllowPartial);
+        var (width, height) = Slot.RenderSize;
+        Framing = Framing.Fit(source.Width, source.Height, width, height, AllowPartial);
         dirty = true;
         if (renderLoop.IsCompleted && !closed)
             renderLoop = RenderLoop();
@@ -164,13 +166,7 @@ internal sealed class CropSession
     {
         var (framing, partial) = (Framing, AllowPartial);
         return Task.Run(() => targets.ToDictionary(item => item,
-            item =>
-            {
-                // Each target renders at its own render size (Slot.RenderSize):
-                // menu targets at the game reference size, kind targets at twice it.
-                var (width, height) = item.RenderSize;
-                return Crop.Render(source, mask, width, height, framing, gameOrientation: true, partial);
-            }));
+            item => RenderTarget(item, mask, Slot, framing, partial)));
     }
 
     // Built once, when the crop dialog lays out its per-kind section (the dialog's Fill is the only caller).
@@ -182,11 +178,19 @@ internal sealed class CropSession
 
     // Renders one extra-kind target through the given kind's mask, for the cross-kind batch on save,
     // at the target's render size (Slot.RenderSize).
-    internal Task<byte[]> RenderKindAsync(Slot slot, SKBitmap? mask)
+    internal Task<byte[]> RenderKindAsync(Slot slot, SKBitmap mask, Slot maskSlot)
     {
         var (framing, partial) = (Framing, AllowPartial);
+        return Task.Run(() => RenderTarget(slot, mask, maskSlot, framing, partial));
+    }
+
+    private byte[] RenderTarget(Slot slot, SKBitmap? mask, Slot maskSlot, Framing framing, bool partial)
+    {
+        using var alternateMask = slot.Kind == IconKind.Rectangle && RectangleCutout.IsWide(slot) != RectangleCutout.IsWide(maskSlot)
+            ? IconMask.Load(slot)
+            : null;
         var (width, height) = slot.RenderSize;
-        return Task.Run(() => Crop.Render(source, mask, width, height, framing, gameOrientation: true, partial));
+        return Crop.Render(source, alternateMask ?? mask, width, height, framing, gameOrientation: true, partial);
     }
 
     // The source and mask bitmaps are disposed by the caller, so any in-flight render must finish first.
@@ -208,12 +212,9 @@ internal sealed class CropSession
             {
                 dirty = false;
                 var (framing, partial) = (Framing, AllowPartial);
-                // Kind slots render their save output at 2x (Slot.RenderSize); the preview frame
-                // only needs that ratio, so the rounded display size keeps the pixels near 1:1.
-                var (width, height) = RenderFrame();
                 // No flip here: the session source is upright (game-oriented sources are normalized at load),
                 // so the preview shows it as stored and pan stays in source space.
-                var png = await Task.Run(() => CropPreview.Render(source, mask, (width, height), canvasSize, framing, partial));
+                var png = await Task.Run(() => CropPreview.Render(source, mask, (PreviewWidth, previewHeight), canvasSize, framing, partial));
                 if (!closed)
                     Show(png);
             }
@@ -223,25 +224,6 @@ internal sealed class CropSession
             onError(ex);
         }
     }
-
-    // The rounded display frame of the slot's render size, at the preview's fixed width.
-    private (int Width, int Height) RenderFrame()
-    {
-        var (renderWidth, renderHeight) = Slot.RenderSize;
-        var height = (int)Math.Round((double)renderHeight * PreviewWidth / renderWidth);
-        return (PreviewWidth, Math.Max(1, height));
-    }
-
-    // It sits just outside the frame so its stroke never covers the cropped pixels.
-    private Border FrameOutline() => new()
-    {
-        Classes = { "cropFrame" },
-        Width = PreviewWidth + 2 * OutlineThickness,
-        Height = previewHeight + 2 * OutlineThickness,
-        HorizontalAlignment = HorizontalAlignment.Center,
-        VerticalAlignment = VerticalAlignment.Center,
-        IsHitTestVisible = false
-    };
 
     private void Show(byte[] png)
     {

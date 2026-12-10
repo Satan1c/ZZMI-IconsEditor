@@ -7,6 +7,8 @@ internal sealed partial class ModWorkspace
 {
     private string TexturePath(Slot slot) => _files.PathInside(ModLayout.Texture(slot));
 
+    internal bool HasGameTexture(Slot slot) => File.Exists(TexturePath(KnownSlot(slot)));
+
     // Creates missing or stale DDS files.
     // A slot that cannot be rebuilt is reported and keeps its files, so one bad texture never blocks the rest.
     private Dictionary<string, byte[]?> TextureFiles(ModSwitches state, out IReadOnlyList<SlotIssue> issues)
@@ -31,8 +33,7 @@ internal sealed partial class ModWorkspace
     private bool IsTextureStale(Slot slot)
     {
         var path = TexturePath(slot);
-        // A kind slot's live texture carries the 2x render size, not the game reference dims:
-        // read the actual PNG dimensions the DDS was encoded from, so a 2x texture is never flagged stale.
+        // Shape crops can differ from the roster dimensions, so check the actual PNG dimensions.
         var (width, height) = LiveTextureDimensions(slot);
         if (!File.Exists(path) || !DdsWriter.IsCurrent(path, width, height))
             return true;

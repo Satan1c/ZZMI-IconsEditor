@@ -21,10 +21,8 @@ public sealed class IconMaskTests
     }
 
     [Fact]
-    public void The_rectangle_kind_has_no_mask_and_menu_keeps_the_slanted_one()
+    public void The_menu_kind_keeps_its_square_mask()
     {
-        Assert.Null(IconMask.Load(IconKind.Rectangle));
-
         using var menu = IconMask.Load(IconKind.Menu);
         Assert.NotNull(menu);
         Assert.Equal(1024, menu!.Width);

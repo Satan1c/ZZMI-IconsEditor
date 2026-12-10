@@ -41,10 +41,11 @@ internal sealed class KindPreviews
 
         foreach (var group in groups)
         {
+            var (width, height) = group.Slots[0].RenderSize;
             var preview = new Image
             {
                 Width = PreviewWidth,
-                Height = (int)Math.Round((double)PreviewWidth * group.Slots[0].Height / group.Slots[0].Width),
+                Height = (int)Math.Round((double)PreviewWidth * height / width),
                 Stretch = Stretch.Uniform
             };
             var check = new CheckBox { Content = label(group.Kind.LabelKey()) };
@@ -71,7 +72,7 @@ internal sealed class KindPreviews
         try
         {
             foreach (var group in groups)
-                masks[group.Kind] = IconMask.Load(group.Kind);
+                masks[group.Kind] = IconMask.Load(group.Slots[0]);
         }
         catch
         {

@@ -65,18 +65,28 @@ internal sealed partial class ModWorkspace
         using var access = _files.Acquire();
         var edits = new List<ArtworkEdit>();
         var failures = new List<RestoreFailure>();
-        var restored = 0;
+        var restored = new HashSet<string>();
+        var removedTextures = new List<string>();
+        var state = LoadSwitches();
 
         foreach (var requested in slots.DistinctBy(slot => slot.Key))
         {
             var slot = KnownSlot(requested);
+            if (slot.Kind != IconKind.Menu)
+            {
+                removedTextures.Add(TexturePath(slot));
+                state.Slots[slot.Key] = false;
+                restored.Add(slot.Key);
+                continue;
+            }
+
             try
             {
                 var edit = LoadArtwork(slot);
                 Activate(edit, Bundled, DefaultBytes(slot));
                 WriteCatalog(edit);
                 edits.Add(edit);
-                restored++;
+                restored.Add(slot.Key);
             }
             catch (Exception error) when (IssueFilter.IsExpected(error))
             {
@@ -84,8 +94,17 @@ internal sealed partial class ModWorkspace
             }
         }
 
-        _files.Write(EncodedUpdates(edits));
-        return new(restored, failures);
+        var updates = EncodedUpdates(edits);
+        var outstandingIssues = MigrationIssues.Where(issue => !restored.Contains(issue.Slot.Key)).ToArray();
+        foreach (var (path, bytes) in StateFiles(state, outstandingIssues))
+            updates.Add(path, bytes);
+
+        foreach (var path in removedTextures)
+            updates.Add(path, null);
+
+        _files.Write(updates);
+        MigrationIssues = outstandingIssues;
+        return new(restored.Count, failures);
     }
 
     private sealed record ArtworkEdit(Slot Slot, string Directory, Dictionary<string, byte[]?> Updates)
@@ -197,8 +216,6 @@ internal sealed partial class ModWorkspace
 
     private static void ValidateTexture(Slot slot, ReadOnlySpan<byte> png)
     {
-        // Kind slots accept the 2x render size next to the game reference size (Slot.AcceptsTextureSize);
-        // the sizes the game contract keys on, named as the reference sizes.
         if (!PngChunks.ReadHeader(png, out var width, out var height) || !slot.AcceptsTextureSize(width, height))
             throw new ModException("textureSize", "Texture {slot} must be a {width} × {height} PNG.",
                 ("slot", slot.Key), ("width", slot.Width), ("height", slot.Height));

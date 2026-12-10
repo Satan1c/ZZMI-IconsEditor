@@ -14,12 +14,8 @@ width,Largeur
 height,Hauteur
 resetCharacterDefaults,Restaurer les valeurs par défaut de cet agent
 resetAllDefaults,Tout restaurer par défaut
-confirmResetCharacter,"Restaurer tous les emplacements d'avatar de {name} aux valeurs par défaut incluses ?
-
-Cela écrase les fichiers de texture correspondants."
-confirmResetAll,"Restaurer les {count} emplacements d'avatar aux valeurs par défaut incluses ?
-
-Cela écrase toutes les textures d'avatar de ce MOD."
+confirmResetCharacter,"Restaurer les avatars de menu de {name} à leurs valeurs par défaut et retirer les remplacements circulaires et rectangulaires ?"
+confirmResetAll,"Restaurer les avatars de menu par défaut et retirer les remplacements circulaires et rectangulaires de tous les agents ({count} emplacements) ?"
 allResetDone,{count} emplacements d'avatar restaurés.
 resetPartial,{count} emplacement(s) restauré(s) ; {failed} échec(s).
 cropAndFocus,Recadrer et ajuster la mise au point
@@ -148,7 +144,8 @@ back,Retour
 skinsHeading,Skins
 iconsHeading,Icônes
 editCrop,Modifier le recadrage
-adjustCopy,Ajuster une copie de {slot}
+adjustArtworkCopy,Ajuster une copie
+noShapeOverride,Aucun remplacement installé pour cette forme
 editCropNoSourceTip,Cette icône n’a pas d’image d’origine enregistrée : elle ne peut pas être recadrée à nouveau. Les icônes d’un import zip ou de versions antérieures n’en ont pas.
 zipSelectAll,Tout sélectionner
 zipSelectNone,Tout désélectionner
@@ -183,7 +180,7 @@ kindMenu,Menu
 kindCircle,Cercle
 kindRectangle,Rectangle
 kindCircleHint,Texture carrée (256 × 256 ou 128 × 128) ; la zone hors du cercle est enregistrée en pixels transparents
-kindRectangleHint,"Texture paysage ; le cadre complet est conservé, rien n'est recadré"
+kindRectangleHint,Les pixels hors du cadre incliné sont enregistrés avec transparence.
 shapeDefaultsMissing,Les formes intégrées sont manquantes.
 shapeDefaultsInvalid,Le formulaire de formes intégré contient une ligne invalide.
 cropOtherKinds,Enregistrer aussi ce cadrage pour les autres formes

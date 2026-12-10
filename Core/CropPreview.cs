@@ -8,7 +8,7 @@ internal static class CropPreview
 
     // The whole source is drawn dimmed on a canvas larger than the frame, then the part inside the frame again at full strength.
     // The icon mask only cuts the full-strength part, so the area the game would drop stays dimmed too.
-    // A null mask (the rectangle kind) keeps the full frame inside the cut-out layer.
+    // A null mask draws the entire frame at the source's original opacity.
     // The session source is always upright (game-oriented stored PNGs are normalized at load), so the
     // preview draws it unflipped: pan operates in source space, and only the save render flips once.
     public static byte[] Render(
@@ -25,15 +25,27 @@ internal static class CropPreview
         var placed = framing.Place(source.Width, source.Height, frame.Width, frame.Height, partial);
         placed.Offset(frameRect.Left, frameRect.Top);
 
-        canvas.DrawImage(sourceImage, placed, Crop.Sampling, dimmed);
-        canvas.SaveLayer(frameRect, null);
-        canvas.DrawImage(sourceImage, placed, Crop.Sampling);
-        if (mask is not null)
+        if (mask is null)
         {
-            using var maskImage = SKImage.FromBitmap(mask);
-            canvas.DrawImage(maskImage, frameRect, Crop.Sampling, destinationIn);
+            canvas.Save();
+            canvas.ClipRect(frameRect, SKClipOperation.Difference);
+            canvas.DrawImage(sourceImage, placed, Crop.Sampling, dimmed);
+            canvas.Restore();
+
+            canvas.ClipRect(frameRect);
+            canvas.DrawImage(sourceImage, placed, Crop.Sampling);
+            return Crop.Encode(output);
         }
 
+        canvas.DrawImage(sourceImage, placed, Crop.Sampling, dimmed);
+        canvas.ClipRect(frameRect);
+        using var maskImage = SKImage.FromBitmap(mask);
+        using var destinationOut = new SKPaint { BlendMode = SKBlendMode.DstOut };
+        canvas.DrawImage(maskImage, frameRect, Crop.Sampling, destinationOut);
+
+        canvas.SaveLayer(frameRect, null);
+        canvas.DrawImage(sourceImage, placed, Crop.Sampling);
+        canvas.DrawImage(maskImage, frameRect, Crop.Sampling, destinationIn);
         canvas.Restore();
 
         return Crop.Encode(output);
