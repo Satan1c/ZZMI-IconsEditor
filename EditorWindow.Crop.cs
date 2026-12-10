@@ -17,7 +17,7 @@ internal sealed partial class EditorWindow
     private enum CropSeed
     {
         Upload,    // user-picked file; import caps apply
-        FullImage, // the agent's full portrait; uncropped framing to start
+        FullImage, // a stored original or the agent's full portrait; uncropped framing to start
         Bundled,   // the bundled default for this slot; saved as a new copy, never edited in place
     }
 

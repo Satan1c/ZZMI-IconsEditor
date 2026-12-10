@@ -72,7 +72,9 @@ The right column shows the current texture as a large preview with its size and 
 - **+** opens a file picker for PNG, JPEG or WebP images, and an image dropped on the editor is handled the same way.
   The image goes through the crop dialog and is added as a new custom tile.
 
-Below the strip, **Restore bundled image** makes the bundled icon active for every shape, and **Load full image** opens the crop dialog on a full source image when one is available in `editor/sources/`.
+Below the strip, **Restore bundled image** makes the bundled icon active for every shape.
+**Load full image** opens the selected custom icon's stored original with fresh framing so you can save another crop as a new variant.
+For bundled artwork, or when no icon is selected, it opens the character's full portrait if available. If the original or portrait is unavailable, it opens the file picker.
 **Edit crop** re-crops the selected custom icon from its stored original.
 On a bundled icon the same button reads **Adjust a copy of ...** and opens a copy of the bundled image in the crop dialog, or of the full portrait when there is one.
 Saving makes the result the new active custom icon; the bundled file is never changed.
@@ -138,7 +140,6 @@ Circle and rectangle slots are discovered from PNGs in the same way as menu slot
 For example, `editor/defaults/female/alice/default/default.menu.7bf57b2b.png` generates `[TextureOverride.Alice.Default]` and `icons/default/female/alice/default/default.dds`.
 A circle slot for the same skin would use `default.circle.7bf57b2b.png` in the same folder, generating `[TextureOverride.Alice.Default.Circle]` and `icons/default/female/alice/default/default.circle.dds`.
 Folder names such as `skin1` and `summer-outfit` display as **Skin 1** and **Summer Outfit**. Release packages include 267 default icons: 94 menu portraits plus 173 circle and rectangle icons.
-**Load full image** is available when a full source image is present under `editor/sources/`.
 
 At startup, the editor generates the shape inis and DDS files in `icons/` from the available portraits and saved switches.
 

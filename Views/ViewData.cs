@@ -19,11 +19,13 @@ internal sealed record EditorData(
     IReadOnlyList<SkinEntry> Skins,
     Slot Selected,
     IReadOnlyList<IconChoice> Choices,
-    string? FullImage,
+    string? BundledFullImage,
     (int Width, int Height)? ActiveImageSize = null,
     bool ShapeOverrideRemoved = false)
 {
     internal IconChoice? Active => Choices.FirstOrDefault(choice => choice.IsActive) ?? Choices.FirstOrDefault();
+
+    internal string? FullImage => Active is { IsBundled: false } custom ? custom.SourcePath : BundledFullImage;
 
     internal bool CanRestoreBundled => Active is { IsBundled: false };
 
