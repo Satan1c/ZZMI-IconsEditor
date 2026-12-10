@@ -39,8 +39,8 @@ internal sealed class ModFixture : IDisposable
 
     // The files the shape inis name, resolved the way 3DMigoto does: relative to the ini.
     internal static string[] IniFiles(string root) =>
-        [.. Enum.GetValues<IconKind>().SelectMany(kind =>
-            Regex.Matches(File.ReadAllText(Path.Combine(root, kind.IniFile())), @"^filename = (.+)$", RegexOptions.Multiline)
+        [.. Enum.GetValues<IconKind>().Select(kind => Path.Combine(root, kind.IniFile())).Where(File.Exists).SelectMany(path =>
+            Regex.Matches(File.ReadAllText(path), @"^filename = (.+)$", RegexOptions.Multiline)
                 .Select(match => Path.Combine(root, match.Groups[1].Value.Trim())))];
 
     // Every shape ini concatenated, for tests that look for a section or hash without caring which file holds it.

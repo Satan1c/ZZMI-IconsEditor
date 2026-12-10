@@ -53,7 +53,7 @@ internal sealed partial class EditorWindow
     {
         var current = RequireWorkspace();
         var portrait = current.PreferredKindSource(item);
-        var seed = portrait ?? current.GetDefaultTexture(item);
+        var seed = portrait ?? current.GetDefaultSource(item);
 
         // The bundled-default fallback is the only game-oriented dialog source; a full portrait is
         // an upright raw file.

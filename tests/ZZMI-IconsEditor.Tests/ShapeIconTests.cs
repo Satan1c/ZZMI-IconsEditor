@@ -15,6 +15,94 @@ public sealed class ShapeIconTests : IDisposable
     public void Dispose() => Directory.Delete(_directory, recursive: true);
 
     [Fact]
+    public void Optional_shapes_are_previewable_without_exporting_until_enabled()
+    {
+        TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);
+        TestImages.WriteDefaultIcons(_directory);
+        var workspace = ModWorkspace.Open(_directory);
+        var circle = workspace.Slots.Single(slot => slot.Kind == IconKind.Circle);
+        var rectangle = workspace.Slots.Single(slot => slot.Kind == IconKind.Rectangle);
+
+        Assert.True(File.Exists(Path.Combine(_directory, "Menu.ini")));
+        Assert.False(File.Exists(Path.Combine(_directory, "Circle.ini")));
+        Assert.False(File.Exists(Path.Combine(_directory, "Rectangle.ini")));
+        Assert.False(workspace.HasGameTexture(circle));
+        Assert.False(workspace.HasGameTexture(rectangle));
+        Assert.False(Directory.Exists(Path.Combine(_directory, "editor", "rendered-defaults")));
+        Assert.Equal(SwitchState.On, workspace.GetCharacterState(workspace.Agents.Single()));
+
+        var bundled = Assert.Single(workspace.GetIconChoices(circle));
+        using var preview = SKBitmap.Decode(Crop.Upright(bundled.ImagePath, 512));
+        Assert.Equal((512, 512), (preview.Width, preview.Height));
+        Assert.Equal(0, preview.GetPixel(0, 0).Alpha);
+        Assert.Equal(SKColors.Green, preview.GetPixel(256, 256));
+        Assert.False(workspace.HasGameTexture(circle));
+
+        workspace.SetCharacter("alice", false);
+        workspace.SetCharacter("alice", true);
+        Assert.False(workspace.HasGameTexture(circle));
+        Assert.False(workspace.HasGameTexture(rectangle));
+
+        workspace.SetSlot(circle, true);
+        var reopened = ModWorkspace.Open(_directory);
+        Assert.True(reopened.GetSwitches().IsEnabled(circle));
+        Assert.True(File.Exists(Path.Combine(_directory, "Circle.ini")));
+        Assert.Equal(DdsWriter.FromPng(File.ReadAllBytes(bundled.ImagePath)), File.ReadAllBytes(
+            Path.Combine(_directory, "icons", "default", "female", "alice", "default", "default.circle.dds")));
+        Assert.False(reopened.HasGameTexture(rectangle));
+        Assert.False(File.Exists(Path.Combine(_directory, "Rectangle.ini")));
+    }
+
+    [Fact]
+    public void Legacy_state_with_no_shape_switches_does_not_enable_new_pyrois_shapes()
+    {
+        TestImages.WriteDefault(_directory, "male/pyrois-male/default/default.menu.8108a7b1.png", 32);
+        TestImages.WriteDefault(_directory, "male/pyrois-male/default/default.rectangle.93ef2127.png", 128, 64);
+        File.WriteAllText(Path.Combine(_directory, "editor", "state.json"), """{"schema_version":3}""");
+
+        var workspace = ModWorkspace.Open(_directory);
+        var menu = workspace.Slots.Single(slot => slot.Kind == IconKind.Menu);
+        var rectangle = workspace.Slots.Single(slot => slot.Kind == IconKind.Rectangle);
+
+        Assert.True(workspace.GetSwitches().IsEnabled(menu));
+        Assert.False(workspace.GetSwitches().IsEnabled(rectangle));
+        Assert.False(workspace.HasGameTexture(rectangle));
+        Assert.False(File.Exists(Path.Combine(_directory, "Rectangle.ini")));
+    }
+
+    [Theory]
+    [InlineData(128)]
+    [InlineData(164)]
+    public void The_bundled_rectangle_keeps_its_framing_and_exports_the_current_cutout(int sourceWidth)
+    {
+        var path = TestImages.WriteDefault(_directory, "female/alice/default/default.rectangle.93ef2127.png", sourceWidth, 64);
+        using var source = new SKBitmap(sourceWidth, 64);
+        using var canvas = new SKCanvas(source);
+        using var red = new SKPaint { Color = SKColors.Red };
+        canvas.Clear(SKColors.Blue);
+        canvas.DrawRect(0, 0, sourceWidth, 32, red);
+        var original = Crop.Encode(source);
+        File.WriteAllBytes(path, original);
+
+        var workspace = ModWorkspace.Open(_directory);
+        var slot = Assert.Single(workspace.Slots);
+        var dds = Path.Combine(_directory, "icons", "default", "female", "alice", "default", "default.rectangle.dds");
+        Directory.CreateDirectory(Path.GetDirectoryName(dds)!);
+        File.WriteAllBytes(dds, DdsWriter.FromPng(original));
+
+        workspace.SetSlot(slot, true);
+
+        var bundled = Assert.Single(workspace.GetIconChoices(slot));
+        using var preview = SKBitmap.Decode(Crop.Upright(bundled.ImagePath, 256));
+        Assert.Equal((256, 128), (preview.Width, preview.Height));
+        Assert.Equal(0, preview.GetPixel(40, 8).Alpha);
+        Assert.Equal(SKColors.Blue, preview.GetPixel(128, 8));
+        Assert.Equal(SKColors.Red, preview.GetPixel(40, 120));
+        Assert.Equal(original, File.ReadAllBytes(path));
+        Assert.Equal(DdsWriter.FromPng(File.ReadAllBytes(bundled.ImagePath)), File.ReadAllBytes(dds));
+    }
+
+    [Fact]
     public void A_skin_with_all_three_files_has_a_slot_per_shape_with_the_file_identity()
     {
         TestImages.WriteDefault(_directory, "female/alice/default/default.menu.7bf57b2b.png", 32);
@@ -45,6 +133,7 @@ public sealed class ShapeIconTests : IDisposable
         var workspace = ModWorkspace.Open(_directory);
         var circle = workspace.Slots.Single(slot => slot.Kind == IconKind.Circle);
 
+        workspace.SetSlot(circle, true);
         Assert.Contains("[TextureOverride.Alice.Default.Circle]", File.ReadAllText(Path.Combine(_directory, "Circle.ini")), StringComparison.Ordinal);
 
         var png = TestImages.SolidPng(256, SKColors.Red);
@@ -120,6 +209,8 @@ public sealed class ShapeIconTests : IDisposable
         Assert.Equal(3, refreshed.Slots.Count(slot => slot.AgentId == "newcomer"));
         var rectangle = Assert.Single(refreshed.Slots, slot => slot.AgentId == "newcomer" && slot.Kind == IconKind.Rectangle);
         Assert.Equal((64, 32), (rectangle.Width, rectangle.Height));
+        Assert.False(File.Exists(Path.Combine(_directory, "Circle.ini")));
+        refreshed.SetSlot(refreshed.Slots.Single(slot => slot.Kind == IconKind.Circle), true);
         Assert.Contains("hash = 22222222", File.ReadAllText(Path.Combine(_directory, "Circle.ini")), StringComparison.Ordinal);
     }
 
@@ -145,7 +236,7 @@ public sealed class ShapeIconTests : IDisposable
 
         Assert.DoesNotContain("be5c555f", File.ReadAllText(Path.Combine(_directory, "Menu.ini")), StringComparison.Ordinal);
         Assert.False(reopened.GetSwitches().Slots["alice.skin1"]);
-        Assert.True(reopened.GetSwitches().Slots["alice.default.circle"]); // kind keys default to enabled
+        Assert.False(reopened.GetSwitches().Slots["alice.default.circle"]);
         var circle = reopened.Slots.Single(slot => slot.Kind == IconKind.Circle && slot.SkinId == "default");
         Assert.Equal((256, 256), (circle.Width, circle.Height));
     }

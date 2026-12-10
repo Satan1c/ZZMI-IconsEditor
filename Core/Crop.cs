@@ -86,8 +86,7 @@ internal static class Crop
             (import && codec.EncodedFormat is not (SKEncodedImageFormat.Png or SKEncodedImageFormat.Jpeg or SKEncodedImageFormat.Webp)))
             throw ModMessages.ImageUnreadable();
 
-        if ((long)codec.Info.Width * codec.Info.Height > MaxPixels)
-            throw ModMessages.ImageTooManyPixels(MaxPixels / MillionPixels);
+        EnsureWithinPixelLimit(codec.Info.Width, codec.Info.Height);
 
         var decoded = SKBitmap.Decode(codec) ?? throw ModMessages.ImageDecodeFailed();
         return ApplyOrigin(decoded, codec.EncodedOrigin);
@@ -99,6 +98,12 @@ internal static class Crop
     {
         if (length > limitBytes)
             throw ModMessages.ImageTooLarge(limitBytes / ByteUnits.Megabyte);
+    }
+
+    internal static void EnsureWithinPixelLimit(int width, int height)
+    {
+        if ((long)width * height > MaxPixels)
+            throw ModMessages.ImageTooManyPixels(MaxPixels / MillionPixels);
     }
 
     // The orientation contract: stored PNGs (editor/variants, editor/defaults) are game-oriented, so
@@ -210,7 +215,11 @@ internal static class Crop
 
     // A null mask keeps the full frame: no cut-out is applied.
     public static byte[] Render(
-        SKBitmap source, SKBitmap? mask, int width, int height, Framing framing, bool gameOrientation, bool partial = false)
+        SKBitmap source, SKBitmap? mask, int width, int height, Framing framing, bool gameOrientation, bool partial = false) =>
+        Render(source, mask, width, height, framing.Place(source.Width, source.Height, width, height, partial), gameOrientation);
+
+    internal static byte[] Render(
+        SKBitmap source, SKBitmap? mask, int width, int height, SKRect placement, bool gameOrientation)
     {
         using var output = new SKBitmap(width, height, SKColorType.Rgba8888, SKAlphaType.Premul);
         using var canvas = new SKCanvas(output);
@@ -221,7 +230,7 @@ internal static class Crop
         if (gameOrientation)
             canvas.Scale(1, -1, 0, height / 2f);
 
-        canvas.DrawImage(sourceImage, framing.Place(source.Width, source.Height, width, height, partial), Sampling);
+        canvas.DrawImage(sourceImage, placement, Sampling);
         if (mask is not null)
         {
             using var maskImage = SKImage.FromBitmap(mask);

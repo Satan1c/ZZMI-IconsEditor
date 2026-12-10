@@ -87,11 +87,16 @@ internal sealed class CharacterEditorView : Grid
         kinds.Bind(value.Kinds, value.Kind, selected => host.SelectKind(value.Agent, selected));
 
         ShowSkins(value);
-        preview.Show(host.Thumbnails, value.ShapeOverrideRemoved ? null : value.Active?.ImagePath, PreviewSize);
+        var showPreview = !value.ShapeOverrideRemoved || value.Active is { IsBundled: true };
+        preview.Show(host.Thumbnails, showPreview ? value.Active?.ImagePath : null, PreviewSize);
         var (width, height) = value.ActiveImageSize ?? (value.Selected.Width, value.Selected.Height);
-        previewCaption.Text = value.ShapeOverrideRemoved
-            ? host.L("noShapeOverride")
-            : $"{width} × {height}{Ui.DetailSeparator}{value.Selected.TextureFile}";
+        var size = $"{width} × {height}{Ui.DetailSeparator}{value.Selected.TextureFile}";
+        if (value.ShapeOverrideRemoved)
+        {
+            var status = host.L("noShapeOverride");
+            size = showPreview ? $"{size}{Ui.DetailSeparator}{status}" : status;
+        }
+        previewCaption.Text = size;
         strip.Bind(value.Selected, value.Choices);
         restore.IsEnabled = value.CanRestoreBundled;
         ShowEditCrop(value);

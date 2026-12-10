@@ -11,7 +11,18 @@ internal sealed partial class ModWorkspace
         var edit = LoadArtwork(KnownSlot(slot));
         var active = edit.Catalog.Active;
 
-        var bundled = new IconChoice(Bundled, null, true, active == Bundled, GetDefaultTexture(edit.Slot));
+        var path = GetDefaultTexture(edit.Slot);
+        try
+        {
+            PrepareDefaultRender(edit, path);
+        }
+        catch (Exception error) when (IssueFilter.IsExpected(error))
+        {
+            // An unreadable bundled source must not hide the custom artwork choices.
+        }
+        _files.Write(edit.Updates);
+
+        var bundled = new IconChoice(Bundled, null, true, active == Bundled, path);
         var custom = edit.Catalog.Variants.Select(variant => CustomChoice(edit, variant, active)).ToArray();
 
         return [bundled, .. custom];

@@ -30,7 +30,7 @@ internal sealed partial class ModWorkspace
             DisablePyrois(state, OtherPyrois(agentId));
 
         if (enabled || IsPyrois(agentId))
-            SetAgentSlots(state, agentId, enabled);
+            SetAgentMenuSlots(state, agentId, enabled);
     });
 
     internal ModSwitches SetSlot(Slot slot, bool enabled) => UpdateSwitches(state =>
@@ -52,7 +52,7 @@ internal sealed partial class ModWorkspace
             CurrentSwitchSchema,
             Agents.ToDictionary(agent => agent.Id, _ => true, StringComparer.OrdinalIgnoreCase),
             true,
-            Slots.ToDictionary(slot => slot.Key, _ => true, StringComparer.OrdinalIgnoreCase));
+            Slots.ToDictionary(slot => slot.Key, slot => slot.Kind == IconKind.Menu, StringComparer.OrdinalIgnoreCase));
 
         var path = _files.PathInside(ModLayout.State);
         if (File.Exists(path))
@@ -113,7 +113,7 @@ internal sealed partial class ModWorkspace
 
         state.Characters[preferred] = true;
         foreach (var slot in Slots.Where(slot => slot.AgentId == preferred))
-            state.Slots[slot.Key] = SavedSlot(saved, slot) ?? true;
+            state.Slots[slot.Key] = SavedSlot(saved, slot) ?? slot.Kind == IconKind.Menu;
     }
 
     private void NormalizePyrois(ModSwitches state)
@@ -121,7 +121,7 @@ internal sealed partial class ModWorkspace
         foreach (var id in new[] { PyroisMale, PyroisFemale })
         {
             if (!state.Characters.GetValueOrDefault(id))
-                SetAgentSlots(state, id, false);
+                SetAgentMenuSlots(state, id, false);
         }
 
         if (!state.Characters.GetValueOrDefault(PyroisMale) || !state.Characters.GetValueOrDefault(PyroisFemale))
@@ -154,7 +154,7 @@ internal sealed partial class ModWorkspace
         var state = LoadSwitches();
         var textures = TextureFiles(state, out var issues);
         var changed = StateFiles(state, issues)
-            .Where(file => !IsUnchanged(file.Key, file.Value!))
+            .Where(file => file.Value is { } bytes ? !IsUnchanged(file.Key, bytes) : File.Exists(file.Key))
             .Concat(textures)
             .ToDictionary();
         AddSupersededInis(changed);
@@ -175,7 +175,10 @@ internal sealed partial class ModWorkspace
         var files = new Dictionary<string, byte[]?> { [_files.PathInside(ModLayout.State)] = StateJson(state) };
 
         foreach (var kind in Enum.GetValues<IconKind>())
-            files[_files.PathInside(kind.IniFile())] = BuildIni(enabled.Where(slot => slot.Kind == kind));
+        {
+            var slots = enabled.Where(slot => slot.Kind == kind).ToArray();
+            files[_files.PathInside(kind.IniFile())] = kind == IconKind.Menu || slots.Length != 0 ? BuildIni(slots) : null;
+        }
 
         return files;
     }
@@ -246,17 +249,16 @@ internal sealed partial class ModWorkspace
         return [.. Slots.Where(slot => state.IsEnabled(slot) && !missing.Contains(slot.Key))];
     }
 
-    private static byte[] BuildIni(IEnumerable<Slot> slots)
+    private static byte[] BuildIni(Slot[] slots)
     {
-        var enabled = slots.ToArray();
         var ini = new StringBuilder();
-        foreach (var slot in enabled)
+        foreach (var slot in slots)
         {
             AppendSection(ini,
                 $"[{slot.Override}]\nhash = {slot.Hash.ToLowerInvariant()}\nmatch_priority = {OverridePriority}\nthis = {slot.Resource}\n");
         }
 
-        foreach (var slot in enabled)
+        foreach (var slot in slots)
             AppendSection(ini, $"[{slot.Resource}]\nfilename = {ModLayout.IniFilename(slot)}\n");
 
         return Encoding.UTF8.GetBytes(ini.ToString());
@@ -276,12 +278,12 @@ internal sealed partial class ModWorkspace
             return;
 
         state.Characters[agentId] = false;
-        SetAgentSlots(state, agentId, false);
+        SetAgentMenuSlots(state, agentId, false);
     }
 
-    private void SetAgentSlots(ModSwitches state, string agentId, bool enabled)
+    private void SetAgentMenuSlots(ModSwitches state, string agentId, bool enabled)
     {
-        foreach (var slot in Slots.Where(slot => slot.AgentId == agentId))
+        foreach (var slot in Slots.Where(slot => slot.AgentId == agentId && slot.Kind == IconKind.Menu))
             state.Slots[slot.Key] = enabled;
     }
 

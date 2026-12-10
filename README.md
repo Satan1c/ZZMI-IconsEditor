@@ -1,7 +1,7 @@
 # ZZMI Icons Editor
 
 ZZMI Icons Editor is a desktop editor for Zenless Zone Zero character icons.
-Run it from the folder that contains `Menu.ini`, `Circle.ini` and `Rectangle.ini`; it stores its data and generated game textures there.
+Run it from its extracted folder. The editor stores its data and generated game textures there.
 
 The app is built with Avalonia and compiled with Native AOT, so it needs no .NET runtime.
 It runs on Windows x64, Linux x64 and macOS arm64.
@@ -96,7 +96,8 @@ Edit crop is disabled for icons with no stored original, such as icons from a zi
 A character can also have circle and rectangle icons, which use the same crop dialog and icon strip as menu skins.
 
 - Circle and rectangle crops make pixels outside their guides transparent. Rectangle guides follow the slant of the in-game frame.
-- New circle crops are saved at twice the roster size. New rectangle crops are saved at 256 × 128. Bundled and imported textures use the roster dimensions.
+- Bundled and newly cropped circle icons use twice the roster size. Bundled and newly cropped rectangle icons use 256 × 128. Imported textures use the roster dimensions.
+- Circle and rectangle overrides start off. Enable a shape with its skin switch to use it in the game.
 
 ## App folder
 

@@ -33,24 +33,27 @@ internal sealed partial class ModWorkspace
     private bool IsTextureStale(Slot slot)
     {
         var path = TexturePath(slot);
+        var source = ActiveTexturePath(slot);
+        if (slot.Kind != IconKind.Menu && source == GetDefaultTexture(slot) && NeedsDefaultRender(slot, source))
+            return true;
+
         // Shape crops can differ from the roster dimensions, so check the actual PNG dimensions.
-        var (width, height) = LiveTextureDimensions(slot);
+        var (width, height) = LiveTextureDimensions(slot, source);
         if (!File.Exists(path) || !DdsWriter.IsCurrent(path, width, height))
             return true;
 
         if (slot.DefaultFile is null)
             return false;
 
-        return File.GetLastWriteTimeUtc(ActiveTexturePath(slot)) > File.GetLastWriteTimeUtc(path);
+        return File.GetLastWriteTimeUtc(source) > File.GetLastWriteTimeUtc(path);
     }
 
     // The PNG dimensions the slot's live texture DDS was encoded from:
     // the active variant, or the bundled default.
     // The probe reads only the 24-byte header (the DefaultIcons model) so an oversized file never buffers.
     // A missing or header-less PNG falls back to the game reference dims, the previous behaviour.
-    private (int Width, int Height) LiveTextureDimensions(Slot slot)
+    private static (int Width, int Height) LiveTextureDimensions(Slot slot, string path)
     {
-        var path = ActiveTexturePath(slot);
         if (!File.Exists(path) || !PngChunks.ReadHeaderFile(path, out var width, out var height))
             return (slot.Width, slot.Height);
 

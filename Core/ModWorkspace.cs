@@ -59,8 +59,10 @@ internal sealed partial class ModWorkspace
     internal string GetDefaultTexture(Slot slot)
     {
         var actual = KnownSlot(slot);
-        return _files.PathInside(ModLayout.Default(actual));
+        return actual.Kind == IconKind.Menu ? GetDefaultSource(actual) : _files.PathInside(ModLayout.RenderedDefault(actual));
     }
+
+    internal string GetDefaultSource(Slot slot) => _files.PathInside(ModLayout.Default(KnownSlot(slot)));
 
     internal string? GetFullImage(Agent agent)
     {

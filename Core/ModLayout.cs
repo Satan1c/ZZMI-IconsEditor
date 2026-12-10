@@ -31,6 +31,9 @@ internal static class ModLayout
 
     internal static string[] Default(Slot slot) => [.. Defaults, slot.DefaultFile ?? $"{slot.Name}.png"];
 
+    internal static string[] RenderedDefault(Slot slot) =>
+        [EditorDirectory, "rendered-defaults", slot.DefaultFile ?? $"{slot.Name}.png"];
+
     // Kind slots keep their variants in a kind-scoped folder; the menu keeps the original pre-shape path.
     internal static string[] Variants(Slot slot) => slot.Kind == IconKind.Menu
         ? [EditorDirectory, VariantsDirectory, .. SlotFolders(slot)]

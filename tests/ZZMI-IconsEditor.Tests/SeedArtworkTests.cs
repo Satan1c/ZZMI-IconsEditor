@@ -44,12 +44,14 @@ public sealed class SeedArtworkTests : IDisposable
 
 
     [Fact]
-    public void The_ini_gains_the_kind_entry_after_custom_art_and_reopen()
+    public void Shape_artwork_is_listed_in_the_ini_after_enabling_the_shape()
     {
         var workspace = OpenWithAlice();
         var circle = workspace.Slots.Single(slot => slot.Kind == IconKind.Circle);
 
         AddCustom(workspace, circle);
+        Assert.False(File.Exists(Path.Combine(_directory, "Circle.ini")));
+        workspace.SetSlot(circle, true);
         ModWorkspace.Open(_directory);
 
         var ini = File.ReadAllText(Path.Combine(_directory, "Circle.ini"));
@@ -128,7 +130,10 @@ public sealed class SeedArtworkTests : IDisposable
         TestImages.WriteDefault(_directory, "female/ellen/default/default.rectangle.6c54850d.png", 128, 64);
         var workspace = OpenWithAlice();
         foreach (var slot in workspace.Slots)
+        {
+            workspace.SetSlot(slot, true);
             AddCustom(workspace, slot);
+        }
 
         var result = workspace.ResetArtwork(workspace.Slots);
         var reopened = ModWorkspace.Open(_directory);
@@ -147,7 +152,7 @@ public sealed class SeedArtworkTests : IDisposable
             Assert.False(switches.IsEnabled(shape));
             Assert.False(reopened.HasGameTexture(shape));
             Assert.Contains(reopened.GetIconChoices(shape), choice => !choice.IsBundled);
-            Assert.DoesNotContain(shape.Override, File.ReadAllText(Path.Combine(_directory, shape.Kind.IniFile())));
+            Assert.False(File.Exists(Path.Combine(_directory, shape.Kind.IniFile())));
         }
     }
 
@@ -158,8 +163,13 @@ public sealed class SeedArtworkTests : IDisposable
         TestImages.WriteDefault(_directory, "female/ellen/default/default.rectangle.6c54850d.png", 128, 64);
         var workspace = OpenWithAlice();
         var slots = workspace.Slots.Where(slot => slot.AgentId == "alice").ToArray();
-        foreach (var slot in slots)
+        foreach (var slot in workspace.Slots)
+        {
+            workspace.SetSlot(slot, true);
+            if (slot.AgentId != "alice")
+                continue;
             AddCustom(workspace, slot);
+        }
 
         var menu = slots.Single(slot => slot.Kind == IconKind.Menu);
         File.Delete(workspace.GetLiveTexture(menu));
@@ -184,13 +194,15 @@ public sealed class SeedArtworkTests : IDisposable
             Assert.False(switches.IsEnabled(shape));
             Assert.False(reopened.HasGameTexture(shape));
             Assert.Contains(reopened.GetIconChoices(shape), choice => !choice.IsBundled && choice.IsActive);
-            Assert.DoesNotContain(shape.Override, File.ReadAllText(Path.Combine(_directory, shape.Kind.IniFile())));
         }
 
         var ellen = reopened.Slots.Single(slot => slot.AgentId == "ellen" && slot.Kind == IconKind.Rectangle);
         Assert.True(switches.IsEnabled(ellen));
         Assert.True(reopened.HasGameTexture(ellen));
-        Assert.Contains(ellen.Override, File.ReadAllText(Path.Combine(_directory, ellen.Kind.IniFile())));
+        Assert.False(File.Exists(Path.Combine(_directory, "Circle.ini")));
+        var rectangleIni = File.ReadAllText(Path.Combine(_directory, ellen.Kind.IniFile()));
+        Assert.Contains(ellen.Override, rectangleIni);
+        Assert.DoesNotContain(slots.Single(slot => slot.Kind == IconKind.Rectangle).Override, rectangleIni);
 
         var rectangle = slots.Single(slot => slot.Kind == IconKind.Rectangle);
         reopened.SetSlot(rectangle, true);

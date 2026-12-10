@@ -83,7 +83,7 @@ internal sealed partial class ModWorkspace
             try
             {
                 var edit = LoadArtwork(slot);
-                Activate(edit, Bundled, DefaultBytes(slot));
+                Activate(edit, Bundled, DefaultBytes(edit));
                 WriteCatalog(edit);
                 edits.Add(edit);
                 restored.Add(slot.Key);
@@ -151,18 +151,11 @@ internal sealed partial class ModWorkspace
     private byte[] ReadArtwork(ArtworkEdit edit, string id)
     {
         if (id == Bundled)
-            return DefaultBytes(edit.Slot);
+            return DefaultBytes(edit);
 
         var variant = FindVariant(edit.Catalog, id);
         var path = ArtworkPath(edit, variant.Id);
         return edit.Updates.GetValueOrDefault(path) ?? BoundedRead.ReadAllBytes(path, Crop.MaxImportBytes);
-    }
-
-    private byte[] DefaultBytes(Slot slot)
-    {
-        var bytes = BoundedRead.ReadAllBytes(GetDefaultTexture(slot), Crop.MaxImportBytes);
-        ValidateTexture(slot, bytes);
-        return bytes;
     }
 
     private void StoreAndActivate(ArtworkEdit edit, string id, byte[] bytes)

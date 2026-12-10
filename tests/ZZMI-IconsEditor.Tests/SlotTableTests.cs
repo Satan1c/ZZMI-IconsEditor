@@ -107,7 +107,9 @@ public sealed class SlotTableTests : IDisposable
 
         Assert.False(File.Exists(old));
         Assert.True(File.Exists(unrelated));
-        Assert.All(new[] { "Menu.ini", "Circle.ini", "Rectangle.ini" }, name => Assert.True(File.Exists(Path.Combine(_directory, name)), name));
+        Assert.True(File.Exists(Path.Combine(_directory, "Menu.ini")));
+        Assert.False(File.Exists(Path.Combine(_directory, "Circle.ini")));
+        Assert.False(File.Exists(Path.Combine(_directory, "Rectangle.ini")));
     }
 
     [Fact]

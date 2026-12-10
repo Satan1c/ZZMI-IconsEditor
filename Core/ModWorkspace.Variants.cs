@@ -24,7 +24,7 @@ internal sealed partial class ModWorkspace
             edit.HasCatalog = true;
             edit.Updates[ArtworkPath(edit, id)] = null;
             if (edit.Catalog.Active == id)
-                Activate(edit, Bundled, DefaultBytes(edit.Slot));
+                Activate(edit, Bundled, DefaultBytes(edit));
         });
 
     private static void ValidateCatalog(ArtworkCatalog catalog)
