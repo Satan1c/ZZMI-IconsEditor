@@ -12,6 +12,15 @@ internal readonly record struct CropStart(Framing Framing, bool Partial)
 
     public static CropStart Centered => new(Framing.Centered, false);
 
+    internal static CropStart FromPortrait(SKBitmap source, Slot slot)
+    {
+        var (width, height) = slot.RenderSize;
+        var partial = slot.DefaultSourceCrop is [var left, var top, var right, var bottom] &&
+            (left < 0 || top < 0 || right > source.Width || bottom > source.Height);
+        var framing = Framing.FromCrop(source, slot, partial).Fit(source.Width, source.Height, width, height, partial);
+        return new CropStart(framing, partial);
+    }
+
     // Fits the visible content inside a width × height frame, centred on it.
     // Cover-fit framing is kept when it can show that; otherwise partial overlap is switched on,
     // because the cover-fit limits would clamp a zoom below 1 or an offset that uncovers the frame.

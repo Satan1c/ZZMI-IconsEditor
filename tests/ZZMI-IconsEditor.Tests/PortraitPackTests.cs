@@ -97,4 +97,23 @@ public sealed class PortraitPackTests : IDisposable
         Assert.Equal(SKColors.Red, bitmap.GetPixel(32, 32));
         Assert.True(File.Exists(oldChoice.ImagePath));
     }
+
+    [Fact]
+    public void Generated_menu_crop_keeps_the_recorded_transparent_overflow()
+    {
+        var folder = Path.Combine(root, "editor", "sources");
+        Directory.CreateDirectory(folder);
+        File.WriteAllBytes(Path.Combine(folder, "alice.png"), TestImages.SolidPng(128, SKColors.Red));
+        File.WriteAllText(Path.Combine(folder, "slots.json"), """
+            {
+              "female/alice/default/default.menu.12345678.32_-16_96_48.png": {"source":"alice.png","width":64,"height":64}
+            }
+            """);
+
+        var workspace = ModWorkspace.Open(root);
+        var menu = Assert.Single(workspace.Slots);
+        using var rendered = SKBitmap.Decode(workspace.GetDefaultTexture(menu));
+        Assert.Equal(SKColors.Red, rendered.GetPixel(32, 40));
+        Assert.Equal(0, rendered.GetPixel(32, 52).Alpha);
+    }
 }

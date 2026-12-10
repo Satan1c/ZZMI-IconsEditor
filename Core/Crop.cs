@@ -50,7 +50,7 @@ internal readonly record struct Framing(double Zoom, double X, double Y)
         return partial ? Math.Min(horizontal, vertical) : Math.Max(horizontal, vertical);
     }
 
-    public static Framing FromCrop(SKBitmap source, Slot slot)
+    public static Framing FromCrop(SKBitmap source, Slot slot, bool partial = false)
     {
         if (slot.DefaultSourceCrop is not { Length: 4 } crop || crop[2] <= crop[0] || crop[3] <= crop[1])
             return Centered;
@@ -58,7 +58,7 @@ internal readonly record struct Framing(double Zoom, double X, double Y)
         var (width, height) = slot.RenderSize;
         var scale = (double)width / (crop[2] - crop[0]);
         return new Framing(
-            Math.Clamp(scale / BaseScale(source.Width, source.Height, width, height), 1, MaxZoom),
+            Math.Clamp(scale / BaseScale(source.Width, source.Height, width, height, partial), 1, MaxZoom),
             (source.Width / 2.0 - (crop[0] + crop[2]) / 2.0) * scale / width,
             (source.Height / 2.0 - (crop[1] + crop[3]) / 2.0) * scale / height);
     }

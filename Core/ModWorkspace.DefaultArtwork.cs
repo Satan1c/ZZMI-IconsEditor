@@ -50,7 +50,7 @@ internal sealed partial class ModWorkspace
             return;
         }
 
-        var framing = Framing.FromCrop(source, slot).Fit(source.Width, source.Height, width, height, partial: false);
-        edit.Updates[path] = Crop.Render(source, mask, width, height, framing, gameOrientation: true);
+        var start = CropStart.FromPortrait(source, slot);
+        edit.Updates[path] = Crop.Render(source, mask, width, height, start.Framing, gameOrientation: true, partial: start.Partial);
     }
 }

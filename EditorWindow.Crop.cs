@@ -40,9 +40,12 @@ internal sealed partial class EditorWindow
         // Generated defaults reopen with the same framing used to render them.
         // Pre-cropped defaults without recorded framing start with their visible content fitted.
         var (width, height) = current.RenderSize;
-        var initial = seed == CropSeed.Bundled && (current.FullSource is not null || current.DefaultSourceCrop is not null)
-            ? new CropStart(Framing.FromCrop(source, current), false)
-            : CropStart.ContentFit(source, width, height);
+        var initial = seed switch
+        {
+            CropSeed.Bundled when current.FullSource is not null => CropStart.FromPortrait(source, current),
+            CropSeed.Bundled when current.DefaultSourceCrop is not null => new CropStart(Framing.FromCrop(source, current), false),
+            _ => CropStart.ContentFit(source, width, height)
+        };
         var session = NewCropSession(source, mask, current, initial, initial);
         session.CanApplyToAll = SlotsFor(owner, current.Kind).Skip(1).Any();
         var otherKinds = BatchKinds(OtherKindsOf(owner, current.Kind), gameOrientedSource);
