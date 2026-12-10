@@ -74,9 +74,9 @@ The right column shows the current texture as a large preview with its size and 
 
 Below the strip, **Restore bundled image** makes the bundled icon active for every shape.
 **Load full image** opens the selected custom icon's stored original with fresh framing so you can save another crop as a new variant.
-For bundled artwork, it opens the character's full portrait when available. If the original or portrait is unavailable, it opens the selected icon itself. With no icon or portrait available, it opens the file picker.
+When the selected icon has no stored original, it opens the character's full portrait if available. Use **+** to choose an original if neither source is available.
 **Edit crop** re-crops the selected custom icon from its stored original.
-On a bundled icon the same button reads **Adjust a copy of ...** and opens a copy of the bundled image in the crop dialog, or of the full portrait when there is one.
+On bundled artwork, **Adjust a copy** opens the bundled menu image or uses the full character portrait for circle and rectangle crops.
 Saving makes the result the new active custom icon; the bundled file is never changed.
 Edit crop is disabled for icons with no stored original, such as icons from a zip import.
 
@@ -139,9 +139,26 @@ The display name comes from `character.<id>` in `Text/<lang>/messages.csv`, fall
 Circle and rectangle slots are discovered from PNGs in the same way as menu slots.
 For example, `editor/defaults/female/alice/default/default.menu.7bf57b2b.png` generates `[TextureOverride.Alice.Default]` and `icons/default/female/alice/default/default.dds`.
 A circle slot for the same skin would use `default.circle.7bf57b2b.png` in the same folder, generating `[TextureOverride.Alice.Default.Circle]` and `icons/default/female/alice/default/default.circle.dds`.
-Folder names such as `skin1` and `summer-outfit` display as **Skin 1** and **Summer Outfit**. Release packages include 267 default icons: 94 menu portraits plus 173 circle and rectangle icons.
+Folder names such as `skin1` and `summer-outfit` display as **Skin 1** and **Summer Outfit**.
 
-At startup, the editor generates the shape inis and DDS files in `icons/` from the available portraits and saved switches.
+The shared image pack contains `editor/sources/slots.json` and the full portrait PNGs it references. Each manifest key uses the same relative path and naming convention as an icon under `editor/defaults/`. Width and height specify the game texture size. Multiple slots can reference one full PNG, and a skin can reference its own portrait.
+
+```json
+{
+  "female/alice/default/default.menu.7bf57b2b.478_63_1270_848.png": {
+    "source": "alice.png",
+    "width": 1024,
+    "height": 1024
+  },
+  "female/alice/default/default.rectangle.93ef2127.png": {
+    "source": "alice.png",
+    "width": 128,
+    "height": 64
+  }
+}
+```
+
+On first launch, the editor renders the menu crops into `editor/rendered-defaults/` and generates the inis and enabled DDS files in `icons/`. It renders shape defaults from their full portraits when opened or enabled. A source-pack entry takes precedence over an existing default PNG for the same slot.
 
 If a DDS conversion fails, the app reports it under **Conversion problems**.
 It keeps any previous DDS and omits the slot from its ini when no DDS is available.
@@ -154,8 +171,7 @@ Changing formats affects future DDS writes. The editor keeps source PNGs so BC3 
 Get the latest build from [GitHub Releases](https://github.com/Satan1c/ZZMI-IconsEditor/releases/latest).
 Package names use the version from the release tag without the `v`.
 
-- `ZZMI-IconsEditor-<version>-win-x64.zip`, `ZZMI-IconsEditor-<version>-linux-x64.zip` and `ZZMI-IconsEditor-<version>-osx-arm64.zip` contain the editor and its default portraits.
-  Extract the package and launch the editor from the resulting `ZZMI-IconsEditor/` folder. To upgrade an existing installation, copy the contents of the extracted folder into your app folder.
+For releases with split downloads, get the binary ZIP for your platform and the shared `ZZMI-IconsEditor-<version>-images.zip`. Extract both into the same parent folder so their `ZZMI-IconsEditor/` folders merge, then launch the editor from that folder. To upgrade, extract both ZIPs into the parent directory or merge the extracted contents into your existing app folder.
 
 ## Portable use
 
@@ -201,8 +217,8 @@ The licences are in `Themes/street/fonts/licenses/` (`BarlowCondensed-OFL.txt` a
 Open `ZZMI-IconsEditor.slnx` in your IDE. It contains the editor and test projects.
 Install the .NET 11 SDK pinned in `global.json`.
 
-For IDE runs, copy `editor/defaults/` from an extracted release into the repository root once.
-Builds copy those PNGs beside the development executable.
+For IDE runs, extract the shared image pack and place its `editor/sources/` beside the development executable.
+Older releases can still supply `editor/defaults/` in the same location.
 
 ```
 dotnet build ZZMI-IconsEditor.slnx
@@ -228,13 +244,13 @@ Requirements:
 
 The **Build Native AOT** GitHub Actions workflow validates language packs, runs tests on Linux and builds Windows x64 and Linux x64 on pushes to `main`, version tags, pull requests and manual dispatch.
 Build the macOS base ZIP locally with `scripts/release-macos.sh v1.0.0`.
-Add the same default portrait tree to each platform ZIP before publishing.
+Publish the three platform ZIPs as built. Package the full portraits and their slot manifest once for all platforms.
 
 ```sh
-python3 scripts/package-release.py <build.zip> <defaults-directory> <release.zip>
+python3 scripts/package-release.py <sources-directory> ZZMI-IconsEditor-<version>-images.zip
 ```
 
-Pass the directory that contains the gender folders under `editor/defaults/`.
+Pass the directory containing `slots.json` and its referenced full portrait PNGs.
 
 ## Credits
 

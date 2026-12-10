@@ -23,6 +23,8 @@ internal sealed record Slot(
     // Init-only, like the ModSwitches switch: discovery fills it after construction.
     internal IconKind Kind { get; init; }
 
+    internal string? FullSource { get; init; }
+
     internal (int Width, int Height) RenderSize => Kind switch
     {
         IconKind.Rectangle => (256, 128),
@@ -128,6 +130,7 @@ internal sealed record TransactionJournal(int Version, List<TransactionEntry> En
     RespectNullableAnnotations = true,
     RespectRequiredConstructorParameters = true,
     WriteIndented = true)]
+[JsonSerializable(typeof(Dictionary<string, PortraitSlot>))]
 [JsonSerializable(typeof(ModSwitches))]
 [JsonSerializable(typeof(SavedSwitches))]
 internal sealed partial class ModJson : JsonSerializerContext;

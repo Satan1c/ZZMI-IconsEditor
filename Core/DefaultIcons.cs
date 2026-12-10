@@ -13,13 +13,18 @@ internal static class DefaultIcons
         foreach (var path in PngFiles(files, root, 3).Order(StringComparer.Ordinal))
         {
             var relative = Path.GetRelativePath(root, path);
-            var parts = relative.Split(Path.DirectorySeparatorChar);
-            var fields = Path.GetFileNameWithoutExtension(parts[3]).Split('.');
-            if (!TryParseSlot(fields, parts[0], parts[1], parts[2], out var slot))
-                throw new ModException("defaultIconPath", "Invalid default icon path: {path}", ("path", relative));
-
-            yield return SizeFromPng(slot with { DefaultFile = relative, Gender = parts[0] }, path);
+            yield return SizeFromPng(ParsePath(relative), path);
         }
+    }
+
+    internal static Slot ParsePath(string relative)
+    {
+        var parts = relative.Split(Path.DirectorySeparatorChar);
+        if (parts.Length != 4 || !IsPng(parts[3]) ||
+            !TryParseSlot(Path.GetFileNameWithoutExtension(parts[3]).Split('.'), parts[0], parts[1], parts[2], out var slot))
+            throw new ModException("defaultIconPath", "Invalid default icon path: {path}", ("path", relative));
+
+        return slot with { DefaultFile = relative, Gender = parts[0] };
     }
 
     internal static Slot SizeFromPng(Slot slot, string path)

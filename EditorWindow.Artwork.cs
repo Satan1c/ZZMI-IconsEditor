@@ -37,27 +37,27 @@ internal sealed partial class EditorWindow
 
     public Task AddIcon(Slot item) => PickCropImage(item, agent, L("importImage"));
 
-    public Task LoadFullImage(Agent owner, Slot item, string? path, bool gameOriented) => path is null
-        ? PickCropImage(item, owner, L("loadFullImage"))
-        : Run(() => EditCrop(item, owner, path, CropSeed.FullImage, gameOriented));
+    public Task LoadFullImage(Agent owner, Slot item, string? path) => Run(() =>
+        EditCrop(item, owner, path ?? throw ModMessages.CropSourceMissing(), CropSeed.FullImage));
 
     private Task PickCropImage(Slot item, Agent? owner, string title) => RunWithFile(title,
         FileType("imageFileType", "*.png", "*.jpg", "*.jpeg", "*.webp"),
         path => EditCrop(item, owner ?? throw ModMessages.UnknownAgent(), path, CropSeed.Upload));
 
-    // Bundled defaults are read-only, so this opens the crop dialog on a copy:
-    // the agent's full portrait when one exists (upright), otherwise the bundled default for this slot
-    // (stored game-oriented, so it is normalized to upright at load). The save (via EditCrop) stores
-    // the seed as the new variant's source, making the copy re-croppable.
     public Task AdjustCopy(Slot item) => Run(async () =>
     {
         var current = RequireWorkspace();
-        var portrait = current.PreferredKindSource(item);
-        var seed = portrait ?? current.GetDefaultSource(item);
+        var owner = agent ?? throw ModMessages.UnknownAgent();
 
-        // The bundled-default fallback is the only game-oriented dialog source; a full portrait is
-        // an upright raw file.
-        await EditCrop(item, agent ?? throw ModMessages.UnknownAgent(), seed, CropSeed.Bundled, gameOrientedSource: portrait is null);
+        if (item.Kind == IconKind.Menu)
+        {
+            await EditCrop(item, owner, current.GetDefaultSource(item), CropSeed.Bundled,
+                gameOrientedSource: item.FullSource is null);
+            return;
+        }
+
+        var portrait = current.PreferredKindSource(item) ?? throw ModMessages.CropSourceMissing();
+        await EditCrop(item, owner, portrait, CropSeed.Bundled);
     });
 
     public Task ResetCharacter(Agent owner) => Restore(SlotsFor(owner).ToArray(), all: false);

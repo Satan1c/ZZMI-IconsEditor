@@ -34,7 +34,7 @@ internal sealed partial class ModWorkspace
     {
         var path = TexturePath(slot);
         var source = ActiveTexturePath(slot);
-        if (slot.Kind != IconKind.Menu && source == GetDefaultTexture(slot) && NeedsDefaultRender(slot, source))
+        if (source == GetDefaultTexture(slot) && NeedsDefaultRender(slot, source))
             return true;
 
         // Shape crops can differ from the roster dimensions, so check the actual PNG dimensions.
@@ -76,15 +76,30 @@ internal sealed partial class ModWorkspace
     private ArtworkEdit? TryRebuildTexture(
         Slot slot, bool enabled, DdsFormat format, ConcurrentBag<SlotIssue> issues)
     {
+        ArtworkEdit? edit = null;
         try
         {
-            return NeedsTexture(slot, enabled) ? RebuildTexture(slot, format) : null;
+            if (NeedsTexture(slot, enabled))
+                edit = RebuildTexture(slot, format);
+
+            if (slot is { Kind: IconKind.Menu, FullSource: not null })
+            {
+                var path = GetDefaultTexture(slot);
+                if (edit?.Updates.ContainsKey(path) != true && NeedsDefaultRender(slot, path))
+                {
+                    edit ??= LoadArtwork(slot);
+                    PrepareDefaultRender(edit, path);
+                }
+            }
         }
         catch (Exception error) when (IssueFilter.IsExpected(error))
         {
-            issues.Add(new(slot, IssueText.From(error)));
-            return null;
+            // An unavailable bundled portrait must not omit a successfully rebuilt custom DDS from the ini.
+            if (edit?.ActivePng is null)
+                issues.Add(new(slot, IssueText.From(error)));
         }
+
+        return edit;
     }
 
     private ArtworkEdit RebuildTexture(Slot slot, DdsFormat format)

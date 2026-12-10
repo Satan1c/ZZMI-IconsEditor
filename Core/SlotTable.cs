@@ -13,9 +13,16 @@ internal sealed class SlotTable
 
     internal static SlotTable Discover(ModFiles files)
     {
-        var slots = DefaultIcons.Discover(files)
+        var portraits = PortraitPack.Discover(files)
             .GroupBy(slot => slot.Key, StringComparer.OrdinalIgnoreCase)
             .Select(ResolveDefault)
+            .ToDictionary(slot => slot.Key, StringComparer.OrdinalIgnoreCase);
+
+        var slots = DefaultIcons.Discover(files)
+            .Where(slot => !portraits.ContainsKey(slot.Key))
+            .GroupBy(slot => slot.Key, StringComparer.OrdinalIgnoreCase)
+            .Select(ResolveDefault)
+            .Concat(portraits.Values)
             .OrderBy(slot => slot.Key, StringComparer.Ordinal).ToArray();
 
         if (slots.Length == 0)

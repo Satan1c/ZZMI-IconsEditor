@@ -93,7 +93,7 @@ internal sealed partial class EditorWindow
             var choices = current.GetIconChoices(selected);
             var active = choices.FirstOrDefault(choice => choice.IsActive);
             return new EditorData(owner, name, current.CharacterState(state, owner), selected.Kind, kinds, skins, selected,
-                choices, current.GetFullImage(owner), ReadImageSize(active?.ImagePath),
+                choices, current.GetFullImage(selected, owner), ReadImageSize(active?.ImagePath),
                 skins.Single(skin => skin.Slot.Key == selected.Key).ThumbPath is null);
         });
     }

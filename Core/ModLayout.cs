@@ -31,13 +31,20 @@ internal static class ModLayout
 
     internal static string[] Default(Slot slot) => [.. Defaults, slot.DefaultFile ?? $"{slot.Name}.png"];
 
-    internal static string[] RenderedDefault(Slot slot) =>
-        [EditorDirectory, "rendered-defaults", slot.DefaultFile ?? $"{slot.Name}.png"];
+    internal static string[] RenderedDefault(Slot slot)
+    {
+        var filename = slot.DefaultFile ?? $"{slot.Name}.png";
+        return slot.FullSource is null
+            ? [EditorDirectory, "rendered-defaults", filename]
+            : [EditorDirectory, "rendered-defaults", "from-sources", filename];
+    }
 
     // Kind slots keep their variants in a kind-scoped folder; the menu keeps the original pre-shape path.
     internal static string[] Variants(Slot slot) => slot.Kind == IconKind.Menu
         ? [EditorDirectory, VariantsDirectory, .. SlotFolders(slot)]
         : [EditorDirectory, VariantsDirectory, .. SlotFolders(slot), slot.Kind.Suffix()];
+
+    internal static string[] PortraitManifest => Source("slots.json");
 
     internal static string[] Source(params string[] parts) => [EditorDirectory, SourcesDirectory, .. parts];
 
@@ -45,5 +52,6 @@ internal static class ModLayout
 
     private static string[] SlotFolders(Slot slot) => [slot.Gender!, slot.AgentId, slot.SkinId];
 
-    internal static bool IsMod(string root) => Directory.Exists(Path.Combine([root, .. Defaults]));
+    internal static bool IsMod(string root) => Directory.Exists(Path.Combine([root, .. Defaults])) ||
+        File.Exists(Path.Combine([root, .. PortraitManifest]));
 }

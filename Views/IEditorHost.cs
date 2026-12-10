@@ -32,6 +32,6 @@ internal interface IEditorHost
     Task RestoreBundled(Slot slot);
     Task RecropIcon(Slot slot);
     Task AdjustCopy(Slot slot);
-    Task LoadFullImage(Agent owner, Slot slot, string? path, bool gameOriented);
+    Task LoadFullImage(Agent owner, Slot slot, string? path);
     Task ResetCharacter(Agent agent);
 }

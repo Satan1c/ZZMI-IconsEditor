@@ -37,10 +37,10 @@ internal sealed partial class EditorWindow
         using var source = await Task.Run(() => Crop.LoadUpright(path, gameOrientedSource, import: seed == CropSeed.Upload));
         using var mask = await Task.Run(() => IconMask.Load(current));
 
-        // Bundled seeds open on the slot's recorded default crop; with none (kind slots),
-        // like uploads and full images, they start with the visible content fitted in the frame.
+        // Generated defaults reopen with the same framing used to render them.
+        // Pre-cropped defaults without recorded framing start with their visible content fitted.
         var (width, height) = current.RenderSize;
-        var initial = seed == CropSeed.Bundled && current.DefaultSourceCrop is not null
+        var initial = seed == CropSeed.Bundled && (current.FullSource is not null || current.DefaultSourceCrop is not null)
             ? new CropStart(Framing.FromCrop(source, current), false)
             : CropStart.ContentFit(source, width, height);
         var session = NewCropSession(source, mask, current, initial, initial);

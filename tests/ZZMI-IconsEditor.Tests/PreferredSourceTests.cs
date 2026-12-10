@@ -4,9 +4,7 @@ using ZZMI.IconsEditor.Core;
 
 namespace ZZMI.IconsEditor.Tests;
 
-// PreferredKindSource and the GetFullImage portrait resolution behind it decide what the seed and
-// adjust paths render from: the agent's full portrait when one exists (editor/sources),
-// otherwise nothing (callers fall back to the live menu texture).
+// Shape crop copies use the agent's full portrait when it exists under editor/sources.
 public sealed class PreferredSourceTests : IDisposable
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("zzmi-source-").FullName;

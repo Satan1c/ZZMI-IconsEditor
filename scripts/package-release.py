@@ -1,56 +1,88 @@
 #!/usr/bin/env python3
-"""Add the default portraits to a platform build ZIP."""
+"""Package the shared portrait manifest and full PNGs for a release."""
 
 import argparse
-import shutil
+import json
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from zipfile import BadZipFile, ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile
 
-PACKAGE_ROOT = "ZZMI-IconsEditor/"
-DEFAULTS_ROOT = PACKAGE_ROOT + "editor/defaults/"
-
-
-def default_portraits(directory):
-    portraits = sorted(path for path in directory.rglob("*") if path.suffix.lower() == ".png")
-    if not portraits:
-        raise ValueError(f"No default portraits found in {directory}")
-    for path in portraits:
-        if len(path.relative_to(directory).parts) != 4 or not path.is_file() or path.resolve() != path:
-            raise ValueError(f"Invalid default portrait path: {path}")
-    return portraits
+SOURCES_ROOT = "ZZMI-IconsEditor/editor/sources/"
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+SLOT_PATH = re.compile(
+    r"(?:female|male|unknown)/[A-Za-z0-9][A-Za-z0-9_-]*/[A-Za-z0-9][A-Za-z0-9_-]*/"
+    r"[A-Za-z0-9][A-Za-z0-9_-]*\.(?:menu|circle|rectangle)\.[0-9A-Fa-f]{8}"
+    r"(?:\.([+-]?[0-9]+)_([+-]?[0-9]+)_([+-]?[0-9]+)_([+-]?[0-9]+))?\.(?i:png)"
+)
 
 
-def package(build, defaults, output):
-    portraits = default_portraits(defaults)
-    with TemporaryDirectory(dir=output.parent) as directory:
-        archive_path = Path(directory) / output.name
-        shutil.copyfile(build, archive_path)
+def source_paths(directory, manifest):
+    if not isinstance(manifest, dict) or not manifest:
+        raise ValueError("slots.json must contain at least one slot")
 
-        with ZipFile(archive_path, "a", compression=ZIP_DEFLATED) as archive:
-            names = archive.namelist()
-            if not names or any(not name.startswith(PACKAGE_ROOT) for name in names):
-                raise ValueError(f"The build ZIP must have a {PACKAGE_ROOT} root")
-            if any(name.casefold().startswith(DEFAULTS_ROOT.casefold()) for name in names):
-                raise ValueError("The build ZIP already contains defaults")
+    paths = set()
+    for key, entry in manifest.items():
+        match = SLOT_PATH.fullmatch(key)
+        if match is None:
+            raise ValueError(f"Invalid slot path: {key}")
+        if match[1] is not None:
+            left, top, right, bottom = map(int, match.groups())
+            if right <= left or bottom <= top or any(
+                not -(2**31) <= value < 2**31 for value in (left, top, right, bottom)
+            ):
+                raise ValueError(f"Invalid crop coordinates: {key}")
 
-            for portrait in portraits:
-                archive.write(portrait, DEFAULTS_ROOT + portrait.relative_to(defaults).as_posix())
+        width, height = entry["width"], entry["height"]
+        if (
+            type(width) is not int or type(height) is not int
+            or min(width, height) <= 0 or width * height > 64_000_000
+        ):
+            raise ValueError(f"Invalid slot dimensions: {key}")
 
+        source = entry["source"]
+        parts = source.split("/")
+        if (
+            parts[0].lower() == "custom"
+            or any(part in ("", ".", "..") or "\\" in part or ":" in part for part in parts)
+            or not source.lower().endswith(".png")
+        ):
+            raise ValueError(f"Invalid portrait path: {source}")
+
+        path = directory.joinpath(*parts)
+        if path.resolve() != path:
+            raise ValueError(f"Portrait path contains a symbolic link: {source}")
+        with path.open("rb") as image:
+            if image.read(8) != PNG_SIGNATURE:
+                raise ValueError(f"Invalid portrait PNG: {source}")
+        paths.add(source)
+    return sorted(paths)
+
+
+def package(directory, output):
+    manifest = directory / "slots.json"
+    if manifest.is_symlink():
+        raise ValueError("slots.json must be a regular file")
+    data = manifest.read_bytes()
+    sources = source_paths(directory, json.loads(data))
+    with TemporaryDirectory(dir=output.parent) as temporary:
+        archive_path = Path(temporary) / output.name
+        with ZipFile(archive_path, "w", compression=ZIP_DEFLATED) as archive:
+            archive.writestr(SOURCES_ROOT + manifest.name, data)
+            for source in sources:
+                archive.write(directory / source, SOURCES_ROOT + source)
         archive_path.replace(output)
-
-    print(f"{output}: {len(portraits)} default portraits")
+    print(f"{output}: {len(sources)} full portraits")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("build", type=Path, help="Base build ZIP")
-    parser.add_argument("defaults", type=Path, help="Directory containing the default PNG tree")
-    parser.add_argument("output", type=Path, help="Destination release ZIP")
+    parser.add_argument("sources", type=Path, help="Folder containing slots.json and the full portrait PNGs")
+    parser.add_argument("output", type=Path, help="Destination shared image ZIP")
     args = parser.parse_args()
     try:
-        package(args.build, args.defaults.resolve(), args.output)
-    except (BadZipFile, OSError, ValueError) as error:
+        package(args.sources.resolve(), args.output)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         parser.exit(1, f"{error}\n")
 
 

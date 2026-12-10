@@ -25,15 +25,7 @@ internal sealed record EditorData(
 {
     internal IconChoice? Active => Choices.FirstOrDefault(choice => choice.IsActive) ?? Choices.FirstOrDefault();
 
-    internal (string? Path, bool GameOriented) FullImage
-    {
-        get
-        {
-            var active = Active;
-            var original = active is { IsBundled: false } ? active.SourcePath : BundledFullImage;
-            return original is not null ? (original, false) : (active?.ImagePath, active is not null);
-        }
-    }
+    internal string? FullImage => Active?.SourcePath ?? BundledFullImage;
 
     internal bool CanRestoreBundled => Active is { IsBundled: false };
 

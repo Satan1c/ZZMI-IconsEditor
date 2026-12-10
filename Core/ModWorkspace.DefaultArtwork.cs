@@ -6,13 +6,17 @@ internal sealed partial class ModWorkspace
 {
     private bool NeedsDefaultRender(Slot slot, string path)
     {
-        if (slot.Kind == IconKind.Menu)
+        if (slot.Kind == IconKind.Menu && slot.FullSource is null)
             return false;
 
         var source = GetDefaultSource(slot);
         var (width, height) = slot.RenderSize;
-        return !File.Exists(source) || !File.Exists(path) ||
-            File.GetLastWriteTimeUtc(source) > File.GetLastWriteTimeUtc(path) ||
+        if (!File.Exists(source) || !File.Exists(path))
+            return true;
+
+        var renderedAt = File.GetLastWriteTimeUtc(path);
+        return File.GetLastWriteTimeUtc(source) > renderedAt ||
+            (slot.FullSource is not null && File.GetLastWriteTimeUtc(_files.PathInside(ModLayout.PortraitManifest)) > renderedAt) ||
             !PngChunks.ReadHeaderFile(path, out var renderedWidth, out var renderedHeight) ||
             (renderedWidth, renderedHeight) != (width, height);
     }
@@ -36,9 +40,17 @@ internal sealed partial class ModWorkspace
 
         var (width, height) = slot.RenderSize;
         Crop.EnsureWithinPixelLimit(width, height);
-        using var source = Crop.LoadUpright(GetDefaultSource(slot), gameOriented: true, import: true);
+        var preCropped = slot.FullSource is null;
+        using var source = Crop.LoadUpright(GetDefaultSource(slot), gameOriented: preCropped, import: true);
         using var mask = IconMask.Load(slot);
-        // The source is already framed. Scale the whole canvas, including the padding of legacy wide rectangles.
-        edit.Updates[path] = Crop.Render(source, mask, width, height, SKRect.Create(width, height), gameOrientation: true);
+        if (preCropped)
+        {
+            // Preserve the whole canvas, including the padding of legacy wide rectangles.
+            edit.Updates[path] = Crop.Render(source, mask, width, height, SKRect.Create(width, height), gameOrientation: true);
+            return;
+        }
+
+        var framing = Framing.FromCrop(source, slot).Fit(source.Width, source.Height, width, height, partial: false);
+        edit.Updates[path] = Crop.Render(source, mask, width, height, framing, gameOrientation: true);
     }
 }

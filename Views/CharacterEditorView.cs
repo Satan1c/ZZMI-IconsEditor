@@ -47,10 +47,7 @@ internal sealed class CharacterEditorView : Grid
         fullImage = Ui.CommandButton(host.L("loadFullImage"), async () =>
         {
             if (data is { } current)
-            {
-                var (path, gameOriented) = current.FullImage;
-                await host.LoadFullImage(current.Agent, current.Selected, path, gameOriented);
-            }
+                await host.LoadFullImage(current.Agent, current.Selected, current.FullImage);
         });
         editCrop = Ui.CommandButton(host.L("editCrop"), async () =>
         {
@@ -118,10 +115,6 @@ internal sealed class CharacterEditorView : Grid
         var active = value.Active;
         if (active is { IsBundled: true })
         {
-            // The bundled default has no source of its own: the same button becomes "Adjust a
-            // copy", enabled when there is something to seed from (the full portrait; the bundled
-            // fallback needs neither, but a kind slot's bundled arm is unreachable when
-            // unconfigured — Active is null there and the button stays disabled below).
             editCrop.Content = host.L("adjustArtworkCopy");
             editCrop.IsEnabled = true;
             ToolTip.SetTip(editCrop, null);

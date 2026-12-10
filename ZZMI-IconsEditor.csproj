@@ -31,6 +31,9 @@
     <AvaloniaResource Include="Themes/street/fonts/*.ttf" />
     <None Update="Themes/street/fonts/licenses/*.txt" CopyToPublishDirectory="PreserveNewest" />
     <None Update="editor/defaults/**/*.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
+    <None Update="editor/sources/slots.json;editor/sources/**/*.png"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
+    <None Update="editor/sources/custom/**/*.png" CopyToOutputDirectory="Never" />
     <PackageReference Include="BCnEncoder.Net" Version="2.3.0" />
   </ItemGroup>
 </Project>
