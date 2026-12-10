@@ -74,7 +74,7 @@ The right column shows the current texture as a large preview with its size and 
 
 Below the strip, **Restore bundled image** makes the bundled icon active for every shape.
 **Load full image** opens the selected custom icon's stored original with fresh framing so you can save another crop as a new variant.
-For bundled artwork, or when no icon is selected, it opens the character's full portrait if available. If the original or portrait is unavailable, it opens the file picker.
+For bundled artwork, it opens the character's full portrait when available. If the original or portrait is unavailable, it opens the selected icon itself. With no icon or portrait available, it opens the file picker.
 **Edit crop** re-crops the selected custom icon from its stored original.
 On a bundled icon the same button reads **Adjust a copy of ...** and opens a copy of the bundled image in the crop dialog, or of the full portrait when there is one.
 Saving makes the result the new active custom icon; the bundled file is never changed.

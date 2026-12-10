@@ -47,7 +47,10 @@ internal sealed class CharacterEditorView : Grid
         fullImage = Ui.CommandButton(host.L("loadFullImage"), async () =>
         {
             if (data is { } current)
-                await host.LoadFullImage(current.Agent, current.Selected, current.FullImage);
+            {
+                var (path, gameOriented) = current.FullImage;
+                await host.LoadFullImage(current.Agent, current.Selected, path, gameOriented);
+            }
         });
         editCrop = Ui.CommandButton(host.L("editCrop"), async () =>
         {

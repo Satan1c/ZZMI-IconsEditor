@@ -105,12 +105,14 @@ public sealed class ViewLogicTests : IDisposable
     }
 
     [Theory]
-    [InlineData("custom1", "editor/sources/custom/c1.png")]
-    [InlineData("custom2", "editor/sources/custom/c2.png")]
-    [InlineData("imported", null)]
-    [InlineData("bundled", "editor/sources/alice.png")]
-    [InlineData(null, "editor/sources/alice.png")]
-    public void Load_full_image_uses_the_original_for_the_active_choice(string? active, string? expected)
+    [InlineData("custom1", "editor/sources/alice.png", "editor/sources/custom/c1.png", false)]
+    [InlineData("custom2", "editor/sources/alice.png", "editor/sources/custom/c2.png", false)]
+    [InlineData("imported", "editor/sources/alice.png", "icons/imported.png", true)]
+    [InlineData("bundled", "editor/sources/alice.png", "editor/sources/alice.png", false)]
+    [InlineData("bundled", null, "editor/defaults/x.png", true)]
+    [InlineData(null, "editor/sources/alice.png", "editor/sources/alice.png", false)]
+    [InlineData(null, null, null, false)]
+    public void Load_full_image_uses_the_active_choice(string? active, string? portrait, string? expected, bool gameOriented)
     {
         var slot = new Slot("alice.default", "4C8624E0", "alice", "default", 256, 256, Gender: "female");
         IconChoice[] choices = active is null ? [] :
@@ -121,9 +123,9 @@ public sealed class ViewLogicTests : IDisposable
             new("imported", "Imported", false, active == "imported", "icons/imported.png")
         ];
         var data = new EditorData(new Agent("alice", "female", [new Skin("default")]), "Alice", SwitchState.On,
-            IconKind.Menu, [IconKind.Menu], [], slot, choices, "editor/sources/alice.png");
+            IconKind.Menu, [IconKind.Menu], [], slot, choices, portrait);
 
-        Assert.Equal(expected, data.FullImage);
+        Assert.Equal((expected, gameOriented), data.FullImage);
     }
 
     [Theory]

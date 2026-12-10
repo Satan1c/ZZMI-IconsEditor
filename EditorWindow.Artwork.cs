@@ -37,9 +37,9 @@ internal sealed partial class EditorWindow
 
     public Task AddIcon(Slot item) => PickCropImage(item, agent, L("importImage"));
 
-    public Task LoadFullImage(Agent owner, Slot item, string? path) => path is null
+    public Task LoadFullImage(Agent owner, Slot item, string? path, bool gameOriented) => path is null
         ? PickCropImage(item, owner, L("loadFullImage"))
-        : Run(() => EditCrop(item, owner, path, CropSeed.FullImage));
+        : Run(() => EditCrop(item, owner, path, CropSeed.FullImage, gameOriented));
 
     private Task PickCropImage(Slot item, Agent? owner, string title) => RunWithFile(title,
         FileType("imageFileType", "*.png", "*.jpg", "*.jpeg", "*.webp"),
