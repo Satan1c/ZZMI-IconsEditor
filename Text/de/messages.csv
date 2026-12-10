@@ -179,7 +179,7 @@ zipUnsupportedEntryCount,"Die ZIP-Datei verwendet eine Eintragsanzahl, die diese
 kindMenu,Menü
 kindCircle,Kreis
 kindRectangle,Rechteck
-kindCircleHint,Quadratische Textur (256 × 256 oder 128 × 128); der Bereich außerhalb des Kreises wird als transparente Pixel gespeichert
+kindCircleHint,Pixel außerhalb des Kreises werden transparent gespeichert.
 kindRectangleHint,Pixel außerhalb des schrägen Rahmens werden transparent gespeichert.
 shapeDefaultsMissing,Die integrierten Shape-Standardwerte fehlen.
 shapeDefaultsInvalid,Die Shape-Standardwerte enthalten eine ungültige Zeile.

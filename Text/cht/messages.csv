@@ -247,7 +247,7 @@ zipUnsupportedEntryCount,此 ZIP 使用本編輯器無法讀取的項目數量�
 kindMenu,選單
 kindCircle,圓形
 kindRectangle,矩形
-kindCircleHint,256 × 256 或 128 × 128 方形貼圖；圓形以外的區域會存成透明像素
+kindCircleHint,圓形以外的區域會存成透明像素。
 kindRectangleHint,斜框外的像素會以透明儲存。
 shapeDefaultsMissing,內建造型資料遺失。
 shapeDefaultsInvalid,造型資料包含無效的列。

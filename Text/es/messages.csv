@@ -179,7 +179,7 @@ zipUnsupportedEntryCount,El ZIP utiliza un número de entradas que este editor n
 kindMenu,Menú
 kindCircle,Círculo
 kindRectangle,Rectángulo
-kindCircleHint,Textura cuadrada (256 × 256 o 128 × 128); el área fuera del círculo se guarda como píxeles transparentes
+kindCircleHint,Los píxeles fuera del círculo se guardan como transparentes.
 kindRectangleHint,Los píxeles fuera del marco inclinado se guardan como transparentes.
 shapeDefaultsMissing,Faltan los valores de forma integrados.
 shapeDefaultsInvalid,La lista de formas integradas tiene una fila no válida.

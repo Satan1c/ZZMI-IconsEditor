@@ -179,7 +179,7 @@ zipUnsupportedEntryCount,Le ZIP utilise un nombre d'entrées que cet éditeur ne
 kindMenu,Menu
 kindCircle,Cercle
 kindRectangle,Rectangle
-kindCircleHint,Texture carrée (256 × 256 ou 128 × 128) ; la zone hors du cercle est enregistrée en pixels transparents
+kindCircleHint,Les pixels hors du cercle sont enregistrés avec transparence.
 kindRectangleHint,Les pixels hors du cadre incliné sont enregistrés avec transparence.
 shapeDefaultsMissing,Les formes intégrées sont manquantes.
 shapeDefaultsInvalid,Le formulaire de formes intégré contient une ligne invalide.

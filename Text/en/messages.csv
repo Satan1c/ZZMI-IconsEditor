@@ -247,7 +247,7 @@ unknownVariant,Unknown artwork variant.
 kindMenu,Menu
 kindCircle,Circle
 kindRectangle,Rectangle
-kindCircleHint,256 × 256 or 128 × 128 square texture; the area outside the circle is saved as transparent pixels
+kindCircleHint,Pixels outside the circle are saved as transparent.
 kindRectangleHint,Pixels outside the slanted frame are saved as transparent.
 shapeDefaultsMissing,The embedded shape defaults are missing.
 shapeDefaultsInvalid,The shape defaults roster has an invalid row.

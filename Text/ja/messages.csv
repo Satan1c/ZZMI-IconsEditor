@@ -247,7 +247,7 @@ zipUnsupportedEntryCount,この ZIP はこのエディタが読み取れない�
 kindMenu,メニュー
 kindCircle,円形
 kindRectangle,長方形
-kindCircleHint,256 × 256 または 128 × 128 の正方形テクスチャ；円の外側は透明なピクセルとして保存されます
+kindCircleHint,円の外側のピクセルは透明になります。
 kindRectangleHint,斜めの枠の外側は透明になります。
 shapeDefaultsMissing,内蔵のシェイプデータが見つかりません。
 shapeDefaultsInvalid,シェイプデータに不正な行があります。

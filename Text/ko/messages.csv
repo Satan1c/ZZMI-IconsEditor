@@ -247,7 +247,7 @@ zipUnsupportedEntryCount,이 ZIP은 이 편집기가 읽을 수 없는 엔트리
 kindMenu,메뉴
 kindCircle,원형
 kindRectangle,직사각형
-kindCircleHint,256 × 256 또는 128 × 128 정사각형 텍스처; 원 바깥 영역은 투명한 픽셀로 저장됩니다
+kindCircleHint,원 바깥 영역은 투명한 픽셀로 저장됩니다.
 kindRectangleHint,기울어진 프레임 바깥 영역은 투명하게 저장됩니다.
 shapeDefaultsMissing,내장 모양 데이터가 없습니다.
 shapeDefaultsInvalid,모양 데이터에 잘못된 행이 있습니다.
