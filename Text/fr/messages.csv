@@ -52,7 +52,7 @@ enablePortraits,Activer les icônes
 theme,Thème
 installLanguage,Installer un pack de langue…
 languageInstalled,Langue installée
-portraitFilesHelp,Placez les portraits par défaut dans editor/defaults à côté de l’application.
+portraitFilesHelp,Utilisez Importer un ZIP… pour installer le pack d’images partagé requis.
 importZip,Importer un ZIP…
 reviewZip,Vérifier le contenu du ZIP
 applyImport,Importer les icônes correspondantes
@@ -187,3 +187,6 @@ shapeDefaultsMissing,Les formes intégrées sont manquantes.
 shapeDefaultsInvalid,Le formulaire de formes intégré contient une ligne invalide.
 cropOtherKinds,Enregistrer aussi ce cadrage pour les autres formes
 fileTooLarge,Impossible de lire {path} : le fichier dépasse {limit}
+zipReleaseInstalled,{count} images du pack ont été installées.
+zipReleaseManifestMismatch,Le pack d’images partagé ne correspond pas à son manifeste.
+zipReleaseImageInvalid,Image du pack non valide : {path}

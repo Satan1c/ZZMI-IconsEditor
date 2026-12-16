@@ -120,7 +120,7 @@ enablePortraits,Enable icons
 theme,Theme
 installLanguage,Install language pack…
 languageInstalled,Language installed
-portraitFilesHelp,Keep the default portraits in editor/defaults beside the app.
+portraitFilesHelp,Use Import ZIP… to install the required shared images pack.
 importZip,Import ZIP…
 reviewZip,Review ZIP import
 applyImport,Import matched icons
@@ -255,3 +255,6 @@ shapeDefaultsMissing,The embedded shape defaults are missing.
 shapeDefaultsInvalid,The shape defaults roster has an invalid row.
 cropOtherKinds,Also save this framing to the other shapes
 fileTooLarge,Cannot read {path}: the file is larger than {limit}.
+zipReleaseInstalled,Installed {count} images from the release pack.
+zipReleaseManifestMismatch,The shared image pack does not match its slot manifest.
+zipReleaseImageInvalid,Invalid release pack image: {path}

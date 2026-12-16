@@ -120,7 +120,7 @@ enablePortraits,アイコンを有効にする
 theme,テーマ
 installLanguage,言語パックをインストール…
 languageInstalled,言語パックをインストールしました
-portraitFilesHelp,既定のポートレートをアプリと同じフォルダーの editor/defaults に置いてください。
+portraitFilesHelp,ZIPをインポート… から必須の共通画像パックをインストールしてください。
 importZip,ZIP をインポート…
 reviewZip,ZIP のインポート内容を確認
 applyImport,一致するアイコンをインポート
@@ -255,3 +255,6 @@ shapeDefaultsMissing,内蔵のシェイプデータが見つかりません。
 shapeDefaultsInvalid,シェイプデータに不正な行があります。
 cropOtherKinds,このフレーミングを他のシェイプにも保存する
 fileTooLarge,{path} を読み込めません: ファイルが {limit} を超えています
+zipReleaseInstalled,リリースパックから画像を{count}枚インストールしました。
+zipReleaseManifestMismatch,共通画像パックがスロットのマニフェストと一致しません。
+zipReleaseImageInvalid,リリースパックの無効な画像: {path}

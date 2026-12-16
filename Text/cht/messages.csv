@@ -120,7 +120,7 @@ enablePortraits,啟用圖示
 theme,主題
 installLanguage,安裝語言包…
 languageInstalled,已安裝語言包
-portraitFilesHelp,請將預設肖像放在應用程式旁的 editor/defaults 內。
+portraitFilesHelp,請使用「匯入 ZIP…」安裝必要的共用圖片套件。
 importZip,匯入 ZIP…
 reviewZip,確認 ZIP 匯入內容
 applyImport,匯入相符的圖示
@@ -255,3 +255,6 @@ shapeDefaultsMissing,內建造型資料遺失。
 shapeDefaultsInvalid,造型資料包含無效的列。
 cropOtherKinds,也將此取景儲存到其他形狀
 fileTooLarge,無法讀取 {path}：檔案超過 {limit}
+zipReleaseInstalled,已從發行套件安裝 {count} 張圖片。
+zipReleaseManifestMismatch,共用圖片套件與欄位清單不符。
+zipReleaseImageInvalid,發行套件中的圖片無效：{path}

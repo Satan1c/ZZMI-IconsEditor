@@ -174,10 +174,10 @@ Changing formats affects future DDS writes. The editor keeps source PNGs so BC3 
 Get the latest build from [GitHub Releases](https://github.com/Satan1c/ZZMI-IconsEditor/releases/latest).
 Package names use the version from the release tag without the `v`.
 
-For releases with split downloads, get the binary ZIP for your platform and the shared `ZZMI-IconsEditor-<version>-images.zip`. Extract both into the same parent folder so their `ZZMI-IconsEditor/` folders merge, then launch the editor from that folder. To upgrade, extract both ZIPs into the parent directory or merge the extracted contents into your existing app folder.
+For releases with split downloads, extract the binary ZIP for your platform and launch the editor. Use **Import ZIP…** to install the required `ZZMI-IconsEditor-<version>-images.zip`. You can also extract the images ZIP into the same parent folder so the two `ZZMI-IconsEditor/` folders merge.
 
-- The optional `Mindscape-M0`, `Mindscape-M3` and `Mindscape-M6` ZIPs provide different source portraits for **Load full image**. Extract one ZIP into the same parent folder as the app ZIP. Installing another level replaces the optional Mindscape portraits.
-- Extract the separate `Profile-Avatars` ZIP into the same parent folder, then use **Refresh** to make **Show square profile icons** available.
+- Install one optional `Mindscape-M0`, `Mindscape-M3` or `Mindscape-M6` ZIP with **Import ZIP…** for use with **Load full image**. Installing another level replaces the optional Mindscape portraits.
+- Install the separate `Profile-Avatars` ZIP with **Import ZIP…** to make **Show square profile icons** available. Optional packs can also be extracted into the same parent folder as the app ZIP.
 
 ## Portable use
 

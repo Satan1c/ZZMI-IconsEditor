@@ -52,7 +52,7 @@ enablePortraits,Icons aktivieren
 theme,Design
 installLanguage,Sprachpaket installieren…
 languageInstalled,Sprachpaket installiert
-portraitFilesHelp,Lege die Standardporträts unter editor/defaults neben der App ab.
+portraitFilesHelp,Installiere das erforderliche gemeinsame Bildpaket über ZIP importieren…
 importZip,ZIP importieren…
 reviewZip,ZIP-Import prüfen
 applyImport,Passende Symbole importieren
@@ -187,3 +187,6 @@ shapeDefaultsMissing,Die integrierten Shape-Standardwerte fehlen.
 shapeDefaultsInvalid,Die Shape-Standardwerte enthalten eine ungültige Zeile.
 cropOtherKinds,Diese Rahmenanpassung auch für die anderen Formen speichern
 fileTooLarge,{path} kann nicht gelesen werden: die Datei ist größer als {limit}.
+zipReleaseInstalled,{count} Bilder aus dem Release-Paket installiert.
+zipReleaseManifestMismatch,Das gemeinsame Bildpaket stimmt nicht mit seinem Slot-Manifest überein.
+zipReleaseImageInvalid,Ungültiges Bild im Release-Paket: {path}

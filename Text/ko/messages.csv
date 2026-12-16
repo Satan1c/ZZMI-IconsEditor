@@ -120,7 +120,7 @@ enablePortraits,아이콘 사용
 theme,테마
 installLanguage,언어 팩 설치…
 languageInstalled,언어 팩을 설치했습니다
-portraitFilesHelp,기본 초상화를 앱 옆의 editor/defaults에 넣으세요.
+portraitFilesHelp,ZIP 가져오기…를 사용해 필수 공용 이미지 팩을 설치하세요.
 importZip,ZIP 가져오기…
 reviewZip,ZIP 가져오기 검토
 applyImport,일치하는 아이콘 가져오기
@@ -255,3 +255,6 @@ shapeDefaultsMissing,내장 모양 데이터가 없습니다.
 shapeDefaultsInvalid,모양 데이터에 잘못된 행이 있습니다.
 cropOtherKinds,이 프레임을 다른 모양에도 저장합니다
 fileTooLarge,{path}을(를) 읽을 수 없습니다: 파일이 {limit}를 초과합니다
+zipReleaseInstalled,릴리스 팩에서 이미지 {count}개를 설치했습니다.
+zipReleaseManifestMismatch,공용 이미지 팩이 슬롯 매니페스트와 일치하지 않습니다.
+zipReleaseImageInvalid,릴리스 팩의 잘못된 이미지: {path}

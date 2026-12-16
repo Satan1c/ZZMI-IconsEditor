@@ -15,7 +15,9 @@ internal sealed partial class EditorWindow
     private const double DetailsDialogWidth = 660;
     private const double ListDialogHeight = 360;
 
-    private Task<string?> Reload() => Run(async () =>
+    private Task<string?> Reload() => Run(ReloadWorkspace);
+
+    private async Task ReloadWorkspace()
     {
         var agentId = agent?.Id;
         var key = slot?.Key;
@@ -29,7 +31,7 @@ internal sealed partial class EditorWindow
               ?? SlotsFor(agent).FirstOrDefault();
 
         ShowWorkspaceStatus();
-    });
+    }
 
     private Task<string?> Restore(IReadOnlyList<Slot> items, bool all) => Run(async () =>
     {
@@ -77,9 +79,22 @@ internal sealed partial class EditorWindow
         return result.Count == 0 ? null : result[0].TryGetLocalPath();
     }
 
-    private Task ImportZip() => RunWithFile(L("importZip"), FileType("zipFileType", "*.zip"), async path =>
+    private Task ImportZip() => RunWithFile(L("importZip"), FileType("zipFileType", "*.zip"), ImportZipFile);
+
+    private async Task ImportZipFile(string path)
     {
         SetStatus(L("processing"));
+        if (await Task.Run(() => ReleasePackImport.TryInstall(path, AppPaths.DataRoot, text)) is { } installed)
+        {
+            if (ModLayout.IsMod(AppPaths.DataRoot))
+                await ReloadWorkspace();
+
+            if (workspace?.MigrationIssues.Count is not > 0)
+                SetStatus(text.Format("zipReleaseInstalled", ("count", installed)));
+
+            return;
+        }
+
         var current = RequireWorkspace();
         var plan = await Task.Run(() => ZipIconImport.Prepare(path, current.Slots, text));
         if (await ReviewZip(plan) is not { } chosen)
@@ -95,7 +110,7 @@ internal sealed partial class EditorWindow
         SetStatus(deselected == 0
             ? text.Format("zipImported", ("count", matches.Count))
             : text.Format("zipImportedPartly", ("count", matches.Count), ("deselected", deselected)));
-    });
+    }
 
     private string SlotLabel(Slot item)
     {
