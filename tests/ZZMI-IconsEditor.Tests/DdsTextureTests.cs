@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Text.Json;
 using BCnEncoder.Decoder;
 using BCnEncoder.Encoder;
 using BCnEncoder.Shared;
@@ -67,6 +68,61 @@ public sealed class DdsTextureTests : IDisposable
 
         reopened.ActivateArtwork(_slot, ModWorkspace.Bundled);
         Assert.Equal(Bc3UnormSrgb, UInt32(File.ReadAllBytes(DdsPath()), 128));
+    }
+
+    [Fact]
+    public void Workspace_settings_preserve_legacy_preferences_and_allow_a_missing_profile_pack()
+    {
+        Assert.False(_workspace.GetShowProfileAvatars());
+        Assert.False(_workspace.HasProfileAvatars());
+        Assert.Null(_workspace.GetProfileAvatar(_workspace.Agents.First()));
+        var legacyProfile = _mod.PathOf("settings", "profile-avatars");
+        Directory.CreateDirectory(Path.GetDirectoryName(legacyProfile)!);
+        File.WriteAllText(legacyProfile, "true");
+        File.WriteAllText(_mod.PathOf("editor", "dds-format"), "bc1");
+
+        var reopened = _mod.Open();
+        Assert.True(reopened.GetShowProfileAvatars());
+        Assert.Equal(DdsFormat.Bc1, reopened.GetDdsFormat());
+        Assert.Null(reopened.GetProfileAvatar(reopened.Agents.First()));
+        reopened.SetShowProfileAvatars(false);
+
+        using var json = JsonDocument.Parse(File.ReadAllBytes(_mod.PathOf("editor", "settings.json")));
+        Assert.False(json.RootElement.GetProperty("show_profile_avatars").GetBoolean());
+        Assert.Equal("bc1", json.RootElement.GetProperty("dds_format").GetString());
+
+        reopened.SetDdsFormat(DdsFormat.Bc3);
+        reopened = _mod.Open();
+        Assert.False(reopened.GetShowProfileAvatars());
+        Assert.Equal(DdsFormat.Bc3, reopened.GetDdsFormat());
+    }
+
+    [Fact]
+    public void Profile_availability_requires_a_file_for_a_character_in_the_workspace()
+    {
+        var path = _mod.PathOf("editor", "profile-avatars", "anby.webp");
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllBytes(Path.Combine(Path.GetDirectoryName(path)!, "other-agent.webp"), [0]);
+        Assert.False(_workspace.HasProfileAvatars());
+
+        using var bitmap = new SKBitmap(2, 2);
+        using var webp = bitmap.Encode(SKEncodedImageFormat.Webp, 90);
+        File.WriteAllBytes(path, webp.ToArray());
+        Assert.True(_workspace.HasProfileAvatars());
+    }
+
+    [Fact]
+    public void Diagonal_carousel_defaults_on_for_existing_settings_and_can_be_disabled()
+    {
+        File.WriteAllText(_mod.PathOf("editor", "settings.json"), """{"dds_format":"bc1","show_profile_avatars":true}""");
+        Assert.True(_workspace.GetDiagonalCarousel());
+
+        _workspace.SetDiagonalCarousel(false);
+        var reopened = _mod.Open();
+
+        Assert.False(reopened.GetDiagonalCarousel());
+        Assert.True(reopened.GetShowProfileAvatars());
+        Assert.Equal(DdsFormat.Bc1, reopened.GetDdsFormat());
     }
 
     [Fact]

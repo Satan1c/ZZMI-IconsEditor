@@ -21,7 +21,9 @@ internal sealed class CharacterCard : Border
     private readonly TextBlock name = new() { FontWeight = FontWeight.Bold };
     private readonly TextBlock skins = new() { Classes = { "muted" }, VerticalAlignment = VerticalAlignment.Center };
     private readonly PillSwitch pill;
+    private readonly Grid layout;
     private CharacterEntry? entry;
+    private bool slanted;
 
     internal CharacterCard(IEditorHost host)
     {
@@ -30,7 +32,7 @@ internal sealed class CharacterCard : Border
         Classes.Add("card");
         Focusable = true;
         Cursor = new Cursor(StandardCursorType.Hand);
-        Child = Layout();
+        Child = layout = Layout();
 
         pill.Click += async (_, _) =>
         {
@@ -40,7 +42,7 @@ internal sealed class CharacterCard : Border
         Activation.Wire(this, Open);
     }
 
-    internal void Bind(CharacterEntry value)
+    internal void Bind(CharacterEntry value, bool slanted)
     {
         entry = value;
         name.Text = value.Name;
@@ -52,7 +54,13 @@ internal sealed class CharacterCard : Border
         ToolTip.SetTip(this, value.Name);
 
         Ui.NameCharacterSwitch(pill, host.Text, value.Name, value.State);
-        portrait.Show(host.Thumbnails, value.ThumbPath, ThumbSize);
+        if (this.slanted != slanted)
+        {
+            this.slanted = slanted;
+            UpdateCardShape();
+        }
+
+        portrait.Show(host.Thumbnails, value.ThumbPath, ThumbSize, value.GameOriented);
     }
 
     private Task Open() => entry is null ? Task.CompletedTask : host.OpenCharacter(entry.Agent);
@@ -74,5 +82,17 @@ internal sealed class CharacterCard : Border
         layout.Children.Add(nameFit);
         layout.Children.Add(footer);
         return layout;
+    }
+
+    private void UpdateCardShape()
+    {
+        var angle = PortraitCarouselPanel.EdgeAngle;
+        RenderTransform = slanted ? new SkewTransform { AngleX = angle } : null;
+
+        // Keep the artwork, label and switch upright inside the slanted card.
+        var upright = slanted ? new SkewTransform { AngleX = -angle } : null;
+        portrait.RenderTransform = upright;
+        foreach (var control in layout.Children.Skip(1))
+            control.RenderTransform = upright;
     }
 }

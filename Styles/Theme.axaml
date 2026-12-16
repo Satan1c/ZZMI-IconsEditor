@@ -25,6 +25,10 @@
 		<Setter Property="Background" Value="{DynamicResource Theme.Surface}" />
 	</Style>
 
+	<Style Selector="Window.editor-shell">
+		<Setter Property="Background" Value="{DynamicResource Theme.EditorBackground}" />
+	</Style>
+
 	<!-- Text and surfaces -->
 
 	<Style Selector="TextBlock.title, TextBlock.heading">

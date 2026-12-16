@@ -1,4 +1,6 @@
 key,text
+showProfileAvatars,顯示方形個人頭像
+diagonalCarousel,斜向輪播
 language,語言
 reloadSlots,重新整理
 ddsFormat,DDS：{format}

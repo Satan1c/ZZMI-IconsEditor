@@ -80,6 +80,8 @@ internal sealed record SavedSwitches(
     Dictionary<string, bool>? Slots = null,
     Dictionary<string, string>? DefaultVariants = null);
 
+internal sealed record WorkspaceSettings(string? DdsFormat = null, bool? ShowProfileAvatars = null, bool DiagonalCarousel = true);
+
 // Crop is set when the variant was cropped from an uploaded image whose original is kept for re-cropping.
 internal sealed record ArtworkVariant(
     string Id,
@@ -133,6 +135,7 @@ internal sealed record TransactionJournal(int Version, List<TransactionEntry> En
 [JsonSerializable(typeof(Dictionary<string, PortraitSlot>))]
 [JsonSerializable(typeof(ModSwitches))]
 [JsonSerializable(typeof(SavedSwitches))]
+[JsonSerializable(typeof(WorkspaceSettings))]
 internal sealed partial class ModJson : JsonSerializerContext;
 
 // The original editor writes the catalog and journal as compact JSON.

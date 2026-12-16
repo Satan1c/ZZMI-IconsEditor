@@ -72,6 +72,14 @@ internal sealed partial class ModWorkspace
             : _files.PathInside(ModLayout.Default(actual));
     }
 
+    internal bool HasProfileAvatars() => Agents.Any(agent => GetProfileAvatar(agent) is not null);
+
+    internal string? GetProfileAvatar(Agent agent)
+    {
+        var path = _files.PathInside(ModLayout.ProfileAvatar(agent));
+        return File.Exists(path) ? path : null;
+    }
+
     internal string? GetFullImage(Agent agent)
     {
         if (!Agents.Any(candidate => candidate.Id == agent.Id))

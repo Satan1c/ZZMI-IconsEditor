@@ -1,4 +1,6 @@
 key,text
+showProfileAvatars,Afficher les icônes de profil carrées
+diagonalCarousel,Carrousel diagonal
 language,Langue
 reloadSlots,Actualiser
 ddsFormat,DDS : {format}

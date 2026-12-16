@@ -17,4 +17,10 @@ internal sealed partial class ModWorkspace
         var path = GetDefaultSource(slot);
         return File.Exists(path) ? path : null;
     }
+
+    internal string? GetMindscapePortrait(Agent agent)
+    {
+        var path = _files.PathInside(ModLayout.MindscapePortrait(agent));
+        return File.Exists(path) ? path : null;
+    }
 }

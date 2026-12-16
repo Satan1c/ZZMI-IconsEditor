@@ -1,4 +1,6 @@
 using Avalonia;
+using Avalonia.Controls;
+using SkiaSharp;
 using Xunit;
 using ZZMI.IconsEditor.Controls;
 using ZZMI.IconsEditor.Core;
@@ -70,6 +72,74 @@ public sealed class ViewLogicTests : IDisposable
         Assert.NotEqual(first, ThumbnailKey.For(path, 64));
         Assert.NotEqual(ThumbnailKey.For(path, 64), ThumbnailKey.For(path, 128));
         Assert.Null(ThumbnailKey.For(Path.Combine(_dir, "missing.png"), 64));
+    }
+
+    [Fact]
+    public void Profile_avatar_thumbnails_keep_their_orientation()
+    {
+        var path = Path.Combine(_dir, "avatar.webp");
+        using var fixture = new SKBitmap(2, 2);
+        fixture.Erase(SKColors.Red);
+        fixture.SetPixel(0, 1, SKColors.Blue);
+        fixture.SetPixel(1, 1, SKColors.Blue);
+        using var webp = fixture.Encode(SKEncodedImageFormat.Webp, 100);
+        File.WriteAllBytes(path, webp.ToArray());
+
+        using var original = SKBitmap.Decode(webp);
+        using var avatar = SKBitmap.Decode(Crop.Upright(path, 2, gameOriented: false));
+        using var texture = SKBitmap.Decode(Crop.Upright(path, 2));
+
+        Assert.NotEqual(original.GetPixel(0, 0), original.GetPixel(0, 1));
+        Assert.Equal(original.GetPixel(0, 0), avatar.GetPixel(0, 0));
+        Assert.Equal(original.GetPixel(0, 1), texture.GetPixel(0, 0));
+        Assert.NotEqual(ThumbnailKey.For(path, 2), ThumbnailKey.For(path, 2, gameOriented: false));
+    }
+
+    [Fact]
+    public void Portrait_carousel_rows_and_scroll_follow_the_slant()
+    {
+        var panel = new PortraitCarouselPanel(176, 262, 14);
+        panel.Children.AddRange(Enumerable.Range(0, 6).Select(_ => new Border()));
+        var viewport = new Size(800, 500);
+        panel.SetViewport(viewport.Height, 0);
+        panel.Measure(viewport);
+        var bounds = new Rect(panel.DesiredSize);
+        panel.Arrange(bounds);
+
+        var top = panel.Children[0].Bounds;
+        var nextRow = panel.Children[3].Bounds;
+        Assert.Equal(276, nextRow.Y - top.Y);
+        Assert.InRange(Math.Abs(nextRow.X - top.X - 276 * PortraitCarouselPanel.EdgeLean), 0, 1);
+
+        panel.SetViewport(viewport.Height, 100);
+        panel.Arrange(bounds);
+
+        Assert.InRange(Math.Abs(panel.Children[0].Bounds.X - top.X + 100 * PortraitCarouselPanel.EdgeLean), 0, 1);
+    }
+
+    [Fact]
+    public void Looping_carousel_places_the_last_row_before_the_first_without_a_visible_jump()
+    {
+        var panel = new PortraitCarouselPanel(176, 262, 14);
+        panel.Children.AddRange(Enumerable.Range(0, 11).Select(_ => new Border()));
+        var viewport = new Size(800, 500);
+        panel.SetViewport(viewport.Height, 0);
+        panel.Measure(new Size(viewport.Width, double.PositiveInfinity));
+        var bounds = new Rect(panel.DesiredSize);
+        var period = panel.LoopPeriod;
+        Assert.Equal(1104, period);
+        Assert.Equal(3 * period, bounds.Height);
+
+        panel.SetViewport(viewport.Height, period - 38);
+        panel.Arrange(bounds);
+        var first = panel.Children[0].Bounds;
+        var last = panel.Children[^1].Bounds;
+        Assert.Equal(276, first.Y - last.Y);
+
+        panel.SetViewport(viewport.Height, 2 * period - 38);
+        panel.Arrange(bounds);
+        Assert.Equal(first.Translate(new Vector(0, period)), panel.Children[0].Bounds);
+        Assert.Equal(last.Translate(new Vector(0, period)), panel.Children[^1].Bounds);
     }
 
     [Fact]

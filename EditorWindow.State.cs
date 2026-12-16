@@ -8,11 +8,28 @@ namespace ZZMI.IconsEditor;
 // The command funnel, busy guard, refreshes and the status bar.
 internal sealed partial class EditorWindow
 {
-    private static Task<(ModWorkspace Workspace, ModSwitches Switches, DdsFormat Format)> OpenWorkspace(string root) => Task.Run(() =>
+    private Task SetProfileAvatars(bool enabled) => Run(async () =>
     {
-        var opened = ModWorkspace.Open(root);
-        return (opened, opened.GetSwitches(), opened.GetDdsFormat());
+        var current = RequireWorkspace();
+        await Task.Run(() => current.SetShowProfileAvatars(enabled));
+        showProfileAvatars = enabled;
     });
+
+    private Task SetDiagonalCarousel(bool enabled) => Run(async () =>
+    {
+        var current = RequireWorkspace();
+        await Task.Run(() => current.SetDiagonalCarousel(enabled));
+        diagonalCarouselEnabled = enabled;
+    });
+
+    private static Task<(ModWorkspace Workspace, ModSwitches Switches, DdsFormat Format,
+        bool ShowProfileAvatars, bool DiagonalCarousel, bool HasProfileAvatars)>
+        OpenWorkspace(string root) => Task.Run(() =>
+        {
+            var opened = ModWorkspace.Open(root);
+            return (opened, opened.GetSwitches(), opened.GetDdsFormat(),
+                opened.GetShowProfileAvatars(), opened.GetDiagonalCarousel(), opened.HasProfileAvatars());
+        });
 
     private async Task ApplySwitches(Func<ModSwitches> change)
     {

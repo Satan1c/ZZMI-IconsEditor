@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <Version>1.1.2</Version>
+    <Version>1.2.0</Version>
     <TargetFramework>net11.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <RootNamespace>ZZMI.IconsEditor</RootNamespace>
@@ -34,6 +34,7 @@
     <None Update="editor/sources/slots.json;editor/sources/**/*.png"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
     <None Update="editor/sources/custom/**/*.png" CopyToOutputDirectory="Never" />
+    <None Update="editor/profile-avatars/*.webp" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
     <PackageReference Include="BCnEncoder.Net" Version="2.3.0" />
   </ItemGroup>
 </Project>

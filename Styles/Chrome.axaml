@@ -2,6 +2,13 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="ZZMI.IconsEditor.ChromeStyles">
 
+	<Style Selector="Border.editor-footer">
+		<Setter Property="Background" Value="{DynamicResource Theme.Surface}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource Theme.Off}" />
+		<Setter Property="BorderThickness" Value="0,1,0,0" />
+		<Setter Property="Padding" Value="20,8" />
+	</Style>
+
 	<Style Selector="ScrollBar:vertical">
 		<Setter Property="Width" Value="10" />
 	</Style>

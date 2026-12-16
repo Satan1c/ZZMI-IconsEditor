@@ -12,12 +12,12 @@ internal sealed class ThumbnailCache
     private readonly Dictionary<ThumbnailKey, Bitmap> ready = [];
     private readonly Dictionary<ThumbnailKey, Task<Bitmap?>> loading = [];
 
-    internal Bitmap? TryGet(string path, int size) =>
-        ThumbnailKey.For(path, size) is { } key && ready.TryGetValue(key, out var bitmap) ? bitmap : null;
+    internal Bitmap? TryGet(string path, int size, bool gameOriented = true) =>
+        ThumbnailKey.For(path, size, gameOriented) is { } key && ready.TryGetValue(key, out var bitmap) ? bitmap : null;
 
-    internal Task<Bitmap?> LoadAsync(string path, int size)
+    internal Task<Bitmap?> LoadAsync(string path, int size, bool gameOriented = true)
     {
-        if (ThumbnailKey.For(path, size) is not { } key)
+        if (ThumbnailKey.For(path, size, gameOriented) is not { } key)
             return Task.FromResult<Bitmap?>(null);
 
         if (ready.TryGetValue(key, out var bitmap))
@@ -41,7 +41,7 @@ internal sealed class ThumbnailCache
     {
         try
         {
-            var png = await Task.Run(() => Crop.Upright(key.Path, key.Size));
+            var png = await Task.Run(() => Crop.Upright(key.Path, key.Size, key.GameOriented));
             using var stream = new MemoryStream(png);
             var bitmap = new Bitmap(stream);
             Store(key, bitmap);

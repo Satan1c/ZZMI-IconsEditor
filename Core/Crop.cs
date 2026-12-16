@@ -184,7 +184,7 @@ internal static class Crop
     };
 
     // Also the thumbnail loader: it never upscales and is safe to call from any thread.
-    public static byte[] Upright(string path, int maxSize)
+    public static byte[] Upright(string path, int maxSize, bool gameOriented = true)
     {
         using var input = Load(path);
         var scale = Math.Min(1, (double)maxSize / Math.Max(input.Width, input.Height));
@@ -192,7 +192,9 @@ internal static class Crop
         using var canvas = new SKCanvas(output);
         using var image = SKImage.FromBitmap(input);
 
-        canvas.Scale(1, -1, 0, output.Height / 2f);
+        if (gameOriented)
+            canvas.Scale(1, -1, 0, output.Height / 2f);
+
         canvas.DrawImage(image, new SKRect(0, 0, output.Width, output.Height), Downscale);
         return Encode(output);
     }

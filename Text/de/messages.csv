@@ -1,4 +1,6 @@
 key,text
+showProfileAvatars,Quadratische Profilsymbole anzeigen
+diagonalCarousel,Diagonales Karussell
 language,Sprache
 reloadSlots,Aktualisieren
 ddsFormat,DDS: {format}

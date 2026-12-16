@@ -2,9 +2,11 @@ using ZZMI.IconsEditor.Core;
 
 namespace ZZMI.IconsEditor.Views;
 
-internal sealed record CharacterEntry(Agent Agent, string Name, int SkinCount, SwitchState State, string? ThumbPath);
+internal sealed record CharacterEntry(
+    Agent Agent, string Name, int SkinCount, SwitchState State, string? ThumbPath, bool GameOriented);
 
-internal sealed record LibraryData(string Summary, bool CategoryOn, IReadOnlyList<CharacterEntry> Characters);
+internal sealed record LibraryData(
+    string Summary, bool CategoryOn, IReadOnlyList<CharacterEntry> Characters, bool DiagonalCarousel);
 
 internal sealed record SkinEntry(Slot Slot, string Name, bool Broken, bool Enabled, string? ThumbPath);
 

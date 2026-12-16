@@ -1,4 +1,6 @@
 key,text
+showProfileAvatars,四角いプロフィールアイコンを表示
+diagonalCarousel,斜めスクロール
 language,言語
 reloadSlots,更新
 ddsFormat,DDS：{format}

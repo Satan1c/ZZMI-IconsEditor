@@ -1,4 +1,6 @@
 key,text
+showProfileAvatars,정사각형 프로필 아이콘 표시
+diagonalCarousel,대각선 캐러셀
 language,언어
 reloadSlots,새로고침
 ddsFormat,DDS: {format}

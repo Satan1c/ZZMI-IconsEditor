@@ -20,7 +20,8 @@ internal sealed partial class EditorWindow
         var agentId = agent?.Id;
         var key = slot?.Key;
 
-        (workspace, switches, ddsFormat) = await OpenWorkspace(AppPaths.DataRoot);
+        (workspace, switches, ddsFormat, showProfileAvatars, diagonalCarouselEnabled, hasProfileAvatars) =
+            await OpenWorkspace(AppPaths.DataRoot);
         agent = workspace.Agents.FirstOrDefault(item => item.Id == agentId);
         slot = agent is null ? null
             : SlotsFor(agent).FirstOrDefault(item => item.Kind == kind && item.Key == key)

@@ -60,11 +60,15 @@ internal sealed partial class EditorWindow
         var summary = text.Format("enabledPortraits", ("count", current.Slots.Count(state.IsEnabled)));
         var entries = await Task.Run(() => current.Agents
             .Where(item => current.Slots.Any(candidate => candidate.AgentId == item.Id))
-            .Select(item => new CharacterEntry(item, names[item.Id], item.Skins.Count, current.CharacterState(state, item),
-                CardImage(current, state, item)))
+            .Select(item =>
+            {
+                var avatar = showProfileAvatars ? current.GetProfileAvatar(item) : null;
+                return new CharacterEntry(item, names[item.Id], item.Skins.Count, current.CharacterState(state, item),
+                    avatar ?? CardImage(current, state, item), GameOriented: avatar is null);
+            })
             .ToArray());
 
-        return new LibraryData(summary, ModWorkspace.CategoryState(state) == SwitchState.On, entries);
+        return new LibraryData(summary, ModWorkspace.CategoryState(state) == SwitchState.On, entries, diagonalCarouselEnabled);
     }
 
     // The first enabled menu skin, as the game shows it; otherwise the first menu one.
@@ -93,7 +97,7 @@ internal sealed partial class EditorWindow
             var choices = current.GetIconChoices(selected);
             var active = choices.FirstOrDefault(choice => choice.IsActive);
             return new EditorData(owner, name, current.CharacterState(state, owner), selected.Kind, kinds, skins, selected,
-                choices, current.GetFullImage(selected, owner), ReadImageSize(active?.ImagePath),
+                choices, current.GetMindscapePortrait(owner) ?? current.GetFullImage(selected, owner), ReadImageSize(active?.ImagePath),
                 skins.Single(skin => skin.Slot.Key == selected.Key).ThumbPath is null);
         });
     }

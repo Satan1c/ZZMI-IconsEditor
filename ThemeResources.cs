@@ -34,6 +34,9 @@ internal static class ThemeResources
         var resources = new ResourceDictionary();
         AddColors(resources, id);
         AddPalette(resources);
+        resources["Theme.EditorBackground"] = id == Appearance.StreetId
+            ? DottedBackground((IBrush)resources["Theme.Ground"]!)
+            : resources["Theme.Ground"];
         AddShape(resources, id);
         AddFonts(resources, id);
         return resources;
@@ -49,6 +52,37 @@ internal static class ThemeResources
     }
 
     private static string Pascal(string name) => char.ToUpperInvariant(name[0]) + name[1..];
+
+    private static DrawingBrush DottedBackground(IBrush ground)
+    {
+        // Match the Street panel tile in ZZMI-Hub: a soft 3-pixel dot every 9 pixels.
+        var tile = new Rect(0, 0, 9, 9);
+        var area = new RelativeRect(tile, RelativeUnit.Absolute);
+        var dot = new RadialGradientBrush
+        {
+            GradientStops =
+            {
+                new GradientStop(Color.FromArgb(31, 255, 255, 255), 0),
+                new GradientStop(Colors.Transparent, 1)
+            }
+        };
+
+        return new DrawingBrush
+        {
+            Drawing = new DrawingGroup
+            {
+                Children =
+                {
+                    new GeometryDrawing { Brush = ground, Geometry = new RectangleGeometry(tile) },
+                    new GeometryDrawing { Brush = dot, Geometry = new EllipseGeometry(new Rect(3, 3, 3, 3)) }
+                }
+            },
+            TileMode = TileMode.Tile,
+            Stretch = Stretch.None,
+            SourceRect = area,
+            DestinationRect = area
+        };
+    }
 
     // `Theme.<Name>Color` and the `Theme.<Name>` brush for each colour.
     private static void AddColors(ResourceDictionary resources, string id)

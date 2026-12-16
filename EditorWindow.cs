@@ -1,6 +1,8 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Layout;
 using Avalonia.Media;
 using ZZMI.IconsEditor.Controls;
 using ZZMI.IconsEditor.Core;
@@ -32,11 +34,15 @@ internal sealed partial class EditorWindow : Window, IEditorHost
     private Control topBar = new();
     private TextBlock status = new();
     private bool busy;
+    private bool showProfileAvatars;
+    private bool hasProfileAvatars;
+    private bool diagonalCarouselEnabled = true;
     private bool statusIsError;
     private string message = "";
 
     public EditorWindow()
     {
+        Classes.Add("editor-shell");
         Width = 1190;
         Height = 820;
         MinWidth = 820;
@@ -83,7 +89,7 @@ internal sealed partial class EditorWindow : Window, IEditorHost
     {
         Title = L("windowTitle");
         library = new LibraryView(this, library?.Query ?? "", library?.FilterIndex ?? 0);
-        editor = new CharacterEditorView(this);
+        editor = new CharacterEditorView(this) { Margin = new Thickness(0, 20, 0, 0) };
         AllowImageDrop(editor);
         topBar = BuildTopBar();
         library.Bind(null);
@@ -91,16 +97,55 @@ internal sealed partial class EditorWindow : Window, IEditorHost
         status = new TextBlock { Classes = { "muted" }, TextTrimming = TextTrimming.CharacterEllipsis };
         SetStatus(message, statusIsError);
 
-        var screens = new Grid { Children = { library, editor } };
-        var layout = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), RowSpacing = 14, Margin = new Thickness(20) };
+        topBar.Margin = new Thickness(20, 20, 20, 0);
+        var screens = new Grid { Margin = new Thickness(20, 0), Children = { library, editor } };
+        var footer = BuildFooter();
+        var layout = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), RowSpacing = 14 };
         Grid.SetRow(screens, 1);
-        Grid.SetRow(status, 2);
+        Grid.SetRow(footer, 2);
         layout.Children.Add(topBar);
         layout.Children.Add(screens);
-        layout.Children.Add(status);
+        layout.Children.Add(footer);
         layout.IsEnabled = !busy;
         Content = layout;
         ShowScreen();
+    }
+
+    private Border BuildFooter()
+    {
+        var version = new TextBlock
+        {
+            Classes = { "muted", "caption" },
+            Text = $"v{typeof(EditorWindow).Assembly.GetName().Version!.ToString(3)}",
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        var icon = new PathIcon
+        {
+            Width = 14,
+            Height = 14,
+            Foreground = new SolidColorBrush(Color.Parse("#F96854")),
+            Data = Geometry.Parse("M0 0H4V24H0Z M6 9A9 9 0 1 0 24 9A9 9 0 1 0 6 9Z")
+        };
+        var authorName = new TextBlock { Text = "Satan1c", VerticalAlignment = VerticalAlignment.Center, TextDecorations = [] };
+        var author = new HyperlinkButton
+        {
+            NavigateUri = new Uri("https://www.patreon.com/c/Satan1cL"),
+            Content = Ui.Row(icon, authorName),
+            Padding = new Thickness(4, 2),
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        AutomationProperties.SetName(author, "Satan1c");
+
+        status.VerticalAlignment = VerticalAlignment.Center;
+        Grid.SetColumn(status, 1);
+        Grid.SetColumn(author, 2);
+        var contents = new Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"),
+            ColumnSpacing = 12,
+            Children = { version, status, author }
+        };
+        return new Border { Classes = { "editor-footer" }, Child = contents };
     }
 
     // The editor replaces the library in place; the top bar only belongs to the library.

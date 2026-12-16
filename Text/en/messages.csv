@@ -1,4 +1,6 @@
 key,text
+showProfileAvatars,Show square profile icons
+diagonalCarousel,Diagonal carousel
 language,Language
 reloadSlots,Refresh
 ddsFormat,DDS: {format}

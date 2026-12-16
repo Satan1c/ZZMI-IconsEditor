@@ -11,6 +11,23 @@ public sealed class SwitchTests : IDisposable
     public void Dispose() => _mod.Dispose();
 
     [Fact]
+    public void Female_pyrois_is_enabled_by_default_and_an_explicit_male_choice_persists()
+    {
+        var workspace = _mod.Open();
+        var state = workspace.GetSwitches();
+
+        Assert.True(state.IsEnabled(_mod.SlotOf(workspace, ModFixture.PyroisFemaleSlot)));
+        Assert.False(state.IsEnabled(_mod.SlotOf(workspace, ModFixture.PyroisMaleSlot)));
+
+        workspace.SetCharacter(Male, true);
+        var reopened = _mod.Open();
+        state = reopened.GetSwitches();
+
+        Assert.True(state.IsEnabled(_mod.SlotOf(reopened, ModFixture.PyroisMaleSlot)));
+        Assert.False(state.IsEnabled(_mod.SlotOf(reopened, ModFixture.PyroisFemaleSlot)));
+    }
+
+    [Fact]
     public void Enabling_one_pyrois_character_disables_the_other()
     {
         var workspace = _mod.Open();

@@ -50,7 +50,7 @@ internal sealed partial class ModWorkspace
     {
         var state = new ModSwitches(
             CurrentSwitchSchema,
-            Agents.ToDictionary(agent => agent.Id, _ => true, StringComparer.OrdinalIgnoreCase),
+            Agents.ToDictionary(agent => agent.Id, agent => agent.Id != PyroisMale, StringComparer.OrdinalIgnoreCase),
             true,
             Slots.ToDictionary(slot => slot.Key, slot => slot.Kind == IconKind.Menu, StringComparer.OrdinalIgnoreCase));
 
@@ -129,7 +129,7 @@ internal sealed partial class ModWorkspace
 
         var maleSelected = Slots.Any(slot => slot.AgentId == PyroisMale && state.Slots[slot.Key]);
         var femaleSelected = Slots.Any(slot => slot.AgentId == PyroisFemale && state.Slots[slot.Key]);
-        DisablePyrois(state, femaleSelected && !maleSelected ? PyroisMale : PyroisFemale);
+        DisablePyrois(state, maleSelected && !femaleSelected ? PyroisFemale : PyroisMale);
     }
 
     private ModSwitches UpdateSwitches(Action<ModSwitches> change)

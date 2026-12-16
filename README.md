@@ -43,6 +43,8 @@ Plain theme with the Japanese pack.
 ### Library
 
 The first screen. Its top bar has **Import ZIP…**, **Refresh**, **Install language pack…**, **Restore all defaults** and **DDS: BC3**, with the language and theme menus on the right. **Restore all defaults** restores menu artwork and removes circle and rectangle overrides across all agents.
+
+The library shows current menu artwork in a carousel that scrolls along the slanted edges of the portraits. The carousel loops in both directions when enough agents match the search and filters. Turn off **Diagonal carousel** to show the same artwork in a straight, vertically scrolling grid. Enable **Show square profile icons** to use optional upright WebP images from `editor/profile-avatars/<character>.webp` on library cards. Cards without a profile image show the current menu artwork.
 **Conversion problems** appears when a DDS conversion fails.
 
 Below the top bar are the enabled portrait count, the search box, the filter (All agents, Multiple skins, Female, Male) and the **Enable icons** switch.
@@ -109,7 +111,7 @@ The editor reads and updates that app folder at startup. Use **Refresh** to relo
 Only one editor can update an app folder at a time.
 The app takes `editor/.lock` while reading or writing app data, and reports the folder as locked if another editor still holds it after 30 seconds.
 
-Files the app reads are size-capped: editor data files and the journal at 16 MB, the theme and DDS format preference files at 1 KB, and images (uploads, stored textures and journal backups) at 40 MB.
+Files the app reads are size-capped: editor JSON files and the journal at 16 MB, the theme and legacy preference files at 1 KB, and images (uploads, stored textures and journal backups) at 40 MB.
 A larger file is not read, and the app reports it as too large.
 
 ## Files in the app folder
@@ -128,6 +130,7 @@ The app folder contains the game files and editor data:
   The texture size comes from the PNG itself. A file under `editor/defaults/` that does not match this pattern stops the mod from opening, and the error names the file.
 - `editor/variants/`, `editor/sources/` (including uploaded image originals under `sources/custom/`) and `editor/state.json`, which store edits and preferences.
   Shape variants sit in a `circle/` or `rectangle/` folder under their skin.
+- `editor/settings.json` stores the library's layout and square icon preferences and the format for future DDS writes.
 
 To add a character or skin, no app update is needed:
 
@@ -172,6 +175,9 @@ Get the latest build from [GitHub Releases](https://github.com/Satan1c/ZZMI-Icon
 Package names use the version from the release tag without the `v`.
 
 For releases with split downloads, get the binary ZIP for your platform and the shared `ZZMI-IconsEditor-<version>-images.zip`. Extract both into the same parent folder so their `ZZMI-IconsEditor/` folders merge, then launch the editor from that folder. To upgrade, extract both ZIPs into the parent directory or merge the extracted contents into your existing app folder.
+
+- The optional `Mindscape-M0`, `Mindscape-M3` and `Mindscape-M6` ZIPs provide different source portraits for **Load full image**. Extract one ZIP into the same parent folder as the app ZIP. Installing another level replaces the optional Mindscape portraits.
+- Extract the separate `Profile-Avatars` ZIP into the same parent folder, then use **Refresh** to make **Show square profile icons** available.
 
 ## Portable use
 

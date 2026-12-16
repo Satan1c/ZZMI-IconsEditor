@@ -22,12 +22,15 @@ internal sealed class LibraryView : Grid
     private readonly PillSwitch category;
     private readonly TextBlock summary = new() { Classes = { "muted" }, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly TextBlock empty = new() { Classes = { "muted" }, TextWrapping = TextWrapping.Wrap };
-    private readonly WrapPanel cards = new()
+    private readonly WrapPanel gridCards = new()
     {
         ItemSpacing = CardSpacing,
         LineSpacing = CardSpacing,
         HorizontalAlignment = HorizontalAlignment.Center,
     };
+    private readonly PortraitCarouselPanel carousel = new(CardWidth, CardHeight, CardSpacing);
+    private readonly Border cardContainer = new() { Padding = new Thickness(0, 0, 12, 0) };
+    private readonly ScrollViewer scroll = new() { HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
     private readonly Dictionary<string, CharacterCard> cardsById = [];
     private LibraryData? data;
 
@@ -52,7 +55,8 @@ internal sealed class LibraryView : Grid
         category = new PillSwitch(host.SwitchLabels);
         category.Click += async (_, _) => await host.SetCategory(PillSwitch.TurnsOn(category.State));
 
-        XYFocus.SetNavigationModes(cards, XYFocusNavigationModes.Keyboard);
+        XYFocus.SetNavigationModes(gridCards, XYFocusNavigationModes.Keyboard);
+        XYFocus.SetNavigationModes(carousel, XYFocusNavigationModes.Keyboard);
 
         Children.Add(summary);
         Children.Add(Toolbar());
@@ -87,11 +91,8 @@ internal sealed class LibraryView : Grid
 
     private Grid Body()
     {
-        var scroll = new ScrollViewer
-        {
-            Content = new Border { Child = cards, Padding = new Thickness(0, 0, 12, 0) },
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
-        };
+        scroll.Content = cardContainer;
+        scroll.ScrollChanged += (_, _) => UpdateCarouselScroll();
         var body = new Grid();
         body.Children.Add(scroll);
         body.Children.Add(empty);
@@ -99,14 +100,44 @@ internal sealed class LibraryView : Grid
         return body;
     }
 
-    // Cards are kept per character and rebound in place, so a toggle does not reset the scroll position.
+    private void UpdateCarouselScroll()
+    {
+        if (cardContainer.Child != carousel)
+            return;
+
+        var (x, y) = scroll.Offset;
+        var period = carousel.LoopPeriod;
+        if (period > 0 && scroll.Extent.Height >= 3 * period)
+        {
+            // Use the middle cycle for scrolling. Moving by a period leaves each visible row in place.
+            var wrapped = period + y % period;
+            if (wrapped != y)
+                scroll.Offset = new Vector(x, wrapped);
+        }
+
+        carousel.SetViewport(scroll.Viewport.Height, scroll.Offset.Y);
+    }
+
+    // Reuse cards when rebinding. Only a layout change resets the scroll position.
     private void ShowCards()
     {
         var next = data?.Characters.Where(Matches).OrderBy(entry => entry.Name).ToArray() ?? [];
         empty.Text = data is null ? host.L("portraitFilesHelp") : next.Length == 0 ? host.L("noCharacters") : "";
         empty.IsVisible = empty.Text != "";
 
-        var shown = next.Select(Card).ToArray();
+        var useCarousel = data is { DiagonalCarousel: true } && data.Characters.All(entry => entry.GameOriented);
+        Panel cards = useCarousel ? carousel : gridCards;
+        if (cardContainer.Child != cards)
+        {
+            if (cardContainer.Child is Panel previous)
+                previous.Children.Clear();
+
+            cardContainer.Child = cards;
+            scroll.VerticalScrollBarVisibility = useCarousel ? ScrollBarVisibility.Hidden : ScrollBarVisibility.Auto;
+            scroll.Offset = default;
+        }
+
+        var shown = next.Select(entry => Card(entry, useCarousel)).ToArray();
         if (!shown.SequenceEqual(cards.Children))
         {
             cards.Children.Clear();
@@ -114,12 +145,12 @@ internal sealed class LibraryView : Grid
         }
     }
 
-    private CharacterCard Card(CharacterEntry entry)
+    private CharacterCard Card(CharacterEntry entry, bool useCarousel)
     {
         if (!cardsById.TryGetValue(entry.Agent.Id, out var card))
             cardsById[entry.Agent.Id] = card = new CharacterCard(host) { Width = CardWidth, Height = CardHeight };
 
-        card.Bind(entry);
+        card.Bind(entry, useCarousel);
         return card;
     }
 

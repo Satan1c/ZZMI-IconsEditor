@@ -14,6 +14,8 @@ internal sealed partial class EditorWindow
     private readonly List<Control> needsMod = [];
     private Button migration = new();
     private Button ddsFormatButton = new();
+    private CheckBox profileAvatars = new();
+    private CheckBox diagonalCarousel = new();
 
     private StackPanel BuildTopBar()
     {
@@ -32,6 +34,12 @@ internal sealed partial class EditorWindow
         needsMod.Clear();
         migration = NeedsMod(CommandButton(L("migrationDetails"), ShowMigrationIssues));
         ddsFormatButton = NeedsMod(CommandButton("", ToggleDdsFormat));
+        profileAvatars = new CheckBox { Content = L("showProfileAvatars") };
+        profileAvatars.Click += async (_, _) => await SetProfileAvatars(profileAvatars.IsChecked == true);
+        needsMod.Add(profileAvatars);
+        diagonalCarousel = new CheckBox { Content = L("diagonalCarousel") };
+        diagonalCarousel.Click += async (_, _) => await SetDiagonalCarousel(diagonalCarousel.IsChecked == true);
+        needsMod.Add(diagonalCarousel);
 
         var commands = new WrapPanel { ItemSpacing = 8, LineSpacing = 8 };
         commands.Children.Add(NeedsMod(CommandButton(L("importZip"), ImportZip)));
@@ -39,6 +47,8 @@ internal sealed partial class EditorWindow
         commands.Children.Add(CommandButton(L("installLanguage"), InstallLanguage));
         commands.Children.Add(NeedsMod(CommandButton(L("resetAllDefaults"), () => Restore(RequireWorkspace().Slots, all: true))));
         commands.Children.Add(ddsFormatButton);
+        commands.Children.Add(profileAvatars);
+        commands.Children.Add(diagonalCarousel);
         commands.Children.Add(migration);
         return commands;
     }
@@ -55,6 +65,10 @@ internal sealed partial class EditorWindow
             button.IsEnabled = workspace is not null;
 
         migration.IsVisible = workspace?.MigrationIssues.Count > 0;
+        profileAvatars.IsVisible = hasProfileAvatars;
+        profileAvatars.IsChecked = showProfileAvatars;
+        diagonalCarousel.IsVisible = !hasProfileAvatars || !showProfileAvatars;
+        diagonalCarousel.IsChecked = diagonalCarouselEnabled;
 
         var format = text.Format("ddsFormat", ("format", ddsFormat == DdsFormat.Bc1 ? "BC1" : "BC3"));
         ddsFormatButton.Content = format;
