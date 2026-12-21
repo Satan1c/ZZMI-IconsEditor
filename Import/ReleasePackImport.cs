@@ -37,9 +37,9 @@ internal static class ReleasePackImport
             throw text.Invalid("zipTooManyEntries", ("limit", ArchiveFiles.MaxEntries));
 
         EnsureSingleRoot(entries, text);
-        using var staging = new PackStaging();
-        var staged = new ModFiles(staging.Path);
         var files = new ModFiles(root);
+        using var staging = new PackStaging(files);
+        var staged = new ModFiles(staging.Path);
         var copies = StageFiles(entries, staged, files, text);
         VerifySources(copies, staged, text);
 
@@ -183,12 +183,5 @@ internal static class ReleasePackImport
         using var bitmap = SKBitmap.Decode(codec);
         if (bitmap is null)
             throw text.Invalid("zipReleaseImageInvalid", ("path", name));
-    }
-
-    private sealed class PackStaging : IDisposable
-    {
-        internal string Path { get; } = Directory.CreateTempSubdirectory("zzmi-release-pack-").FullName;
-
-        public void Dispose() => Directory.Delete(Path, recursive: true);
     }
 }
