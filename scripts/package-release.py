@@ -15,7 +15,11 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 SOURCES_ROOT = "sources/"
 AVATARS_ROOT = "profile-avatars/"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
-AVATAR_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}\.webp")
+SEGMENT = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
+RESERVED_NAMES = {"CON", "PRN", "AUX", "NUL"}
+RESERVED_NUMBERED = ("COM", "LPT")
+# The importer matches these folders case-insensitively.
+REJECTED_SOURCE_FOLDERS = ("custom", "mindscape")
 # Fixed metadata keeps the archive byte-identical between runs.
 ZIP_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
 ZIP_FILE_MODE = 0o100644 << 16
@@ -25,6 +29,24 @@ SLOT_PATH = re.compile(
     r"[A-Za-z0-9][A-Za-z0-9_-]*\.(?:menu|circle|rectangle)\.[0-9A-Fa-f]{8}"
     r"(?:\.([+-]?[0-9]+)_([+-]?[0-9]+)_([+-]?[0-9]+)_([+-]?[0-9]+))?\.(?i:png)"
 )
+
+
+def valid_segment(part):
+    """Mirror ReleasePackImport.ValidSegment so the importer never rejects a pack."""
+    if SEGMENT.fullmatch(part) is None or part.endswith("."):
+        return False
+
+    stem = part.split(".", 1)[0].upper()
+    numbered = len(stem) == 4 and stem[3] in "0123456789" and stem.startswith(RESERVED_NUMBERED)
+    return stem not in RESERVED_NAMES and not numbered
+
+
+def reject_case_duplicates(names):
+    seen = set()
+    for name in names:
+        if name.lower() in seen:
+            raise ValueError(f"Paths differ only by case: {name}")
+        seen.add(name.lower())
 
 
 def source_paths(directory, manifest):
@@ -53,9 +75,9 @@ def source_paths(directory, manifest):
         source = entry["source"]
         parts = source.split("/")
         if (
-            parts[0].lower() == "custom"
-            or any(part in ("", ".", "..") or "\\" in part or ":" in part for part in parts)
-            or not source.lower().endswith(".png")
+            (len(parts) > 1 and parts[0].lower() in REJECTED_SOURCE_FOLDERS)
+            or not all(map(valid_segment, parts))
+            or not source.endswith(".png")
         ):
             raise ValueError(f"Invalid portrait path: {source}")
 
@@ -66,6 +88,7 @@ def source_paths(directory, manifest):
             if image.read(8) != PNG_SIGNATURE:
                 raise ValueError(f"Invalid portrait PNG: {source}")
         paths.add(source)
+    reject_case_duplicates(sorted(paths))
     return sorted(paths)
 
 
@@ -75,7 +98,7 @@ def avatar_paths(directory):
         raise ValueError("The avatar folder is empty")
 
     for path in paths:
-        if AVATAR_NAME.fullmatch(path.name) is None:
+        if not valid_segment(path.name) or not path.name.endswith(".webp"):
             raise ValueError(f"Invalid avatar name: {path.name}")
         if path.is_symlink() or not path.is_file():
             raise ValueError(f"Avatar must be a regular file: {path.name}")
@@ -83,6 +106,7 @@ def avatar_paths(directory):
             header = image.read(12)
         if header[:4] != b"RIFF" or header[8:] != b"WEBP":
             raise ValueError(f"Invalid avatar WebP: {path.name}")
+    reject_case_duplicates(path.name for path in paths)
     return paths
 
 
