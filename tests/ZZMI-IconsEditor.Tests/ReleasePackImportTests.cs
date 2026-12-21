@@ -338,6 +338,50 @@ public sealed class ReleasePackImportTests : IDisposable
     }
 
     [Fact]
+    public void A_hand_placed_manifest_cannot_reach_the_custom_folder_through_a_trailing_dot()
+    {
+        InstallPortraits("alice", "bob");
+        var sources = Path.Combine(root, "editor", "sources");
+        var manifest = Path.Combine(sources, "slots.json");
+        File.WriteAllText(manifest, File.ReadAllText(manifest).Replace(
+            "\"bob.png\"", "\"custom./bob.png\""));
+        var dotted = Path.Combine(sources, "custom.", "bob.png");
+        Directory.CreateDirectory(Path.GetDirectoryName(dotted)!);
+        File.WriteAllText(dotted, "mine");
+
+        Assert.Equal(1, InstallPortraits("alice"));
+
+        Assert.Equal("mine", File.ReadAllText(dotted));
+    }
+
+    [Fact]
+    public void A_portrait_that_is_a_symbolic_link_is_not_followed_out_of_the_sources_folder()
+    {
+        // Creating links needs a privilege on Windows.
+        if (OperatingSystem.IsWindows())
+            return;
+
+        InstallPortraits("alice", "bob");
+        var outside = Directory.CreateTempSubdirectory("zzmi-outside-").FullName;
+        var target = Path.Combine(outside, "keep.png");
+        File.WriteAllText(target, "kept");
+        var link = Path.Combine(root, "editor", "sources", "bob.png");
+        File.Delete(link);
+        File.CreateSymbolicLink(link, target);
+
+        try
+        {
+            Assert.Equal(1, InstallPortraits("alice"));
+
+            Assert.Equal("kept", File.ReadAllText(target));
+        }
+        finally
+        {
+            Directory.Delete(outside, recursive: true);
+        }
+    }
+
+    [Fact]
     public void A_nul_byte_in_the_old_manifest_does_not_stop_the_new_pack_installing()
     {
         InstallPortraits("alice", "bob");

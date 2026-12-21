@@ -159,7 +159,7 @@ internal static class ReleasePackImport
             throw text.Invalid("zipReleaseManifestMismatch");
     }
 
-    private static bool ValidSegment(string part)
+    internal static bool ValidSegment(string part)
     {
         if (part.Length is 0 or > 128 || !char.IsAsciiLetterOrDigit(part[0]) || part.EndsWith('.') ||
             !part.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_'))

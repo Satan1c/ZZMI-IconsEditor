@@ -7,7 +7,7 @@ namespace ZZMI.IconsEditor.Import;
 // Finds the portraits an incoming pack supersedes, so installing a smaller set does not strand the old images.
 internal static class StalePortraits
 {
-    private const string MindscapeFolder = "mindscape/";
+    private static readonly string[] ReservedFolders = ["custom", "mindscape"];
 
     // Only files the installed manifest names are candidates: whatever else sits in editor/sources is the user's.
     internal static Dictionary<string, byte[]?> Removals(ModFiles files, IReadOnlyDictionary<string, string> copies)
@@ -36,13 +36,25 @@ internal static class StalePortraits
         return removals;
     }
 
-    private static IEnumerable<string> InstalledSources(ModFiles files) =>
-        PortraitPack.Discover(files)
+    // The reserved folders are judged on the resolved path: Windows trims a trailing dot, so "custom./x.png" lands in custom/.
+    // Segments the importer would refuse never came from it, so such a manifest was hand-placed.
+    private static IEnumerable<string> InstalledSources(ModFiles files)
+    {
+        var sources = files.PathInside(ModLayout.Source());
+        return PortraitPack.Discover(files)
             .Select(slot => slot.FullSource!)
-            .Where(source => !source.StartsWith(MindscapeFolder, StringComparison.OrdinalIgnoreCase))
+            .Where(source => source.Split('/').All(ReleasePackImport.ValidSegment))
             .Distinct(StringComparer.Ordinal)
             .Select(source => PortraitPack.SourcePath(files, source))
+            .Where(path => !IsReserved(sources, path))
             .ToList();
+    }
+
+    private static bool IsReserved(string sources, string path)
+    {
+        var first = Path.GetRelativePath(sources, path).Split(Path.DirectorySeparatorChar)[0];
+        return ReservedFolders.Contains(first, StringComparer.OrdinalIgnoreCase);
+    }
 
     // A custom icon keeps the path of the image it was cropped from; one that points at a portrait keeps it alive.
     private static HashSet<string> CustomIconSources(ModFiles files)
