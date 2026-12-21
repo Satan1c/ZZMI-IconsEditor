@@ -178,6 +178,8 @@ Package names use the version from the release tag without the `v`.
 Extract the binary ZIP for your platform and launch the editor. Use **Import ZIP…** to install one portrait pack: **Mindscape M0**, **M3**, or **M6**. Each pack contains the full portraits and slot manifest needed to generate the default icons.
 
 - Import a different Mindscape pack to change the bundled artwork. Custom icons stay available.
+- Installing a set removes the portraits that only the previous set used. Custom icons and your own files stay.
+- A temporary folder left by a crashed import is removed on the next successful import.
 - Optionally import the separate **Profile Avatars** ZIP to make **Show square profile icons** available.
 - The app tells the ZIPs apart: one with an `.ini` file goes through the mod import; one with `sources/` or `profile-avatars/` at its top level is extracted into `editor/`.
 - To install by hand, extract the ZIP into the app's `editor/` folder, then restart the editor. Version 1.2.0 cannot import 1.3.0 ZIPs, so use this for them.
