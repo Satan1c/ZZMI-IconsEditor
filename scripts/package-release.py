@@ -1,15 +1,25 @@
 #!/usr/bin/env python3
-"""Package the shared portrait manifest and full PNGs for a release."""
+"""Package a portrait set or the profile avatars as a release ZIP.
+
+Entries sit at the ZIP root (sources/... or profile-avatars/...), so the archive
+can be imported in the app or extracted straight into its editor folder.
+"""
 
 import argparse
 import json
 import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-SOURCES_ROOT = "ZZMI-IconsEditor/editor/sources/"
+SOURCES_ROOT = "sources/"
+AVATARS_ROOT = "profile-avatars/"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+AVATAR_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}\.webp")
+# Fixed metadata keeps the archive byte-identical between runs.
+ZIP_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
+ZIP_FILE_MODE = 0o100644 << 16
+ZIP_UNIX = 3
 SLOT_PATH = re.compile(
     r"(?:female|male|unknown)/[A-Za-z0-9][A-Za-z0-9_-]*/[A-Za-z0-9][A-Za-z0-9_-]*/"
     r"[A-Za-z0-9][A-Za-z0-9_-]*\.(?:menu|circle|rectangle)\.[0-9A-Fa-f]{8}"
@@ -59,29 +69,67 @@ def source_paths(directory, manifest):
     return sorted(paths)
 
 
-def package(directory, output):
+def avatar_paths(directory):
+    paths = sorted(directory.iterdir())
+    if not paths:
+        raise ValueError("The avatar folder is empty")
+
+    for path in paths:
+        if AVATAR_NAME.fullmatch(path.name) is None:
+            raise ValueError(f"Invalid avatar name: {path.name}")
+        if path.is_symlink() or not path.is_file():
+            raise ValueError(f"Avatar must be a regular file: {path.name}")
+        with path.open("rb") as image:
+            header = image.read(12)
+        if header[:4] != b"RIFF" or header[8:] != b"WEBP":
+            raise ValueError(f"Invalid avatar WebP: {path.name}")
+    return paths
+
+
+def portrait_entries(directory):
     manifest = directory / "slots.json"
     if manifest.is_symlink():
         raise ValueError("slots.json must be a regular file")
+
     data = manifest.read_bytes()
     sources = source_paths(directory, json.loads(data))
+    entries = [(SOURCES_ROOT + manifest.name, data)]
+    entries += [(SOURCES_ROOT + source, directory / source) for source in sources]
+    return entries
+
+
+def avatar_entries(directory):
+    return [(AVATARS_ROOT + path.name, path) for path in avatar_paths(directory)]
+
+
+def write_entries(archive, entries):
+    for name, content in sorted(entries, key=lambda entry: entry[0]):
+        info = ZipInfo(name, ZIP_TIMESTAMP)
+        info.compress_type = ZIP_DEFLATED
+        info.create_system = ZIP_UNIX
+        info.external_attr = ZIP_FILE_MODE
+        archive.writestr(info, content if isinstance(content, bytes) else content.read_bytes())
+
+
+def package(entries, output):
     with TemporaryDirectory(dir=output.parent) as temporary:
         archive_path = Path(temporary) / output.name
-        with ZipFile(archive_path, "w", compression=ZIP_DEFLATED) as archive:
-            archive.writestr(SOURCES_ROOT + manifest.name, data)
-            for source in sources:
-                archive.write(directory / source, SOURCES_ROOT + source)
+        with ZipFile(archive_path, "w") as archive:
+            write_entries(archive, entries)
         archive_path.replace(output)
-    print(f"{output}: {len(sources)} full portraits")
+    print(f"{output}: {len(entries)} entries")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("sources", type=Path, help="Folder containing slots.json and the full portrait PNGs")
-    parser.add_argument("output", type=Path, help="Destination shared image ZIP")
+    parser.add_argument("input", type=Path, help="Folder containing slots.json and the full portrait PNGs, or the avatar WebPs with --avatars")
+    parser.add_argument("output", type=Path, help="Destination ZIP")
+    parser.add_argument("--avatars", action="store_true", help="Package the profile-avatars folder instead of a portrait set")
     args = parser.parse_args()
     try:
-        package(args.sources.resolve(), args.output)
+        directory = args.input.resolve()
+        entries = avatar_entries(directory) if args.avatars else portrait_entries(directory)
+        package(entries, args.output)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         parser.exit(1, f"{error}\n")
 
