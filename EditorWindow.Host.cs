@@ -94,6 +94,7 @@ internal sealed partial class EditorWindow
                 .Where(item => item.AgentId == owner.Id && item.Kind == selected.Kind)
                 .Select(item => SkinPreview(current, state, item, names[item.Key], broken.Contains(item.Key)))
                 .ToArray();
+            current.EnsureDefaultIcon(selected);
             var choices = current.GetIconChoices(selected);
             var active = choices.FirstOrDefault(choice => choice.IsActive);
             return new EditorData(owner, name, current.CharacterState(state, owner), selected.Kind, kinds, skins, selected,

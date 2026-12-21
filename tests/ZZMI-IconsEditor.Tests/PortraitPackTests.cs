@@ -43,6 +43,7 @@ public sealed class PortraitPackTests : IDisposable
         {
             Assert.False(workspace.HasGameTexture(shape));
             Assert.Equal(portrait, workspace.PreferredKindSource(shape));
+            workspace.EnsureDefaultIcon(shape);
             var choice = Assert.Single(workspace.GetIconChoices(shape));
             using var bitmap = SKBitmap.Decode(choice.ImagePath);
             Assert.Equal(shape.RenderSize, (bitmap.Width, bitmap.Height));
@@ -53,6 +54,30 @@ public sealed class PortraitPackTests : IDisposable
         ModWorkspace.Open(root);
         Assert.Equal(created, File.GetLastWriteTimeUtc(menuPath));
         Assert.False(Directory.Exists(Path.Combine(root, "editor", "defaults")));
+    }
+
+    [Fact]
+    public void Reading_icon_choices_leaves_the_disk_alone_until_the_default_icon_is_ensured()
+    {
+        var folder = Path.Combine(root, "editor", "sources");
+        Directory.CreateDirectory(folder);
+        File.WriteAllBytes(Path.Combine(folder, "alice.png"), TestImages.TopWhiteBottomBlackPng(96));
+        File.WriteAllText(Path.Combine(folder, "slots.json"), """
+            {
+              "female/alice/default/default.menu.12345678.png": {"source":"alice.png","width":64,"height":64},
+              "female/alice/default/default.circle.12345679.png": {"source":"alice.png","width":32,"height":32}
+            }
+            """);
+        var workspace = ModWorkspace.Open(root);
+        var circle = workspace.Slots.Single(slot => slot.Kind == IconKind.Circle);
+
+        var before = Assert.Single(workspace.GetIconChoices(circle));
+
+        Assert.False(File.Exists(before.ImagePath));
+
+        workspace.EnsureDefaultIcon(circle);
+
+        Assert.True(File.Exists(Assert.Single(workspace.GetIconChoices(circle)).ImagePath));
     }
 
     [Fact]
@@ -67,6 +92,7 @@ public sealed class PortraitPackTests : IDisposable
         File.Delete(Path.Combine(root, "icons", "default", "female", "alice", "default", "default.dds"));
 
         var oldCircle = old.Slots.Single(slot => slot.Kind == IconKind.Circle);
+        old.EnsureDefaultIcon(oldCircle);
         var oldChoice = Assert.Single(old.GetIconChoices(oldCircle));
 
         var folder = Path.Combine(root, "editor", "sources");
@@ -92,6 +118,7 @@ public sealed class PortraitPackTests : IDisposable
         Assert.Equal(SKColors.Blue, active.GetPixel(32, 32));
 
         var newCircle = updated.Slots.Single(slot => slot.Kind == IconKind.Circle);
+        updated.EnsureDefaultIcon(newCircle);
         var newChoice = Assert.Single(updated.GetIconChoices(newCircle));
         using var bitmap = SKBitmap.Decode(newChoice.ImagePath);
         Assert.Equal(SKColors.Red, bitmap.GetPixel(32, 32));

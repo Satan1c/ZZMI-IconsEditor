@@ -31,6 +31,7 @@ public sealed class ShapeIconTests : IDisposable
         Assert.False(Directory.Exists(Path.Combine(_directory, "editor", "rendered-defaults")));
         Assert.Equal(SwitchState.On, workspace.GetCharacterState(workspace.Agents.Single()));
 
+        workspace.EnsureDefaultIcon(circle);
         var bundled = Assert.Single(workspace.GetIconChoices(circle));
         using var preview = SKBitmap.Decode(Crop.Upright(bundled.ImagePath, 512));
         Assert.Equal((512, 512), (preview.Width, preview.Height));
