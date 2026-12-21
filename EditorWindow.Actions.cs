@@ -86,10 +86,12 @@ internal sealed partial class EditorWindow
         SetStatus(L("processing"));
         if (await Task.Run(() => ReleasePackImport.TryInstall(path, AppPaths.DataRoot, text)) is { } installed)
         {
-            if (ModLayout.IsMod(AppPaths.DataRoot))
+            var reloaded = ModLayout.IsMod(AppPaths.DataRoot);
+            if (reloaded)
                 await ReloadWorkspace();
 
-            if (workspace?.MigrationIssues.Count is not > 0)
+            // A workspace that was not reloaded keeps its old issues, which say nothing about this install.
+            if (!reloaded || workspace?.MigrationIssues.Count is not > 0)
                 SetStatus(text.Format("zipReleaseInstalled", ("count", installed)));
 
             return;
