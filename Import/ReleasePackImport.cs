@@ -20,6 +20,8 @@ internal static class ReleasePackImport
 
     private readonly record struct PackEntry(string Path, int Root, ZipArchiveEntry Entry);
 
+    private readonly record struct PlannedFile(string Path, string[] Parts, bool Avatar, ZipArchiveEntry Entry);
+
     // Return null for mod ZIPs so they continue through the existing review flow.
     internal static int? TryInstall(string zipPath, string root, Localizer text, Action<IssueText>? notice = null)
     {
@@ -37,10 +39,13 @@ internal static class ReleasePackImport
             throw text.Invalid("zipTooManyEntries", ("limit", ArchiveFiles.MaxEntries));
 
         EnsureSingleRoot(entries, text);
+        var planned = PlanFiles(entries, text);
+
+        // Nothing touches the disk before this point, so a rejected pack leaves no folder behind.
         var files = new ModFiles(root) { Notice = notice };
         using var staging = new PackStaging(files);
         var staged = new ModFiles(staging.Path);
-        var copies = StageFiles(entries, staged, files, text);
+        var copies = StageFiles(planned, staged, files, text);
         VerifySources(copies, staged, text);
 
         using var access = files.Acquire();
@@ -71,21 +76,34 @@ internal static class ReleasePackImport
             throw text.Invalid("zipInvalidPath", ("path", mixed.Entry.FullName));
     }
 
-    private static Dictionary<string, string> StageFiles(PackEntry[] entries, ModFiles staged, ModFiles files, Localizer text)
+    private static PlannedFile[] PlanFiles(PackEntry[] entries, Localizer text)
     {
-        var copies = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var planned = new List<PlannedFile>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         long total = 0;
 
         foreach (var (path, _, entry) in entries)
         {
             var parts = path.Split('/');
             RequireAllowed(path, entry.FullName, parts, text);
-            var avatar = IsAvatar(path, parts);
             total += CheckedSize(path, entry, total, text);
-
-            var from = staged.PathInside([ModLayout.EditorDirectory, .. parts]);
-            if (!copies.TryAdd(files.PathInside([ModLayout.EditorDirectory, .. parts]), from))
+            if (!seen.Add(path))
                 throw text.Invalid("zipDuplicatePath", ("path", entry.FullName));
+
+            planned.Add(new(path, parts, IsAvatar(path, parts), entry));
+        }
+
+        return [.. planned];
+    }
+
+    private static Dictionary<string, string> StageFiles(PlannedFile[] planned, ModFiles staged, ModFiles files, Localizer text)
+    {
+        var copies = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var (path, parts, avatar, entry) in planned)
+        {
+            var from = staged.PathInside([ModLayout.EditorDirectory, .. parts]);
+            copies.Add(files.PathInside([ModLayout.EditorDirectory, .. parts]), from);
 
             Extract(entry, from, text);
             if (path != Manifest)

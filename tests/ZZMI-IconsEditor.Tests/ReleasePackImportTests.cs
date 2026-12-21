@@ -150,6 +150,62 @@ public sealed class ReleasePackImportTests : IDisposable
         Assert.Equal(shared, File.ReadAllBytes(full!));
     }
 
+    [Fact]
+    public void A_pack_with_an_unreadable_image_is_rejected_and_leaves_no_editor_folder()
+    {
+        Assert.Throws<InvalidDataException>(() => Install(
+            ("editor/sources/slots.json", TestImages.Text(Manifest)), ("editor/sources/alice.png", TestImages.Text("not an image"))));
+
+        AssertNothingInstalled();
+    }
+
+    [Fact]
+    public void A_rejected_pack_keeps_an_editor_folder_that_already_existed()
+    {
+        var marker = Path.Combine(root, "editor", "notes.txt");
+        Directory.CreateDirectory(Path.GetDirectoryName(marker)!);
+        File.WriteAllText(marker, "mine");
+
+        Assert.Throws<InvalidDataException>(() => Install(
+            ("editor/sources/slots.json", TestImages.Text(Manifest)), ("editor/sources/alice.png", TestImages.Text("not an image"))));
+
+        Assert.Equal("mine", File.ReadAllText(marker));
+        AssertNoStaging();
+    }
+
+    [Fact]
+    public void A_failed_cleanup_does_not_hide_the_import_error()
+    {
+        var staging = new PackStaging(new ModFiles(root));
+        using var held = new FileStream(Path.Combine(staging.Path, "held.tmp"), FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        if (!OperatingSystem.IsWindows())
+            File.SetUnixFileMode(staging.Path, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+
+        try
+        {
+            void FailImport()
+            {
+                try
+                {
+                    throw new InvalidDataException("import failed");
+                }
+                finally
+                {
+                    staging.Dispose();
+                }
+            }
+
+            var error = Assert.Throws<InvalidDataException>(FailImport);
+
+            Assert.Equal("import failed", error.Message);
+        }
+        finally
+        {
+            if (!OperatingSystem.IsWindows())
+                File.SetUnixFileMode(staging.Path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+    }
+
     private static byte[] Webp()
     {
         using var bitmap = new SKBitmap(2, 2);
@@ -165,9 +221,7 @@ public sealed class ReleasePackImportTests : IDisposable
 
     private void AssertNothingInstalled()
     {
-        Assert.False(Directory.Exists(Path.Combine(root, "editor", "sources")));
-        Assert.False(Directory.Exists(Path.Combine(root, "editor", "profile-avatars")));
-        AssertNoStaging();
+        Assert.False(Directory.Exists(Path.Combine(root, "editor")));
     }
 
     private int? Install(params (string Path, byte[] Data)[] entries)
