@@ -10,9 +10,9 @@ namespace ZZMI.IconsEditor.Views;
 internal sealed record CropKindGroup(IconKind Kind, IReadOnlyList<Slot> Slots);
 
 // One checkbox + small live preview per other kind, below the crop dialog's apply-to-all checkbox.
-// A checked kind renders the current framing through its own mask at its slot dimensions; previews
-// render only while checked and coalesce like CropSession's main loop: after a burst of input,
-// only the latest framing is drawn. The kind masks are decoded once here and disposed by CompleteAsync,
+// A checked kind renders the current framing through its own mask at its slot dimensions.
+// Previews render only while checked and coalesce like CropSession's main loop.
+// The kind masks are decoded once here and disposed by CompleteAsync,
 // so the caller must keep the source bitmap alive until then (CropSession.CompleteAsync does).
 internal sealed class KindPreviews
 {
@@ -21,12 +21,9 @@ internal sealed class KindPreviews
     private readonly SKBitmap source;
     private readonly Func<Framing> framing;
     private readonly Func<bool> partial;
-    private readonly Action<Exception> onError;
+    private readonly CoalescedRender render;
     private readonly List<Row> rows = [];
     private readonly Dictionary<IconKind, SKBitmap?> masks = [];
-    private Task renderLoop = Task.CompletedTask;
-    private bool dirty;
-    private bool closed;
 
     internal KindPreviews(
         SKBitmap source, IReadOnlyList<CropKindGroup> groups,
@@ -35,7 +32,7 @@ internal sealed class KindPreviews
         this.source = source;
         this.framing = framing;
         this.partial = partial;
-        this.onError = onError;
+        render = new CoalescedRender(RenderChecked, onError);
 
         LoadMasks(groups);
 
@@ -48,6 +45,7 @@ internal sealed class KindPreviews
                 Height = (int)Math.Round((double)PreviewWidth * height / width),
                 Stretch = Stretch.Uniform
             };
+
             var check = new CheckBox { Content = label(group.Kind.LabelKey()) };
             var row = new Row(group, check, preview);
             check.IsCheckedChanged += (_, _) =>
@@ -84,18 +82,12 @@ internal sealed class KindPreviews
     internal IReadOnlyList<CropKindGroup> CheckedGroups() =>
         [.. rows.Where(row => row.Check.IsChecked == true).Select(row => row.Group)];
 
-    public void Draw()
-    {
-        dirty = true;
-        if (renderLoop.IsCompleted && !closed)
-            renderLoop = RenderLoop();
-    }
+    public void Draw() => render.Request();
 
     // Joins the render loop, then releases every bitmap this set owns (previews and kind masks).
     public async Task CompleteAsync()
     {
-        closed = true;
-        await renderLoop;
+        await render.CompleteAsync();
         foreach (var row in rows)
         {
             row.Bitmap?.Dispose();
@@ -111,29 +103,19 @@ internal sealed class KindPreviews
             mask?.Dispose();
     }
 
-    private async Task RenderLoop()
+    private async Task RenderChecked()
     {
-        try
+        var (current, usePartial) = (framing(), partial());
+        foreach (var row in rows.Where(row => row.Check.IsChecked == true))
         {
-            while (dirty && !closed)
-            {
-                dirty = false;
-                var (current, usePartial) = (framing(), partial());
-                foreach (var row in rows.Where(row => row.Check.IsChecked == true))
-                {
-                    var slot = row.Group.Slots[0];
-                    var mask = masks[row.Group.Kind];
-                    var (width, height) = slot.RenderSize; // previews mirror the save render size
-                    var png = await Task.Run(() => RenderPreview(source, mask, width, height, current, usePartial));
-                    if (closed)
-                        return;
-                    Show(row, png);
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            onError(ex);
+            var slot = row.Group.Slots[0];
+            var mask = masks[row.Group.Kind];
+            var (width, height) = slot.RenderSize; // previews mirror the save render size
+            var png = await Task.Run(() => RenderPreview(source, mask, width, height, current, usePartial));
+            if (render.Closed)
+                return;
+
+            Show(row, png);
         }
     }
 

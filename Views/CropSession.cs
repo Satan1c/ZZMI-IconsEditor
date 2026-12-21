@@ -25,13 +25,11 @@ internal sealed class CropSession
     private readonly CropStart reset;
     private readonly Func<string, string> label;
     private readonly Action<Exception> onError;
+    private readonly CoalescedRender render;
     private readonly int previewHeight;
     private readonly (int Width, int Height) canvasSize;
     private Bitmap? bitmap;
-    private Task renderLoop = Task.CompletedTask;
     private KindPreviews? previews;
-    private bool dirty;
-    private bool closed;
 
     public CropSession(
         SKBitmap source, SKBitmap? mask, Slot slot, CropStart initial, CropStart reset, TextBlock note,
@@ -42,17 +40,19 @@ internal sealed class CropSession
         this.reset = reset;
         this.label = label;
         this.onError = onError;
+        render = new CoalescedRender(RenderPreviewPass, onError);
         Slot = slot;
         Framing = initial.Framing;
         Note = note;
+
         var (renderWidth, renderHeight) = slot.RenderSize;
         previewHeight = Math.Max(1, (int)Math.Round((double)PreviewWidth * renderHeight / renderWidth));
-
         canvasSize = (PreviewWidth + 2 * CanvasMarginX, previewHeight + 2 * CanvasMarginY);
 
         Preview = new Image { Width = canvasSize.Width, Height = canvasSize.Height, Stretch = Stretch.Fill };
         var frame = SKRect.Create(CanvasMarginX, CanvasMarginY, PreviewWidth, previewHeight);
         Surface = new Grid { Children = { Preview, new CropGuide(frame, slot, mask) } };
+
         Zoom = new Slider { Minimum = 1, Maximum = Framing.MaxZoom, Value = initial.Framing.Zoom, Width = CropSliderWidth };
         AutomationProperties.SetName(Zoom, label("cropZoom"));
         Partial = new CheckBox { Content = label("allowPartialCrop"), IsChecked = initial.Partial };
@@ -87,9 +87,7 @@ internal sealed class CropSession
     {
         var (width, height) = Slot.RenderSize;
         Framing = Framing.Fit(source.Width, source.Height, width, height, AllowPartial);
-        dirty = true;
-        if (renderLoop.IsCompleted && !closed)
-            renderLoop = RenderLoop();
+        render.Request();
         previews?.Draw();
     }
 
@@ -176,8 +174,8 @@ internal sealed class CropSession
         return previews;
     }
 
-    // Renders one extra-kind target through the given kind's mask, for the cross-kind batch on save,
-    // at the target's render size (Slot.RenderSize).
+    // Renders one extra-kind target through the given kind's mask at its render size (Slot.RenderSize),
+    // for the cross-kind batch on save.
     internal Task<byte[]> RenderKindAsync(Slot slot, SKBitmap mask)
     {
         var (framing, partial) = (Framing, AllowPartial);
@@ -193,33 +191,23 @@ internal sealed class CropSession
     // The source and mask bitmaps are disposed by the caller, so any in-flight render must finish first.
     public async Task CompleteAsync()
     {
-        closed = true;
-        await renderLoop;
+        await render.CompleteAsync();
         if (previews is { } kindPreviews)
             await kindPreviews.CompleteAsync();
         bitmap?.Dispose();
         bitmap = null;
     }
 
-    private async Task RenderLoop()
+    private async Task RenderPreviewPass()
     {
-        try
-        {
-            while (dirty && !closed)
-            {
-                dirty = false;
-                var (framing, partial) = (Framing, AllowPartial);
-                // No flip here: the session source is upright (game-oriented sources are normalized at load),
-                // so the preview shows it as stored and pan stays in source space.
-                var png = await Task.Run(() => CropPreview.Render(source, mask, (PreviewWidth, previewHeight), canvasSize, framing, partial));
-                if (!closed)
-                    Show(png);
-            }
-        }
-        catch (Exception ex)
-        {
-            onError(ex);
-        }
+        var (framing, partial) = (Framing, AllowPartial);
+
+        // No flip here: the session source is upright (game-oriented sources are normalized at load),
+        // so the preview shows it as stored and pan stays in source space.
+        var frame = (PreviewWidth, previewHeight);
+        var png = await Task.Run(() => CropPreview.Render(source, mask, frame, canvasSize, framing, partial));
+        if (!render.Closed)
+            Show(png);
     }
 
     private void Show(byte[] png)
