@@ -10,6 +10,9 @@ internal sealed class PackStaging : IDisposable
     private const string OwnerFile = ".owner";
     private const int GuidDigits = 32;
 
+    // Another process can sweep between creating the folder and creating .owner, so a folder without one gets time to finish.
+    private static readonly TimeSpan OwnerlessGrace = TimeSpan.FromMinutes(10);
+
     private readonly string _editor;
     private readonly bool _createdEditor;
     private readonly FileStream _owner;
@@ -35,7 +38,8 @@ internal sealed class PackStaging : IDisposable
     }
 
     // Removes staging folders that a crashed import left behind; each can hold a whole pack.
-    // The caller holds the app lock; a folder whose owner handle is still held belongs to a running import and stays.
+    // The caller holds the app lock; a folder whose owner handle is still held belongs to a running import and stays,
+    // as does one without an owner file that is still within the grace period.
     internal static void Sweep(ModFiles files)
     {
         var editor = files.PathInside(ModLayout.EditorDirectory);
@@ -66,7 +70,7 @@ internal sealed class PackStaging : IDisposable
     {
         var owner = OwnerPath(folder);
         if (!File.Exists(owner))
-            return false;
+            return IsWithinGrace(folder);
 
         try
         {
@@ -78,6 +82,10 @@ internal sealed class PackStaging : IDisposable
             return true;
         }
     }
+
+    // A future or coarse timestamp makes the age negative or too small, which keeps the folder.
+    private static bool IsWithinGrace(string folder) =>
+        DateTime.UtcNow - Directory.GetLastWriteTimeUtc(folder) <= OwnerlessGrace;
 
     private static string OwnerPath(string folder) => System.IO.Path.Combine(folder, OwnerFile);
 

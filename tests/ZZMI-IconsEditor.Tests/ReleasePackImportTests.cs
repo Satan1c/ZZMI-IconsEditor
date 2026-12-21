@@ -241,6 +241,27 @@ public sealed class ReleasePackImportTests : IDisposable
     }
 
     [Fact]
+    public void A_fresh_staging_folder_without_an_owner_file_is_kept()
+    {
+        var fresh = Directory.CreateDirectory(Path.Combine(root, "editor", ".import-" + Guid.NewGuid().ToString("N"))).FullName;
+
+        InstallAlice();
+
+        Assert.True(Directory.Exists(fresh));
+    }
+
+    [Fact]
+    public void A_staging_folder_with_an_unheld_owner_file_is_removed_at_once()
+    {
+        var fresh = Directory.CreateDirectory(Path.Combine(root, "editor", ".import-" + Guid.NewGuid().ToString("N"))).FullName;
+        File.WriteAllText(Path.Combine(fresh, ".owner"), "");
+
+        InstallAlice();
+
+        Assert.False(Directory.Exists(fresh));
+    }
+
+    [Fact]
     public void A_staging_folder_that_cannot_be_removed_does_not_fail_the_import()
     {
         var stale = StaleStaging(("", "locked.bin"));
@@ -421,7 +442,7 @@ public sealed class ReleasePackImportTests : IDisposable
     private int? InstallAlice() => Install(
         ("editor/sources/slots.json", TestImages.Text(Manifest)), ("editor/sources/alice.png", TestImages.SolidPng(32, SKColors.Red)));
 
-    // A folder shaped like a crashed import's: the exact name, no owner handle, some content.
+    // A folder shaped like a crashed import's: the exact name, no owner handle, some content, and old enough to be abandoned.
     private string StaleStaging(params (string Folder, string File)[] files)
     {
         var stale = Directory.CreateDirectory(Path.Combine(root, "editor", ".import-" + Guid.NewGuid().ToString("N"))).FullName;
@@ -431,6 +452,7 @@ public sealed class ReleasePackImportTests : IDisposable
             File.WriteAllText(Path.Combine(directory, name), "left over");
         }
 
+        Directory.SetLastWriteTimeUtc(stale, DateTime.UtcNow.AddHours(-1));
         return stale;
     }
 
