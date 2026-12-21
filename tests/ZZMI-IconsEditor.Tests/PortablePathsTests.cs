@@ -1,6 +1,6 @@
+using Xunit;
 using ZZMI.IconsEditor.Core;
 using ZZMI.IconsEditor.Localization;
-using Xunit;
 
 namespace ZZMI.IconsEditor.Tests;
 
