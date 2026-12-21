@@ -337,6 +337,34 @@ public sealed class ReleasePackImportTests : IDisposable
         Assert.Single(ModWorkspace.Open(root).Slots);
     }
 
+    [Fact]
+    public void A_nul_byte_in_the_old_manifest_does_not_stop_the_new_pack_installing()
+    {
+        InstallPortraits("alice", "bob");
+        var manifest = Path.Combine(root, "editor", "sources", "slots.json");
+        File.WriteAllText(manifest, File.ReadAllText(manifest).Replace("bob.png", "bob\\u0000.png"));
+
+        Assert.Equal(1, InstallPortraits("alice"));
+
+        Assert.True(File.Exists(Path.Combine(root, "editor", "sources", "bob.png")));
+    }
+
+    [Fact]
+    public void A_nul_byte_in_a_catalog_source_does_not_stop_the_new_pack_installing()
+    {
+        InstallPortraits("alice", "bob");
+        var catalog = Path.Combine(root, "editor", "variants", "female", "alice", "default", "catalog.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(catalog)!);
+        File.WriteAllText(catalog, """
+            {"active":"mine","variants":[{"id":"mine","name":"Mine",
+            "crop":{"source":"editor/sources/bob\u0000.png","zoom":1,"x":0,"y":0,"partial":false}}]}
+            """);
+
+        Assert.Equal(1, InstallPortraits("alice"));
+
+        Assert.True(File.Exists(Path.Combine(root, "editor", "sources", "bob.png")));
+    }
+
     private int? InstallPortraits(params string[] names)
     {
         var slots = names.Select((name, index) =>

@@ -25,7 +25,7 @@ internal static class StalePortraits
                     removals.Add(path, null);
             }
         }
-        catch (Exception failure) when (failure is ModException or JsonException or IOException or UnauthorizedAccessException)
+        catch (Exception failure) when (failure is ModException or JsonException or IOException or UnauthorizedAccessException or ArgumentException)
         {
             // Not knowing what the old pack or the custom icons use means nothing can be proven stale,
             // and the new pack must still install; the old images simply stay.
