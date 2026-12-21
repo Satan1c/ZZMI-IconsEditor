@@ -70,6 +70,7 @@ internal sealed class LibraryView : Grid
     internal void Bind(LibraryData? value)
     {
         data = value;
+        ForgetRemovedCards();
         category.IsEnabled = value is not null;
         category.State = value?.CategoryOn == true ? SwitchState.On : SwitchState.Off;
         summary.Text = value?.Summary ?? "";
@@ -148,6 +149,13 @@ internal sealed class LibraryView : Grid
             cards.Children.Clear();
             cards.Children.AddRange(shown);
         }
+    }
+
+    private void ForgetRemovedCards()
+    {
+        var present = data?.Characters.Select(entry => entry.Agent.Id).ToHashSet(StringComparer.Ordinal) ?? [];
+        foreach (var id in cardsById.Keys.Where(id => !present.Contains(id)).ToArray())
+            cardsById.Remove(id);
     }
 
     private CharacterCard Card(CharacterEntry entry, bool useCarousel)
