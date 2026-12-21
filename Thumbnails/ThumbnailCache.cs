@@ -61,7 +61,7 @@ internal sealed class ThumbnailCache
     private void Store(ThumbnailKey key, Bitmap bitmap)
     {
         if (ready.Count >= Capacity)
-            ready.Clear();
+            ready.Remove(ready.Keys.First());
 
         ready[key] = bitmap;
     }
