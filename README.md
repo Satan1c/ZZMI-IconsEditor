@@ -76,7 +76,7 @@ The right column shows the current texture as a large preview with its size and 
 
 Below the strip, **Restore bundled image** makes the bundled icon active for every shape.
 **Load full image** opens the selected custom icon's stored original with fresh framing so you can save another crop as a new variant.
-When the selected icon has no stored original, it opens the character's full portrait if available. Use **+** to choose an original if neither source is available.
+When the selected icon has no stored original, it opens the character's full portrait from the installed pack if available. Use **+** to choose an original if neither source is available.
 **Edit crop** re-crops the selected custom icon from its stored original.
 On bundled artwork, **Adjust a copy** opens the bundled menu image or uses the full character portrait for circle and rectangle crops.
 Saving makes the result the new active custom icon; the bundled file is never changed.
@@ -174,10 +174,13 @@ Changing formats affects future DDS writes. The editor keeps source PNGs so BC3 
 Get the latest build from [GitHub Releases](https://github.com/Satan1c/ZZMI-IconsEditor/releases/latest).
 Package names use the version from the release tag without the `v`.
 
-For releases with split downloads, extract the binary ZIP for your platform and launch the editor. Use **Import ZIP…** to install the required `ZZMI-IconsEditor-<version>-images.zip`. You can also extract the images ZIP into the same parent folder so the two `ZZMI-IconsEditor/` folders merge.
+Extract the binary ZIP for your platform and launch the editor. Use **Import ZIP…** to install one portrait pack: **Mindscape M0**, **M3**, or **M6**. Each pack contains the full portraits and slot manifest needed to generate the default icons.
 
-- Install one optional `Mindscape-M0`, `Mindscape-M3` or `Mindscape-M6` ZIP with **Import ZIP…** for use with **Load full image**. Installing another level replaces the optional Mindscape portraits.
-- Install the separate `Profile-Avatars` ZIP with **Import ZIP…** to make **Show square profile icons** available. Optional packs can also be extracted into the same parent folder as the app ZIP.
+- Import a different Mindscape pack to change the bundled artwork. Custom icons stay available.
+- Optionally import the separate **Profile Avatars** ZIP to make **Show square profile icons** available.
+- The app tells the ZIPs apart: one with an `.ini` file goes through the mod import; one with `sources/` or `profile-avatars/` at its top level is extracted into `editor/`.
+- To install by hand, extract the ZIP into the app's `editor/` folder, then restart the editor. Version 1.2.0 cannot import 1.3.0 ZIPs, so use this for them.
+- The 1.3.0 importer also accepts the older 1.2.0 layout, with a `ZZMI-IconsEditor/editor/` folder at the top of the ZIP.
 
 ## Portable use
 
@@ -253,10 +256,12 @@ Build the macOS base ZIP locally with `scripts/release-macos.sh v1.0.0`.
 Publish the three platform ZIPs as built. Package the full portraits and their slot manifest once for all platforms.
 
 ```sh
-python3 scripts/package-release.py <sources-directory> ZZMI-IconsEditor-<version>-images.zip
+python3 scripts/package-release.py <sources-directory> <out.zip>
+python3 scripts/package-release.py --avatars <profile-avatars-directory> <out.zip>
 ```
 
-Pass the directory containing `slots.json` and its referenced full portrait PNGs.
+Pass the directory containing `slots.json` and its referenced full portrait PNGs. With `--avatars`, pass the folder of profile avatar WebPs instead.
+The ZIP has `sources/` or `profile-avatars/` at its top level, and the script keeps it byte-identical between runs.
 
 ## Credits
 
