@@ -133,8 +133,8 @@ internal sealed partial class ModFiles
         DeleteBackups(entries);
     }
 
-    // Entries hold absolute paths, so a moved app folder is recovered by re-rooting them from the folder
-    // that wrote the journal; the re-rooted paths still go through PathInside before any write.
+    // Entries hold absolute paths, so a moved app folder is recovered by re-rooting them from the folder that wrote the journal;
+    // the re-rooted paths still go through PathInside before any write.
     private List<TransactionEntry> Rebase(TransactionJournal journal)
     {
         var written = journal.Root is null ? InferWrittenRoot(journal.Entries) : Path.TrimEndingDirectorySeparator(journal.Root);

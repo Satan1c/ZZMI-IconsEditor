@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Package a portrait set or the profile avatars as a release ZIP.
 
-Entries sit at the ZIP root (sources/... or profile-avatars/...), so the archive
-can be imported in the app or extracted straight into its editor folder.
+Entries sit at the ZIP root (sources/... or profile-avatars/...).
+That lets the archive be imported in the app or extracted straight into its editor folder.
 """
 
 import argparse
