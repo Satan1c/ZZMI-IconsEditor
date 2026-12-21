@@ -214,6 +214,35 @@ public sealed class ModFilesTests : IDisposable
     }
 
     [Fact]
+    public void A_failed_journal_move_puts_the_work_folder_back_and_the_next_attempt_succeeds()
+    {
+        var files = new ModFiles(_mod.Root);
+        var backup = files.PathInside("editor", ".transaction-work", "backup-0");
+        Directory.CreateDirectory(Path.GetDirectoryName(backup)!);
+        File.WriteAllText(backup, "old");
+        var existing = files.PathInside("notes.txt");
+        WriteJournal(files, new[] { (existing, (string?)backup), (existing, (string?)files.PathInside("editor", ".transaction-work", "backup-1")) });
+        var blocked = new ModFiles(_mod.Root)
+        {
+            BeforeJournalMove = folder => File.WriteAllText(Path.Combine(folder, ".transaction.json"), "in the way")
+        };
+
+        Assert.Throws<IOException>(() => blocked.Acquire());
+
+        Assert.True(File.Exists(files.PathInside("editor", ".transaction.json")));
+        Assert.Equal("old", File.ReadAllText(backup));
+        Assert.Equal("in the way", File.ReadAllText(Path.Combine(Assert.Single(QuarantineFolders(files)), ".transaction.json")));
+
+        files.Acquire().Dispose();
+
+        Assert.False(File.Exists(files.PathInside("editor", ".transaction.json")));
+        Assert.False(Directory.Exists(files.PathInside("editor", ".transaction-work")));
+        Assert.Equal(2, QuarantineFolders(files).Length);
+        var kept = Assert.Single(Directory.GetFiles(files.PathInside("editor"), "backup-0", SearchOption.AllDirectories));
+        Assert.Equal("old", File.ReadAllText(kept));
+    }
+
+    [Fact]
     public void A_journal_of_another_version_is_kept_and_refused()
     {
         var files = new ModFiles(_mod.Root);

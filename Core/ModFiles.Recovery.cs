@@ -10,6 +10,9 @@ internal sealed partial class ModFiles
     // Told once per quarantined journal, so the user learns where the records went; null in tests that do not care.
     internal Action<IssueText>? Notice { get; init; }
 
+    // Runs after the work folder moved and before the journal does; the init seam lets tests fail the second move.
+    internal Action<string>? BeforeJournalMove { get; init; }
+
     // A journal that no retry can ever apply; transient IO errors are not this and keep the journal in place.
     private sealed class UnrecoverableJournalException(string reason, Exception? inner = null) : Exception(reason, inner);
 
@@ -67,15 +70,48 @@ internal sealed partial class ModFiles
     {
         var folder = QuarantineFolder();
         Directory.CreateDirectory(folder);
-        if (Directory.Exists(_work))
-            Directory.Move(_work, Path.Combine(folder, Path.GetFileName(_work)));
-
-        File.Move(_journal, Path.Combine(folder, Path.GetFileName(_journal)));
+        MoveRecords(folder);
 
         Trace.TraceWarning($"Moved an unrecoverable transaction journal to {folder}: {failure.Message}");
         Notice?.Invoke(new IssueText("journalQuarantined",
             "An interrupted save could not be undone safely. Its records were moved to {folder}, and saving works again.",
             [("folder", folder)]));
+    }
+
+    // The backups are useless apart from their journal, so a failed second move puts the first back;
+    // the folder created for them stays, as nothing is deleted, and the next attempt picks a fresh one.
+    private void MoveRecords(string folder)
+    {
+        var work = Path.Combine(folder, Path.GetFileName(_work));
+        var movedWork = Directory.Exists(_work);
+        if (movedWork)
+            Directory.Move(_work, work);
+
+        try
+        {
+            BeforeJournalMove?.Invoke(folder);
+            File.Move(_journal, Path.Combine(folder, Path.GetFileName(_journal)));
+        }
+        catch
+        {
+            if (movedWork)
+                TryMoveBack(work);
+
+            throw;
+        }
+    }
+
+    // The original error is the one worth reporting; a failed undo only leaves the backups where the next attempt finds them.
+    private void TryMoveBack(string work)
+    {
+        try
+        {
+            Directory.Move(work, _work);
+        }
+        catch (Exception failure) when (failure is IOException or UnauthorizedAccessException)
+        {
+            Trace.TraceWarning($"Could not move the transaction backups back from {work}: {failure.Message}");
+        }
     }
 
     private string QuarantineFolder()
