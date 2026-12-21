@@ -20,6 +20,7 @@ internal sealed partial class ModWorkspace
         {
             // An unreadable bundled source must not hide the custom artwork choices.
         }
+
         _files.Write(edit.Updates);
 
         var bundled = new IconChoice(Bundled, null, true, active == Bundled, path);

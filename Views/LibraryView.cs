@@ -78,7 +78,12 @@ internal sealed class LibraryView : Grid
 
     private Grid Toolbar()
     {
-        var toggle = Ui.Row(new TextBlock { Text = host.L("enablePortraits"), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center }, category);
+        var toggleLabel = new TextBlock
+        {
+            Text = host.L("enablePortraits"),
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
+        };
+        var toggle = Ui.Row(toggleLabel, category);
         var bar = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = 12 };
         SetColumn(filter, 1);
         SetColumn(toggle, 2);

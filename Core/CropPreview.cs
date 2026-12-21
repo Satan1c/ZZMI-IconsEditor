@@ -6,13 +6,15 @@ internal static class CropPreview
 {
     private const byte DimmedAlpha = 102;
 
-    // The whole source is drawn dimmed on a canvas larger than the frame, then the part inside the frame again at full strength.
+    // The whole source is drawn dimmed on a canvas larger than the frame,
+    // then the part inside the frame again at full strength.
     // The icon mask only cuts the full-strength part, so the area the game would drop stays dimmed too.
     // A null mask draws the entire frame at the source's original opacity.
-    // The session source is always upright (game-oriented stored PNGs are normalized at load), so the
-    // preview draws it unflipped: pan operates in source space, and only the save render flips once.
+    // The session source is always upright (game-oriented stored PNGs are normalized at load),
+    // so the preview draws it unflipped: pan operates in source space, and only the save render flips once.
     public static byte[] Render(
-        SKBitmap source, SKBitmap? mask, (int Width, int Height) frame, (int Width, int Height) canvasSize, Framing framing, bool partial)
+        SKBitmap source, SKBitmap? mask, (int Width, int Height) frame, (int Width, int Height) canvasSize,
+        Framing framing, bool partial)
     {
         using var output = new SKBitmap(canvasSize.Width, canvasSize.Height, SKColorType.Rgba8888, SKAlphaType.Premul);
         using var canvas = new SKCanvas(output);
@@ -21,7 +23,8 @@ internal static class CropPreview
         using var sourceImage = SKImage.FromBitmap(source);
         canvas.Clear(SKColors.Transparent);
 
-        var frameRect = SKRect.Create((canvasSize.Width - frame.Width) / 2f, (canvasSize.Height - frame.Height) / 2f, frame.Width, frame.Height);
+        var frameRect = SKRect.Create(
+            (canvasSize.Width - frame.Width) / 2f, (canvasSize.Height - frame.Height) / 2f, frame.Width, frame.Height);
         var placed = framing.Place(source.Width, source.Height, frame.Width, frame.Height, partial);
         placed.Offset(frameRect.Left, frameRect.Top);
 

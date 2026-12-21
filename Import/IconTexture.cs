@@ -11,6 +11,16 @@ namespace ZZMI.IconsEditor.Import;
 internal sealed class IconTexture(Localizer text)
 {
     private const int MaxDimension = 4096;
+
+    // DXGI_FORMAT ranges of each BC family: typeless, UNORM, UNORM_SRGB.
+    private const uint Bc1First = 70;
+    private const uint Bc1Last = 72;
+    private const uint Bc2First = 73;
+    private const uint Bc2Last = 75;
+    private const uint Bc3First = 76;
+    private const uint Bc3Last = 78;
+    private const uint Bc7First = 97;
+    private const uint Bc7Last = 99;
     private const int Bc1BlockBytes = 8;
     private const int Bc2To7BlockBytes = 16;
 
@@ -108,13 +118,13 @@ internal sealed class IconTexture(Localizer text)
 
     private CompressionFormat BlockFormat(uint format, out int blockBytes)
     {
-        blockBytes = format is 70 or 71 or 72 ? Bc1BlockBytes : Bc2To7BlockBytes;
+        blockBytes = format is >= Bc1First and <= Bc1Last ? Bc1BlockBytes : Bc2To7BlockBytes;
         return format switch
         {
-            70 or 71 or 72 => CompressionFormat.Bc1WithAlpha,
-            73 or 74 or 75 => CompressionFormat.Bc2,
-            76 or 77 or 78 => CompressionFormat.Bc3,
-            97 or 98 or 99 => CompressionFormat.Bc7,
+            >= Bc1First and <= Bc1Last => CompressionFormat.Bc1WithAlpha,
+            >= Bc2First and <= Bc2Last => CompressionFormat.Bc2,
+            >= Bc3First and <= Bc3Last => CompressionFormat.Bc3,
+            >= Bc7First and <= Bc7Last => CompressionFormat.Bc7,
             _ => throw text.Invalid("ddsCompression")
         };
     }

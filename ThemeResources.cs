@@ -13,6 +13,11 @@ internal static class ThemeResources
     private const double ControlRadiusFactor = 0.7;
     private const double PillRadius = 999;
 
+    // Matches the Street panel tile in ZZMI-Hub: a soft 3-pixel dot every 9 pixels.
+    private const double DotTilePixels = 9;
+    private const double DotPixels = 3;
+    private const byte DotAlpha = 31;
+
     // Simple's palette keys follow the theme colours, so controls without their own style still fit in.
     private static readonly (string Token, string[] Keys)[] Palette =
     [
@@ -34,9 +39,11 @@ internal static class ThemeResources
         var resources = new ResourceDictionary();
         AddColors(resources, id);
         AddPalette(resources);
+
         resources["Theme.EditorBackground"] = id == Appearance.StreetId
             ? DottedBackground((IBrush)resources["Theme.Ground"]!)
             : resources["Theme.Ground"];
+
         AddShape(resources, id);
         AddFonts(resources, id);
         return resources;
@@ -55,14 +62,13 @@ internal static class ThemeResources
 
     private static DrawingBrush DottedBackground(IBrush ground)
     {
-        // Match the Street panel tile in ZZMI-Hub: a soft 3-pixel dot every 9 pixels.
-        var tile = new Rect(0, 0, 9, 9);
+        var tile = new Rect(0, 0, DotTilePixels, DotTilePixels);
         var area = new RelativeRect(tile, RelativeUnit.Absolute);
         var dot = new RadialGradientBrush
         {
             GradientStops =
             {
-                new GradientStop(Color.FromArgb(31, 255, 255, 255), 0),
+                new GradientStop(Color.FromArgb(DotAlpha, 255, 255, 255), 0),
                 new GradientStop(Colors.Transparent, 1)
             }
         };
@@ -74,7 +80,7 @@ internal static class ThemeResources
                 Children =
                 {
                     new GeometryDrawing { Brush = ground, Geometry = new RectangleGeometry(tile) },
-                    new GeometryDrawing { Brush = dot, Geometry = new EllipseGeometry(new Rect(3, 3, 3, 3)) }
+                    new GeometryDrawing { Brush = dot, Geometry = new EllipseGeometry(new Rect(DotPixels, DotPixels, DotPixels, DotPixels)) }
                 }
             },
             TileMode = TileMode.Tile,

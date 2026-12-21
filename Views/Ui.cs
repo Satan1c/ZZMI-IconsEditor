@@ -12,8 +12,9 @@ namespace ZZMI.IconsEditor.Views;
 // Small layout helpers shared by the window, its dialogs and the screens.
 internal static class Ui
 {
-    // The one caption detail separator for view captions (wider than EditorWindow's StatusSeparator " · ",
-    // which joins status-bar text): a caption re-brand must never miss half the sites.
+    // The one caption detail separator for view captions
+    // (wider than EditorWindow's StatusSeparator " · ", which joins status-bar text):
+    // a caption re-brand must never miss half the sites.
     internal const string DetailSeparator = "  ·  ";
 
     internal static Button CommandButton(string label, Func<Task> handler, bool primary = false)
@@ -62,7 +63,9 @@ internal static class Ui
     }
 
     internal static void NameCharacterSwitch(PillSwitch pill, Localizer text, string name, SwitchState state) =>
-        AutomationProperties.SetName(pill, text.Format(state == SwitchState.Off ? "enableCharacter" : "disableCharacter", ("name", name)));
+        AutomationProperties.SetName(
+            pill, text.Format(state == SwitchState.Off ? "enableCharacter" : "disableCharacter", ("name", name)));
 
-    internal static TextBlock Caption(string value) => new() { Classes = { "muted" }, Text = value, TextWrapping = TextWrapping.Wrap };
+    internal static TextBlock Caption(string value) =>
+        new() { Classes = { "muted" }, Text = value, TextWrapping = TextWrapping.Wrap };
 }

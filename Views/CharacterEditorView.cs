@@ -37,6 +37,7 @@ internal sealed class CharacterEditorView : Grid
         strip = new IconStrip(host);
         kinds = new KindTabs(host);
         characterPill = new PillSwitch(host.SwitchLabels);
+
         // These handlers outlive the first Bind, so the data is guarded inside each lambda.
         restore = Ui.CommandButton(host.L("restoreBundled"), async () =>
         {
@@ -44,11 +45,13 @@ internal sealed class CharacterEditorView : Grid
                 await host.RestoreBundled(current.Selected);
         });
         ToolTip.SetShowOnDisabled(restore, true);
+
         fullImage = Ui.CommandButton(host.L("loadFullImage"), async () =>
         {
             if (data is { } current)
                 await host.LoadFullImage(current.Agent, current.Selected, current.FullImage);
         });
+
         editCrop = Ui.CommandButton(host.L("editCrop"), async () =>
         {
             if (data is not { } current)
@@ -59,11 +62,13 @@ internal sealed class CharacterEditorView : Grid
                 await host.RecropIcon(current.Selected);
         });
         ToolTip.SetShowOnDisabled(editCrop, true);
+
         resetCharacter = Ui.CommandButton(host.L("resetCharacterDefaults"), async () =>
         {
             if (data is { } current)
                 await host.ResetCharacter(current.Agent);
         });
+
         characterPill.Click += async (_, _) =>
         {
             if (data is { } current)
@@ -84,6 +89,7 @@ internal sealed class CharacterEditorView : Grid
         title.Text = value.Name;
         characterPill.State = value.State;
         Ui.NameCharacterSwitch(characterPill, host.Text, value.Name, value.State);
+
         kinds.Bind(value.Kinds, value.Kind, selected => host.SelectKind(value.Agent, selected));
 
         ShowSkins(value);
@@ -91,11 +97,13 @@ internal sealed class CharacterEditorView : Grid
         preview.Show(host.Thumbnails, showPreview ? value.Active?.ImagePath : null, PreviewSize);
         var (width, height) = value.ActiveImageSize ?? (value.Selected.Width, value.Selected.Height);
         var size = $"{width} × {height}{Ui.DetailSeparator}{value.Selected.TextureFile}";
+
         if (value.ShapeOverrideRemoved)
         {
             var status = host.L("noShapeOverride");
             size = showPreview ? $"{size}{Ui.DetailSeparator}{status}" : status;
         }
+
         previewCaption.Text = size;
         strip.Bind(value.Selected, value.Choices);
         restore.IsEnabled = value.CanRestoreBundled;

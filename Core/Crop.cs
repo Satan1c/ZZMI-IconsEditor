@@ -106,11 +106,11 @@ internal static class Crop
             throw ModMessages.ImageTooManyPixels(MaxPixels / MillionPixels);
     }
 
-    // The orientation contract: stored PNGs (editor/variants, editor/defaults) are game-oriented, so
-    // they look upside-down to a person, while dialog sources must be upright: pan operates in source space,
-    // so the preview needs no flip, and the save render flips exactly once. A game-oriented source is
-    // therefore normalized to upright right after Load; Upright (the thumbnail path) flips for display
-    // instead, leaving stored bytes untouched.
+    // The orientation contract: stored PNGs (editor/variants, editor/defaults) are game-oriented,
+    // so they look upside-down to a person, while dialog sources must be upright:
+    // pan operates in source space, so the preview needs no flip, and the save render flips exactly once.
+    // A game-oriented source is therefore normalized to upright right after Load;
+    // Upright (the thumbnail path) flips for display instead, leaving stored bytes untouched.
     internal static SKBitmap LoadUpright(string path, bool gameOriented, bool import = false)
     {
         var source = Load(path, import);

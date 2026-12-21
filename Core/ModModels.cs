@@ -18,6 +18,8 @@ internal sealed record Slot(
     string? Gender = null)
 {
     private const int LegacyShapeScale = 2;
+    private const int RectangleWidth = 256;
+    private const int RectangleHeight = 128;
 
     // Not serialized (Slot is never a JSON payload; state files store slot KEYS as dictionary keys).
     // Init-only, like the ModSwitches switch: discovery fills it after construction.
@@ -27,7 +29,7 @@ internal sealed record Slot(
 
     internal (int Width, int Height) RenderSize => Kind switch
     {
-        IconKind.Rectangle => (256, 128),
+        IconKind.Rectangle => (RectangleWidth, RectangleHeight),
         IconKind.Circle => LegacyShapeSize,
         _ => (Width, Height)
     };

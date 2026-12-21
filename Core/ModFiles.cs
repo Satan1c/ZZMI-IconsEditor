@@ -17,8 +17,8 @@ internal sealed partial class ModFiles
         Root = CanonicalDirectory(root);
 
         _pathComparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
-        // Never deleted: removing it on release would let a waiter lock the unlinked file while a newcomer locks a new one,
-        // and the original editor needs the same file to stay.
+        // Never deleted: removing it on release would let a waiter lock the unlinked file
+        // while a newcomer locks a new one, and the original editor needs the same file to stay.
         _lock = PathInside(folder, lockFile);
         _journal = PathInside(folder, ModLayout.JournalFile);
         _work = PathInside(folder, ModLayout.WorkDirectory);
