@@ -79,7 +79,8 @@ internal static class ReleasePackImport
         foreach (var (path, _, entry) in entries)
         {
             var parts = path.Split('/');
-            var avatar = RequireAllowed(path, entry.FullName, parts, text);
+            RequireAllowed(path, entry.FullName, parts, text);
+            var avatar = IsAvatar(path, parts);
             total += CheckedSize(path, entry, total, text);
 
             var from = staged.PathInside([ModLayout.EditorDirectory, .. parts]);
@@ -94,22 +95,21 @@ internal static class ReleasePackImport
         return copies;
     }
 
-    // Returns whether the file is a profile avatar (WebP); throws for anything outside the allowlist.
-    private static bool RequireAllowed(string path, string name, string[] parts, Localizer text)
+    private static void RequireAllowed(string path, string name, string[] parts, Localizer text)
     {
         if (path.StartsWith(Mindscapes, StringComparison.OrdinalIgnoreCase))
             throw text.Invalid("zipMindscapeRemoved", ("path", name));
 
         var png = path.EndsWith(".png", StringComparison.Ordinal);
-        var avatar = path.StartsWith(Avatars, StringComparison.Ordinal) && parts.Length == 2 &&
-            path.EndsWith(".webp", StringComparison.Ordinal);
         var original = path.StartsWith(Sources, StringComparison.Ordinal) && png &&
             !(parts.Length > 2 && parts[1].Equals(CustomFolder, StringComparison.OrdinalIgnoreCase));
-        if (!(avatar || original || path == Manifest) || parts.Any(part => !ValidSegment(part)))
+        if (!(IsAvatar(path, parts) || original || path == Manifest) || parts.Any(part => !ValidSegment(part)))
             throw text.Invalid("zipInvalidPath", ("path", name));
-
-        return avatar;
     }
+
+    private static bool IsAvatar(string path, string[] parts) =>
+        path.StartsWith(Avatars, StringComparison.Ordinal) && parts.Length == 2 &&
+        path.EndsWith(".webp", StringComparison.Ordinal);
 
     private static long CheckedSize(string path, ZipArchiveEntry entry, long total, Localizer text)
     {
