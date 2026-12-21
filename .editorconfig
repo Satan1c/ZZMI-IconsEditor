@@ -1,4 +1,4 @@
-# Codifies the conventions style/imports.md and architecture/organization.md already verify:
+# Codifies the conventions the code already follows:
 # file-scoped namespaces, one alphabetical using block, usings outside the namespace.
 # Deliberately absent: whitespace/newline rules (3 files violate them today) and indent/EOL
 # sections (editor defaults) — this file enables nothing the codebase breaks.
