@@ -22,11 +22,11 @@ internal sealed partial class EditorWindow
         diagonalCarouselEnabled = enabled;
     });
 
-    private static Task<(ModWorkspace Workspace, ModSwitches Switches, DdsFormat Format,
+    private Task<(ModWorkspace Workspace, ModSwitches Switches, DdsFormat Format,
         bool ShowProfileAvatars, bool DiagonalCarousel, bool HasProfileAvatars)>
         OpenWorkspace(string root) => Task.Run(() =>
         {
-            var opened = ModWorkspace.Open(root);
+            var opened = ModWorkspace.Open(root, notice: ReportRecovery);
             return (opened, opened.GetSwitches(), opened.GetDdsFormat(),
                 opened.GetShowProfileAvatars(), opened.GetDiagonalCarousel(), opened.HasProfileAvatars());
         });

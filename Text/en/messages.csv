@@ -233,6 +233,7 @@ duplicateDefaultSlot,Duplicate default icon slot: {slot}
 editorBusy,The app folder is locked by another editor.
 fileEmptyJson,Empty JSON: {path}
 journalBackupOutside,Backup outside the transaction directory: {path}
+journalQuarantined,"An interrupted save could not be undone safely. Its records were moved to {folder}, and saving works again."
 journalRecoveryFailed,{write} Restoring the previous files also failed: {recovery}
 journalUnsupported,Unsupported mod transaction journal.
 lockIsSymbolicLink,The lock file is a symbolic link: {path}

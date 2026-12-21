@@ -164,6 +164,7 @@ duplicateDefaultSlot,Emplacement d'icône par défaut en double : {slot}
 editorBusy,Le dossier de l'application est verrouillé par un autre éditeur.
 fileEmptyJson,JSON vide : {path}
 journalBackupOutside,Sauvegarde hors du répertoire de transaction : {path}
+journalQuarantined,"Une sauvegarde interrompue n'a pas pu être annulée en toute sécurité. Ses enregistrements ont été déplacés vers {folder}, et l'enregistrement fonctionne de nouveau."
 journalUnsupported,Journal de transactions du MOD non pris en charge.
 lockIsSymbolicLink,Le fichier de verrouillage est un lien symbolique : {path}
 pathIsSymbolicLink,Un fichier ou dossier de l'application est un lien symbolique : {path}

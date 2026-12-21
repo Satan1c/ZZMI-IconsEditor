@@ -26,9 +26,9 @@ internal sealed partial class ModWorkspace
     // Slots whose texture could not be converted by the latest open or switch change; their files are left as they were.
     internal IReadOnlyList<SlotIssue> MigrationIssues { get; private set; } = [];
 
-    internal static ModWorkspace Open(string root, SlotTable? table = null)
+    internal static ModWorkspace Open(string root, SlotTable? table = null, Action<IssueText>? notice = null)
     {
-        var files = new ModFiles(root);
+        var files = new ModFiles(root) { Notice = notice };
         if (!ModLayout.IsMod(files.Root))
             throw ModMessages.NotAMod();
 

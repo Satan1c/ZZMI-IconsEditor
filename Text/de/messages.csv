@@ -164,6 +164,7 @@ duplicateDefaultSlot,Doppelter Standardsymbol-Slot: {slot}
 editorBusy,Der App-Ordner ist durch einen anderen Editor gesperrt.
 fileEmptyJson,Leere JSON-Datei: {path}
 journalBackupOutside,Sicherung außerhalb des Transaktionsverzeichnisses: {path}
+journalQuarantined,"Ein unterbrochener Speichervorgang konnte nicht sicher rückgängig gemacht werden. Seine Aufzeichnungen wurden nach {folder} verschoben, und das Speichern funktioniert wieder."
 journalUnsupported,Nicht unterstütztes MOD-Transaktionsjournal.
 lockIsSymbolicLink,Die Sperrdatei ist ein symbolischer Link: {path}
 pathIsSymbolicLink,Eine App-Datei oder ein App-Ordner ist ein symbolischer Link: {path}

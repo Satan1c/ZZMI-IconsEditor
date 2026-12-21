@@ -232,6 +232,7 @@ duplicateDefaultSlot,デフォルトアイコンスロットが重複してい�
 editorBusy,アプリフォルダーは別のエディターによってロックされています。
 fileEmptyJson,空の JSON: {path}
 journalBackupOutside,バックアップがトランザクションディレクトリの外にあります: {path}
+journalQuarantined,中断された保存を安全に元に戻せませんでした。記録は {folder} に移動され、保存は再び使えます。
 journalUnsupported,サポートされていない MOD トランザクションジャーナルです。
 lockIsSymbolicLink,ロックファイルがシンボリックリンクです: {path}
 pathIsSymbolicLink,アプリのファイルまたはフォルダーがシンボリックリンクです: {path}

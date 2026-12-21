@@ -21,7 +21,7 @@ internal static class ReleasePackImport
     private readonly record struct PackEntry(string Path, int Root, ZipArchiveEntry Entry);
 
     // Return null for mod ZIPs so they continue through the existing review flow.
-    internal static int? TryInstall(string zipPath, string root, Localizer text)
+    internal static int? TryInstall(string zipPath, string root, Localizer text, Action<IssueText>? notice = null)
     {
         using var stream = File.OpenRead(zipPath);
         if (stream.Length > MaxPackBytes)
@@ -37,7 +37,7 @@ internal static class ReleasePackImport
             throw text.Invalid("zipTooManyEntries", ("limit", ArchiveFiles.MaxEntries));
 
         EnsureSingleRoot(entries, text);
-        var files = new ModFiles(root);
+        var files = new ModFiles(root) { Notice = notice };
         using var staging = new PackStaging(files);
         var staged = new ModFiles(staging.Path);
         var copies = StageFiles(entries, staged, files, text);

@@ -164,6 +164,7 @@ duplicateDefaultSlot,Ranura de icono predeterminado duplicada: {slot}
 editorBusy,La carpeta de la app está bloqueada por otro editor.
 fileEmptyJson,JSON vacío: {path}
 journalBackupOutside,Copia de seguridad fuera del directorio de transacciones: {path}
+journalQuarantined,No se pudo deshacer de forma segura un guardado interrumpido. Sus registros se movieron a {folder} y ya se puede guardar de nuevo.
 journalUnsupported,Registro de transacciones del MOD no compatible.
 lockIsSymbolicLink,El archivo de bloqueo es un enlace simbólico: {path}
 pathIsSymbolicLink,Un archivo o carpeta de la app es un enlace simbólico: {path}

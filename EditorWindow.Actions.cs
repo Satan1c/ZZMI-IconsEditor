@@ -84,7 +84,7 @@ internal sealed partial class EditorWindow
     private async Task ImportZipFile(string path)
     {
         SetStatus(L("processing"));
-        if (await Task.Run(() => ReleasePackImport.TryInstall(path, AppPaths.DataRoot, text)) is { } installed)
+        if (await Task.Run(() => ReleasePackImport.TryInstall(path, AppPaths.DataRoot, text, ReportRecovery)) is { } installed)
         {
             var reloaded = ModLayout.IsMod(AppPaths.DataRoot);
             if (reloaded)

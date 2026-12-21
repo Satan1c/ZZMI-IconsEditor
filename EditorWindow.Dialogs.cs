@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Threading;
 using ZZMI.IconsEditor.Core;
 using static ZZMI.IconsEditor.Views.Ui;
 
@@ -33,6 +34,18 @@ internal sealed partial class EditorWindow
             CommandButton(L("confirm"), () => Close(dialog, true), primary: true),
             CommandButton(L("cancel"), () => Close(dialog, false)))));
         return dialog.ShowDialog<bool>(this);
+    }
+
+    // Recovery runs on a worker thread, so the notice is queued to the UI thread.
+    private void ReportRecovery(IssueText issue) =>
+        Dispatcher.UIThread.Post(async () => await ShowNotice(DescribeIssue(issue)));
+
+    private Task ShowNotice(string message)
+    {
+        var dialog = Dialog(L("windowTitle"), ConfirmDialogWidth);
+        dialog.Content = Panel(Vertical(Caption(message), Row(
+            CommandButton(L("confirm"), () => Close(dialog, null), primary: true))));
+        return dialog.ShowDialog(this);
     }
 
     private Task<string?> AskName(string title, string initial)

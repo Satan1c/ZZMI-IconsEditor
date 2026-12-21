@@ -113,20 +113,23 @@ internal sealed partial class ModFiles
         if (!File.Exists(_journal))
             return;
 
-        // Use the original editor's journal format so either editor can recover an interrupted write.
-        var journal = JsonSerializer.Deserialize(
-            BoundedRead.ReadAllBytes(_journal, JournalCapBytes), ModCompactJson.Default.TransactionJournal);
-        if (journal?.Version != JournalVersion || journal.Entries.Any(entry => entry is null))
-            throw new ModException("journalUnsupported", "Unsupported mod transaction journal.");
+        List<TransactionEntry> entries;
+        try
+        {
+            entries = PlanRecovery();
+        }
+        catch (UnrecoverableJournalException failure)
+        {
+            Quarantine(failure);
+            return;
+        }
 
-        var entries = Rebase(journal);
         foreach (var entry in Enumerable.Reverse(entries))
         {
-            var target = PathInside(entry.Target);
             if (entry.Backup is null)
-                File.Delete(target);
+                File.Delete(entry.Target);
             else
-                Restore(target, BackupPath(entry.Backup));
+                Restore(entry.Target, entry.Backup);
         }
 
         File.Delete(_journal);
@@ -193,7 +196,12 @@ internal sealed partial class ModFiles
     private static void Replace(string target, byte[] bytes) => MoveInto(target, Stage(target, bytes));
 
     // Backups are streamed back like they were taken, so a large file never needs to fit in memory or under a cap.
-    private static void Restore(string target, string backup) => MoveInto(target, StageCopy(target, backup));
+    private static void Restore(string target, string backup)
+    {
+        // The folder may be gone; without it the restore would fail the same way on every retry.
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        MoveInto(target, StageCopy(target, backup));
+    }
 
     private static void MoveInto(string target, string temporary)
     {

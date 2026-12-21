@@ -232,6 +232,7 @@ duplicateDefaultSlot,重複的預設圖示欄位：{slot}
 editorBusy,應用程式資料夾已被其他編輯器鎖定。
 fileEmptyJson,空的 JSON：{path}
 journalBackupOutside,備份位於交易目錄之外：{path}
+journalQuarantined,無法安全地還原中斷的儲存。相關記錄已移至 {folder}，儲存功能已恢復。
 journalUnsupported,不支援的 MOD 交易記錄。
 lockIsSymbolicLink,鎖定檔案是符號連結：{path}
 pathIsSymbolicLink,應用程式檔案或資料夾是符號連結：{path}
