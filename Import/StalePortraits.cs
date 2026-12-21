@@ -25,7 +25,7 @@ internal static class StalePortraits
                     removals.Add(path, null);
             }
         }
-        catch (Exception failure) when (failure is ModException or JsonException or IOException or UnauthorizedAccessException or ArgumentException)
+        catch (Exception failure) when (failure is ModException or JsonException or IOException or UnauthorizedAccessException)
         {
             // Not knowing what the old pack or the custom icons use means nothing can be proven stale,
             // and the new pack must still install; the old images simply stay.
@@ -77,6 +77,10 @@ internal static class StalePortraits
 
     private static void AddSource(ModFiles files, HashSet<string> used, string source)
     {
+        // Unlike a path outside the app, this one is unreadable data: skipping it would hide a source that may still be in use.
+        if (source.IndexOfAny(Path.GetInvalidPathChars()) >= 0)
+            throw new ModException("defaultIconPath", "Invalid default icon path: {path}", ("path", source));
+
         try
         {
             used.Add(files.PathInside(source.Split('/')));

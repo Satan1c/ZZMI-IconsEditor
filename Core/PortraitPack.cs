@@ -32,7 +32,8 @@ internal static class PortraitPack
     {
         var parts = source.Split('/');
         if (!DefaultIcons.IsPng(source) || parts[0].Equals("custom", StringComparison.OrdinalIgnoreCase) ||
-            parts.Any(part => part is "" or "." or ".." || part.Contains('\\') || part.Contains(':')))
+            parts.Any(part => part is "" or "." or ".." || part.Contains('\\') || part.Contains(':') ||
+                part.IndexOfAny(Path.GetInvalidPathChars()) >= 0))
             throw new ModException("defaultIconPath", "Invalid default icon path: {path}", ("path", source));
 
         return files.PathInside(ModLayout.Source(parts));
