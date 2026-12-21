@@ -24,6 +24,12 @@ REJECTED_SOURCE_FOLDERS = ("custom", "mindscape")
 ZIP_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
 ZIP_FILE_MODE = 0o100644 << 16
 ZIP_UNIX = 3
+# The importer's limits (ReleasePackImport, ArchiveFiles, Crop.MaxImportBytes, BoundedRead.MaxDataFileBytes).
+MANIFEST_NAME = SOURCES_ROOT + "slots.json"
+MAX_FILE_BYTES = 40 * 1024 * 1024
+MAX_MANIFEST_BYTES = 16 * 1024 * 1024
+MAX_ENTRIES = 4096
+MAX_PACK_BYTES = 512 * 1024 * 1024
 SLOT_PATH = re.compile(
     r"(?:female|male|unknown)/[A-Za-z0-9][A-Za-z0-9_-]*/[A-Za-z0-9][A-Za-z0-9_-]*/"
     r"[A-Za-z0-9][A-Za-z0-9_-]*\.(?:menu|circle|rectangle)\.[0-9A-Fa-f]{8}"
@@ -126,6 +132,27 @@ def avatar_entries(directory):
     return [(AVATARS_ROOT + path.name, path) for path in avatar_paths(directory)]
 
 
+def entry_size(content):
+    return len(content) if isinstance(content, bytes) else content.stat().st_size
+
+
+def check_limits(entries):
+    """Reject a pack the importer would refuse, before any output is written."""
+    if len(entries) > MAX_ENTRIES:
+        raise ValueError(f"Too many entries: {len(entries)} (limit {MAX_ENTRIES})")
+
+    total = 0
+    for name, content in entries:
+        size = entry_size(content)
+        limit = MAX_MANIFEST_BYTES if name == MANIFEST_NAME else MAX_FILE_BYTES
+        if size <= 0 or size > limit:
+            raise ValueError(f"{name}: {size} bytes is outside 1..{limit}")
+        total += size
+
+    if total > MAX_PACK_BYTES:
+        raise ValueError(f"Pack is {total} bytes uncompressed (limit {MAX_PACK_BYTES})")
+
+
 def write_entries(archive, entries):
     for name, content in sorted(entries, key=lambda entry: entry[0]):
         info = ZipInfo(name, ZIP_TIMESTAMP)
@@ -136,10 +163,13 @@ def write_entries(archive, entries):
 
 
 def package(entries, output):
+    check_limits(entries)
     with TemporaryDirectory(dir=output.parent) as temporary:
         archive_path = Path(temporary) / output.name
         with ZipFile(archive_path, "w") as archive:
             write_entries(archive, entries)
+        if archive_path.stat().st_size > MAX_PACK_BYTES:
+            raise ValueError(f"The ZIP exceeds {MAX_PACK_BYTES} bytes")
         archive_path.replace(output)
     print(f"{output}: {len(entries)} entries")
 
