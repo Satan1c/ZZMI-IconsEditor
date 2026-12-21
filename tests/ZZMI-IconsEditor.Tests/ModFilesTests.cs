@@ -115,6 +115,20 @@ public sealed class ModFilesTests : IDisposable
     }
 
     [Fact]
+    public void Journal_with_a_missing_backup_leaves_the_files_and_the_journal_untouched()
+    {
+        var files = new ModFiles(_mod.Root);
+        var existing = files.PathInside("notes.txt");
+        File.WriteAllText(existing, "half-written");
+        WriteJournal(files, new[] { (existing, (string?)files.PathInside("editor", ".transaction-work", "backup-0")) });
+
+        Assert.ThrowsAny<IOException>(() => files.Acquire());
+
+        Assert.Equal("half-written", File.ReadAllText(existing));
+        Assert.True(File.Exists(files.PathInside("editor", ".transaction.json")));
+    }
+
+    [Fact]
     public void Write_replaces_deletes_and_leaves_no_transaction_files()
     {
         var files = new ModFiles(_mod.Root);

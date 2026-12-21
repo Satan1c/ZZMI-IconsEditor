@@ -104,6 +104,7 @@ internal sealed partial class ModFiles
 
         var path = PathInside(_work, $"backup-{index}");
         File.Copy(target, path, overwrite: true);
+        Flush(path);
         return path;
     }
 
@@ -200,6 +201,13 @@ internal sealed partial class ModFiles
         {
             File.Delete(temporary);
         }
+    }
+
+    // The journal names the backup, so it must be durable before the target is touched.
+    private static void Flush(string path)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Write);
+        stream.Flush(flushToDisk: true);
     }
 
     private static string Stage(string target, byte[] bytes) => StageWith(target, stream => stream.Write(bytes));
