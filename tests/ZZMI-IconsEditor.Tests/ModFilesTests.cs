@@ -32,6 +32,75 @@ public sealed class ModFilesTests : IDisposable
         Assert.False(Directory.Exists(files.PathInside("editor", ".transaction-work")));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Interrupted_transaction_is_rolled_back_after_the_folder_moves(bool recordsRoot)
+    {
+        var files = new ModFiles(_mod.Root);
+        var existing = files.PathInside("notes.txt");
+        var created = files.PathInside("created.txt");
+        var backup = files.PathInside("editor", ".transaction-work", "backup-0");
+        Directory.CreateDirectory(Path.GetDirectoryName(backup)!);
+        File.WriteAllText(backup, "old");
+        File.WriteAllText(existing, "half-written");
+        File.WriteAllText(created, "half-written");
+        WriteJournal(files, new[] { (existing, (string?)backup), (created, null) }, recordsRoot ? files.Root : null);
+        var moved = _mod.Root + "-moved";
+        Directory.Move(_mod.Root, moved);
+
+        try
+        {
+            var relocated = new ModFiles(moved);
+            relocated.Acquire().Dispose();
+            relocated.Write(new Dictionary<string, byte[]?> { [relocated.PathInside("saved.txt")] = [1] });
+
+            Assert.Equal("old", File.ReadAllText(Path.Combine(moved, "notes.txt")));
+            Assert.False(File.Exists(Path.Combine(moved, "created.txt")));
+            Assert.True(File.Exists(Path.Combine(moved, "saved.txt")));
+        }
+        finally
+        {
+            Directory.Move(moved, _mod.Root);
+        }
+    }
+
+    [Fact]
+    public void Old_journal_without_a_root_still_recovers_in_an_unmoved_folder()
+    {
+        var files = new ModFiles(_mod.Root);
+        var existing = files.PathInside("notes.txt");
+        File.WriteAllText(existing, "half-written");
+        WriteJournal(files, new[] { (existing, (string?)null) });
+
+        files.Acquire().Dispose();
+
+        Assert.False(File.Exists(existing));
+    }
+
+    [Fact]
+    public void Journal_pointing_outside_the_app_folder_is_refused_even_with_a_recorded_root()
+    {
+        var files = new ModFiles(_mod.Root);
+        var outside = Path.Combine(Path.GetTempPath(), $"zzmi-outside-{Guid.NewGuid():N}.txt");
+        File.WriteAllText(outside, "kept");
+
+        try
+        {
+            WriteJournal(files, new[] { (outside, (string?)null) }, files.Root);
+            Assert.Throws<ModException>(() => files.Acquire());
+
+            WriteJournal(files, new[] { (outside, (string?)null) });
+            Assert.Throws<ModException>(() => files.Acquire());
+
+            Assert.Equal("kept", File.ReadAllText(outside));
+        }
+        finally
+        {
+            File.Delete(outside);
+        }
+    }
+
     [Fact]
     public void Journal_with_a_backup_outside_the_work_folder_is_refused()
     {
@@ -132,10 +201,10 @@ public sealed class ModFilesTests : IDisposable
         Assert.Equal("half-written", File.ReadAllText(existing));
     }
 
-    private static void WriteJournal(ModFiles files, IEnumerable<(string Target, string? Backup)> entries) =>
+    private static void WriteJournal(ModFiles files, IEnumerable<(string Target, string? Backup)> entries, string? root = null) =>
         File.WriteAllBytes(
             files.PathInside("editor", ".transaction.json"),
             JsonSerializer.SerializeToUtf8Bytes(
-                new TransactionJournal(1, [.. entries.Select(entry => new TransactionEntry(entry.Target, entry.Backup))]),
+                new TransactionJournal(1, [.. entries.Select(entry => new TransactionEntry(entry.Target, entry.Backup))], root),
                 ModCompactJson.Default.TransactionJournal));
 }

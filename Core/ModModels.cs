@@ -125,7 +125,7 @@ internal sealed record RestoreResult(int Restored, IReadOnlyList<RestoreFailure>
 
 internal sealed record TransactionEntry(string Target, string? Backup);
 
-internal sealed record TransactionJournal(int Version, List<TransactionEntry> Entries);
+internal sealed record TransactionJournal(int Version, List<TransactionEntry> Entries, string? Root = null);
 
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower,

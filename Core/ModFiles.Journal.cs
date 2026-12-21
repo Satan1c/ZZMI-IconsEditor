@@ -57,7 +57,7 @@ internal sealed partial class ModFiles
     private void Commit(List<TransactionEntry> entries, Dictionary<string, string> staged)
     {
         var journal = JsonSerializer.SerializeToUtf8Bytes(
-            new TransactionJournal(JournalVersion, entries), ModCompactJson.Default.TransactionJournal);
+            new TransactionJournal(JournalVersion, entries, Root), ModCompactJson.Default.TransactionJournal);
         Replace(_journal, journal);
 
         foreach (var entry in entries)
@@ -118,7 +118,8 @@ internal sealed partial class ModFiles
         if (journal?.Version != JournalVersion || journal.Entries.Any(entry => entry is null))
             throw new ModException("journalUnsupported", "Unsupported mod transaction journal.");
 
-        foreach (var entry in Enumerable.Reverse(journal.Entries))
+        var entries = Rebase(journal);
+        foreach (var entry in Enumerable.Reverse(entries))
         {
             var target = PathInside(entry.Target);
             if (entry.Backup is null)
@@ -128,7 +129,43 @@ internal sealed partial class ModFiles
         }
 
         File.Delete(_journal);
-        DeleteBackups(journal.Entries);
+        DeleteBackups(entries);
+    }
+
+    // Entries hold absolute paths, so a moved app folder is recovered by re-rooting them from the folder
+    // that wrote the journal; the re-rooted paths still go through PathInside before any write.
+    private List<TransactionEntry> Rebase(TransactionJournal journal)
+    {
+        var written = journal.Root is null ? InferWrittenRoot(journal.Entries) : Path.TrimEndingDirectorySeparator(journal.Root);
+        if (written is null || string.Equals(written, Root, _pathComparison))
+            return journal.Entries;
+
+        return [.. journal.Entries.Select(entry => new TransactionEntry(
+            Reroot(entry.Target, written), entry.Backup is null ? null : Reroot(entry.Backup, written)))];
+    }
+
+    // Journals from before the root was recorded: a backup sits directly in the work folder,
+    // which is the one place that pins the old root down; anything else stays unrecoverable.
+    private string? InferWrittenRoot(IEnumerable<TransactionEntry> entries)
+    {
+        var workSuffix = Path.DirectorySeparatorChar + Path.GetRelativePath(Root, _work);
+        foreach (var backup in entries.Select(entry => entry.Backup).OfType<string>())
+        {
+            var directory = Path.GetDirectoryName(backup);
+            if (directory is not null && directory.EndsWith(workSuffix, _pathComparison))
+                return directory[..^workSuffix.Length];
+        }
+
+        return null;
+    }
+
+    private string Reroot(string path, string written)
+    {
+        var prefix = written + Path.DirectorySeparatorChar;
+        if (!path.StartsWith(prefix, _pathComparison))
+            throw new ModException("pathOutsideApp", "Path outside the app folder: {path}", ("path", path));
+
+        return PathInside(path[prefix.Length..]);
     }
 
     private string BackupPath(string path)
