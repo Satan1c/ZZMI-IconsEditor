@@ -34,6 +34,10 @@ internal sealed partial class ModFiles
     // Use the original editor's journal format so either editor can recover an interrupted write.
     private TransactionJournal ReadJournal()
     {
+        // Its size is permanent, so it is set aside like any unreadable journal, and without being read.
+        if (new FileInfo(_journal).Length > JournalCapBytes)
+            throw new UnrecoverableJournalException($"The journal is larger than {JournalCapBytes} bytes.");
+
         var bytes = BoundedRead.ReadAllBytes(_journal, JournalCapBytes);
         TransactionJournal? journal;
         try

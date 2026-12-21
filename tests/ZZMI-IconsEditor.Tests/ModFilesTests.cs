@@ -344,19 +344,15 @@ public sealed class ModFilesTests : IDisposable
     }
 
     [Fact]
-    public void An_oversized_journal_blocks_recovery_with_the_keyed_failure()
+    public void An_oversized_journal_is_set_aside_unread_and_saving_works_again()
     {
         var files = new ModFiles(_mod.Root) { JournalCapBytes = 1024 };
-        var journal = files.PathInside("editor", ".transaction.json");
-        File.WriteAllBytes(journal, new byte[2048]);
+        File.WriteAllBytes(files.PathInside("editor", ".transaction.json"), new byte[2048]);
 
-        var error = Assert.Throws<ModException>(() => files.Acquire());
+        files.Acquire().Dispose();
 
-        Assert.Equal("fileTooLarge", error.MessageKey);
-
-        // The blocked recovery must not delete the journal: the oversized file is the evidence of the interrupted write.
-        Assert.True(File.Exists(journal));
-        Assert.Equal(2048, new FileInfo(journal).Length);
+        var folder = AssertQuarantined(files);
+        Assert.Equal(2048, new FileInfo(Path.Combine(folder, ".transaction.json")).Length);
     }
 
     [Fact]
