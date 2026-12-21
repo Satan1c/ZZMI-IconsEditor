@@ -126,7 +126,7 @@ internal sealed partial class ModFiles
             if (entry.Backup is null)
                 File.Delete(target);
             else
-                Replace(target, BoundedRead.ReadAllBytes(BackupPath(entry.Backup), BackupCapBytes));
+                Restore(target, BackupPath(entry.Backup));
         }
 
         File.Delete(_journal);
@@ -190,9 +190,13 @@ internal sealed partial class ModFiles
             Directory.Delete(_work);
     }
 
-    private static void Replace(string target, byte[] bytes)
+    private static void Replace(string target, byte[] bytes) => MoveInto(target, Stage(target, bytes));
+
+    // Backups are streamed back like they were taken, so a large file never needs to fit in memory or under a cap.
+    private static void Restore(string target, string backup) => MoveInto(target, StageCopy(target, backup));
+
+    private static void MoveInto(string target, string temporary)
     {
-        var temporary = Stage(target, bytes);
         try
         {
             File.Move(temporary, target, overwrite: true);

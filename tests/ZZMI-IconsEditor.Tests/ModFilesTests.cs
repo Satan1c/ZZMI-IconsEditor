@@ -209,20 +209,23 @@ public sealed class ModFilesTests : IDisposable
     }
 
     [Fact]
-    public void An_oversized_journal_backup_refuses_restore_with_the_keyed_failure()
+    public void A_backup_larger_than_the_import_limit_is_still_restored()
     {
-        var files = new ModFiles(_mod.Root) { BackupCapBytes = 1024 };
+        var files = new ModFiles(_mod.Root);
         var existing = files.PathInside("notes.txt");
         var backup = files.PathInside("editor", ".transaction-work", "backup-0");
         Directory.CreateDirectory(Path.GetDirectoryName(backup)!);
-        File.WriteAllBytes(backup, new byte[2048]);
+        var large = new byte[Crop.MaxImportBytes + ByteUnits.Megabyte];
+        large[^1] = 7;
+        File.WriteAllBytes(backup, large);
         File.WriteAllText(existing, "half-written");
         WriteJournal(files, new[] { (existing, (string?)backup) });
 
-        var error = Assert.Throws<ModException>(() => files.Acquire());
+        files.Acquire().Dispose();
 
-        Assert.Equal("fileTooLarge", error.MessageKey);
-        Assert.Equal("half-written", File.ReadAllText(existing));
+        Assert.Equal(large.Length, new FileInfo(existing).Length);
+        Assert.Equal(7, File.ReadAllBytes(existing)[^1]);
+        Assert.Empty(Directory.GetFileSystemEntries(files.Root, ".icon-*"));
     }
 
     private static void WriteJournal(ModFiles files, IEnumerable<(string Target, string? Backup)> entries, string? root = null) =>
