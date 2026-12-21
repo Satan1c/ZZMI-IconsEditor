@@ -37,6 +37,7 @@ Plain theme with the Japanese pack.
   The review dialog lists every match with a checkbox; only the checked matches are imported, each as a new active custom icon named after the zip.
 - Every write is journaled.
   If the app stops during a write, the next open or change rolls the mod back to its previous files.
+  A journal that can never be applied (a missing backup, or paths outside the app folder) is moved to `editor/unrecovered-journal-<time>/`, the app says so once, and saving works again.
 
 ## Interface
 
@@ -111,7 +112,7 @@ The editor reads and updates that app folder at startup. Use **Refresh** to relo
 Only one editor can update an app folder at a time.
 The app takes `editor/.lock` while reading or writing app data, and reports the folder as locked if another editor still holds it after 30 seconds.
 
-Files the app reads are size-capped: editor JSON files and the journal at 16 MB, the theme and legacy preference files at 1 KB, and images (uploads, stored textures and journal backups) at 40 MB.
+Files the app reads are size-capped: editor JSON files and the journal at 16 MB, the theme and legacy preference files at 1 KB, and images (uploads and stored textures) at 40 MB.
 A larger file is not read, and the app reports it as too large.
 
 ## Files in the app folder
