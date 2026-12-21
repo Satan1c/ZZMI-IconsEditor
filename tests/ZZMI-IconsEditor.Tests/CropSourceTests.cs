@@ -188,7 +188,7 @@ public sealed class CropSourceTests : IDisposable
     [Fact]
     public void A_full_image_seed_saved_as_new_is_re_croppable_like_an_upload()
     {
-        // Mirrors LoadFullImage/AdjustCopy: the crop save path now always passes a CropUpload,
+        // Mirrors LoadFullImage/AdjustCopy: the crop save path always passes a CropUpload,
         // even for stored (non-upload) sources, so the new variant must own a re-croppable source.
         var original = TestImages.SolidPng(8, SKColors.Red);
 
