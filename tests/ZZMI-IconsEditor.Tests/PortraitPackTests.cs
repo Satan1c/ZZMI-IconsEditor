@@ -101,19 +101,49 @@ public sealed class PortraitPackTests : IDisposable
     [Fact]
     public void Generated_menu_crop_keeps_the_recorded_transparent_overflow()
     {
+        var (workspace, menu) = OpenMenuWithCrop("32_-16_96_48");
+
+        using var rendered = SKBitmap.Decode(workspace.GetDefaultTexture(menu));
+        Assert.Equal(SKColors.Red, rendered.GetPixel(32, 40));
+        Assert.Equal(0, rendered.GetPixel(32, 52).Alpha);
+    }
+
+    // The published packs have boxes running past the right edge of their image (promeia, lycaon, severian).
+    [Fact]
+    public void Generated_menu_crop_past_the_right_edge_renders_transparent_margin_at_scale()
+    {
+        var (workspace, menu) = OpenMenuWithCrop("80_32_144_96");
+
+        using var rendered = SKBitmap.Decode(workspace.GetDefaultTexture(menu));
+        Assert.Equal(SKColors.Red, rendered.GetPixel(47, 32));
+        Assert.Equal(0, rendered.GetPixel(49, 32).Alpha);
+        Assert.Equal(SKColors.Red, rendered.GetPixel(24, 32));
+    }
+
+    [Fact]
+    public void The_crop_editor_starts_a_box_past_the_image_with_partial_overlap_and_the_recorded_scale()
+    {
+        var (_, menu) = OpenMenuWithCrop("80_32_144_96");
+        using var source = SKBitmap.Decode(TestImages.SolidPng(128, SKColors.Red));
+
+        var start = CropStart.FromPortrait(source, menu);
+
+        Assert.True(start.Partial);
+        Assert.Equal(2, start.Framing.Zoom, 9);
+    }
+
+    private (ModWorkspace Workspace, Slot Menu) OpenMenuWithCrop(string crop)
+    {
         var folder = Path.Combine(root, "editor", "sources");
         Directory.CreateDirectory(folder);
         File.WriteAllBytes(Path.Combine(folder, "alice.png"), TestImages.SolidPng(128, SKColors.Red));
-        File.WriteAllText(Path.Combine(folder, "slots.json"), """
+        File.WriteAllText(Path.Combine(folder, "slots.json"), $$"""
             {
-              "female/alice/default/default.menu.12345678.32_-16_96_48.png": {"source":"alice.png","width":64,"height":64}
+              "female/alice/default/default.menu.12345678.{{crop}}.png": {"source":"alice.png","width":64,"height":64}
             }
             """);
 
         var workspace = ModWorkspace.Open(root);
-        var menu = Assert.Single(workspace.Slots);
-        using var rendered = SKBitmap.Decode(workspace.GetDefaultTexture(menu));
-        Assert.Equal(SKColors.Red, rendered.GetPixel(32, 40));
-        Assert.Equal(0, rendered.GetPixel(32, 52).Alpha);
+        return (workspace, Assert.Single(workspace.Slots));
     }
 }
