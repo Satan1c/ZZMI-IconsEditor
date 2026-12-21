@@ -171,6 +171,16 @@ public sealed class ModFilesTests : IDisposable
     }
 
     [Fact]
+    public void Lock_retry_delay_doubles_up_to_a_cap()
+    {
+        var delays = new List<int> { 10 };
+        for (var i = 0; i < 8; i++)
+            delays.Add(ModFiles.NextLockRetry(delays[^1]));
+
+        Assert.Equal([10, 20, 40, 80, 160, 250, 250, 250, 250], delays);
+    }
+
+    [Fact]
     public void Acquire_reports_a_held_lock_after_the_timeout()
     {
         var files = new ModFiles(_mod.Root) { LockTimeout = TimeSpan.FromMilliseconds(300) };

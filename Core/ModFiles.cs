@@ -9,7 +9,8 @@ internal sealed partial class ModFiles
     private readonly string _work;
     private readonly StringComparison _pathComparison;
 
-    private const int LockRetryMilliseconds = 100;
+    private const int InitialLockRetryMilliseconds = 10;
+    private const int MaxLockRetryMilliseconds = 250;
     private const int LockByteCount = 1;
 
     internal ModFiles(string root, string folder = ModLayout.EditorDirectory, string lockFile = ModLayout.LockFile)
@@ -78,6 +79,7 @@ internal sealed partial class ModFiles
         Directory.CreateDirectory(Path.GetDirectoryName(_lock)!);
 
         var waited = Stopwatch.StartNew();
+        var retry = InitialLockRetryMilliseconds;
         while (true)
         {
             try
@@ -92,13 +94,18 @@ internal sealed partial class ModFiles
             }
             catch (IOException busy)
             {
-                if (waited.Elapsed >= LockTimeout)
+                var remaining = LockTimeout - waited.Elapsed;
+                if (remaining <= TimeSpan.Zero)
                     throw new ModException("editorBusy", "The app folder is locked by another editor.", busy);
 
-                Thread.Sleep(LockRetryMilliseconds);
+                // Short first waits keep an uncontended handover fast; the clamp keeps the overall timeout exact.
+                Thread.Sleep(Math.Min(retry, (int)Math.Ceiling(remaining.TotalMilliseconds)));
+                retry = NextLockRetry(retry);
             }
         }
     }
+
+    internal static int NextLockRetry(int milliseconds) => Math.Min(milliseconds * 2, MaxLockRetryMilliseconds);
 
     private FileStream TryOpenLock()
     {
