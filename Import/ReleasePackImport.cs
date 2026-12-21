@@ -49,6 +49,7 @@ internal static class ReleasePackImport
         VerifySources(copies, staged, text);
 
         using var access = files.Acquire();
+        PackStaging.Sweep(files);
         files.Write(new Dictionary<string, byte[]?>(), copies);
         return copies.Values.Count(path => path != staged.PathInside(ModLayout.PortraitManifest));
     }

@@ -7,25 +7,79 @@ namespace ZZMI.IconsEditor.Import;
 internal sealed class PackStaging : IDisposable
 {
     private const string FolderPrefix = ".import-";
+    private const string OwnerFile = ".owner";
+    private const int GuidDigits = 32;
 
     private readonly string _editor;
     private readonly bool _createdEditor;
+    private readonly FileStream _owner;
 
     internal PackStaging(ModFiles files)
     {
         _editor = files.PathInside(ModLayout.EditorDirectory);
         _createdEditor = !Directory.Exists(_editor);
         Path = Directory.CreateDirectory(files.PathInside(ModLayout.EditorDirectory, FolderPrefix + Guid.NewGuid().ToString("N"))).FullName;
+
+        // Staging runs before the app lock is taken, so this handle is what tells a sweep that the folder is in use.
+        _owner = new FileStream(OwnerPath(Path), FileMode.CreateNew, FileAccess.Write, FileShare.None);
     }
 
     internal string Path { get; }
 
     public void Dispose()
     {
-        TryRemove(() => Directory.Delete(Path, recursive: true), Path);
+        _owner.Dispose();
+        TryCleanup(() => Directory.Delete(Path, recursive: true), Path);
         if (_createdEditor)
-            TryRemove(RemoveEditorIfEmpty, _editor);
+            TryCleanup(RemoveEditorIfEmpty, _editor);
     }
+
+    // Removes staging folders that a crashed import left behind; each can hold a whole pack.
+    // The caller holds the app lock; a folder whose owner handle is still held belongs to a running import and stays.
+    internal static void Sweep(ModFiles files)
+    {
+        var editor = files.PathInside(ModLayout.EditorDirectory);
+        var candidates = new List<string>();
+        TryCleanup(() => candidates.AddRange(Directory.EnumerateDirectories(editor, FolderPrefix + "*").Where(IsStagingFolder)), editor);
+
+        foreach (var folder in candidates)
+            TryCleanup(() => RemoveIfAbandoned(folder), folder);
+    }
+
+    // Only the exact name this class creates, and never a link: deleting through one could reach outside editor/.
+    private static bool IsStagingFolder(string folder)
+    {
+        var name = System.IO.Path.GetFileName(folder);
+        return name.Length == FolderPrefix.Length + GuidDigits &&
+            name[FolderPrefix.Length..].All(char.IsAsciiHexDigitLower) &&
+            !new DirectoryInfo(folder).Attributes.HasFlag(FileAttributes.ReparsePoint);
+    }
+
+    private static void RemoveIfAbandoned(string folder)
+    {
+        if (!IsInUse(folder))
+            Directory.Delete(folder, recursive: true);
+    }
+
+    // The probe handle is released before the delete, which Windows would otherwise refuse.
+    private static bool IsInUse(string folder)
+    {
+        var owner = OwnerPath(folder);
+        if (!File.Exists(owner))
+            return false;
+
+        try
+        {
+            using var probe = new FileStream(owner, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+            return false;
+        }
+        catch (IOException)
+        {
+            return true;
+        }
+    }
+
+    private static string OwnerPath(string folder) => System.IO.Path.Combine(folder, OwnerFile);
 
     // A rejected import must not leave the folder it had to create; anything else in it is not ours to remove.
     private void RemoveEditorIfEmpty()
@@ -34,17 +88,17 @@ internal sealed class PackStaging : IDisposable
             Directory.Delete(_editor);
     }
 
-    private static void TryRemove(Action remove, string folder)
+    private static void TryCleanup(Action cleanup, string folder)
     {
         try
         {
-            remove();
+            cleanup();
         }
         catch (Exception failure) when (failure is IOException or UnauthorizedAccessException)
         {
             // Dispose also runs while an import error propagates: throwing here would mask it,
             // and the leftover folder is harmless, so the failure is only traced.
-            Trace.TraceWarning($"Could not remove import folder {folder}: {failure.Message}");
+            Trace.TraceWarning($"Could not clean up import folder {folder}: {failure.Message}");
         }
     }
 }

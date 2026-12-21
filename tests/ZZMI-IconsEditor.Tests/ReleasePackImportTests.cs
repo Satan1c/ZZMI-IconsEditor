@@ -177,33 +177,144 @@ public sealed class ReleasePackImportTests : IDisposable
     public void A_failed_cleanup_does_not_hide_the_import_error()
     {
         var staging = new PackStaging(new ModFiles(root));
-        using var held = new FileStream(Path.Combine(staging.Path, "held.tmp"), FileMode.CreateNew, FileAccess.Write, FileShare.None);
-        if (!OperatingSystem.IsWindows())
-            File.SetUnixFileMode(staging.Path, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        using var blocked = BlockRemoval(staging.Path);
+
+        void FailImport()
+        {
+            try
+            {
+                throw new InvalidDataException("import failed");
+            }
+            finally
+            {
+                staging.Dispose();
+            }
+        }
+
+        var error = Assert.Throws<InvalidDataException>(FailImport);
+
+        Assert.Equal("import failed", error.Message);
+    }
+
+    [Fact]
+    public void A_successful_import_removes_staging_folders_left_by_a_crash()
+    {
+        var stale = StaleStaging(("deep", "left.bin"));
+        var other = new[] { ".import-keep", ".import-" + new string('A', 32), ".import-" + new string('a', 33), "import-" + new string('a', 32) }
+            .Select(name => Directory.CreateDirectory(Path.Combine(root, "editor", name)).FullName).ToArray();
+
+        InstallAlice();
+
+        Assert.False(Directory.Exists(stale));
+        Assert.All(other, folder => Assert.True(Directory.Exists(folder)));
+    }
+
+    [Fact]
+    public void A_running_import_staging_folder_survives_another_imports_sweep()
+    {
+        var stale = StaleStaging();
+        using var running = new PackStaging(new ModFiles(root));
+        File.WriteAllText(Path.Combine(running.Path, "partial.bin"), "extracting");
+
+        InstallAlice();
+
+        Assert.True(File.Exists(Path.Combine(running.Path, "partial.bin")));
+        Assert.False(Directory.Exists(stale));
+    }
+
+    [Fact]
+    public async Task The_sweep_waits_for_the_app_lock_held_by_another_instance()
+    {
+        var stale = StaleStaging();
+        var holder = new ModFiles(root).Acquire();
+        var import = Task.Run(InstallAlice);
+
+        await Task.Delay(300);
+
+        Assert.False(import.IsCompleted);
+        Assert.True(Directory.Exists(stale));
+
+        holder.Dispose();
+
+        Assert.Equal(1, await import);
+        Assert.False(Directory.Exists(stale));
+    }
+
+    [Fact]
+    public void A_staging_folder_that_cannot_be_removed_does_not_fail_the_import()
+    {
+        var stale = StaleStaging(("", "locked.bin"));
+        using var blocked = BlockRemoval(stale);
+
+        Assert.Equal(1, InstallAlice());
+
+        if (!Environment.IsPrivilegedProcess)
+            Assert.True(Directory.Exists(stale));
+    }
+
+    [Fact]
+    public void A_staging_name_that_is_a_symbolic_link_is_not_followed()
+    {
+        // Creating links needs a privilege on Windows, and the sweep treats junctions the same way.
+        if (OperatingSystem.IsWindows())
+            return;
+
+        var outside = Directory.CreateTempSubdirectory("zzmi-outside-").FullName;
+        File.WriteAllText(Path.Combine(outside, "keep.txt"), "kept");
+        var link = Path.Combine(root, "editor", ".import-" + new string('b', 32));
+        Directory.CreateDirectory(Path.GetDirectoryName(link)!);
+        Directory.CreateSymbolicLink(link, outside);
 
         try
         {
-            void FailImport()
-            {
-                try
-                {
-                    throw new InvalidDataException("import failed");
-                }
-                finally
-                {
-                    staging.Dispose();
-                }
-            }
+            InstallAlice();
 
-            var error = Assert.Throws<InvalidDataException>(FailImport);
-
-            Assert.Equal("import failed", error.Message);
+            Assert.Equal("kept", File.ReadAllText(Path.Combine(outside, "keep.txt")));
         }
         finally
         {
-            if (!OperatingSystem.IsWindows())
-                File.SetUnixFileMode(staging.Path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            Directory.Delete(outside, recursive: true);
         }
+    }
+
+    private int? InstallAlice() => Install(
+        ("editor/sources/slots.json", TestImages.Text(Manifest)), ("editor/sources/alice.png", TestImages.SolidPng(32, SKColors.Red)));
+
+    // A folder shaped like a crashed import's: the exact name, no owner handle, some content.
+    private string StaleStaging(params (string Folder, string File)[] files)
+    {
+        var stale = Directory.CreateDirectory(Path.Combine(root, "editor", ".import-" + Guid.NewGuid().ToString("N"))).FullName;
+        foreach (var (folder, name) in files)
+        {
+            var directory = Directory.CreateDirectory(Path.Combine(stale, folder)).FullName;
+            File.WriteAllText(Path.Combine(directory, name), "left over");
+        }
+
+        return stale;
+    }
+
+    // Windows refuses to delete a folder with an open file; elsewhere a read-only folder stops its files being unlinked.
+    private static IDisposable BlockRemoval(string folder)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            var held = new FileStream(Path.Combine(folder, "held.tmp"), FileMode.OpenOrCreate, FileAccess.Write, FileShare.None);
+            return new Restore(held.Dispose);
+        }
+
+        SetUnixMode(folder, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        return new Restore(() => SetUnixMode(folder, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute));
+    }
+
+    private static void SetUnixMode(string folder, UnixFileMode mode)
+    {
+        if (!OperatingSystem.IsWindows())
+            File.SetUnixFileMode(folder, mode);
+    }
+
+    private sealed class Restore(Action restore) : IDisposable
+    {
+        public void Dispose() => restore();
     }
 
     private static byte[] Webp()
