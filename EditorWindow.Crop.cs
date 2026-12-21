@@ -77,7 +77,7 @@ internal sealed partial class EditorWindow
     });
 
     private CropSession NewCropSession(SKBitmap source, SKBitmap? mask, Slot current, CropStart initial, CropStart reset) =>
-        new(source, mask, current, initial, reset, Caption(""), key => L(key), ex => SetStatus(Describe(ex), error: true));
+        new(source, mask, current, initial, reset, Caption(""), cropClipboard, key => L(key), ex => SetStatus(Describe(ex), error: true));
 
     private async Task<bool> ShowCrop(
         CropSession session, string caption, Slot current, IReadOnlyList<CropKindGroup> otherKinds, string title)

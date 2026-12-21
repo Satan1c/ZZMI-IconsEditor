@@ -23,6 +23,7 @@ internal sealed partial class EditorWindow : Window, IEditorHost
     private readonly Localizer text = new(AppPaths.DataRoot);
     private readonly Appearance theme = new(AppPaths.DataRoot);
     private readonly ThumbnailCache thumbnails = new();
+    private readonly CropClipboard cropClipboard = new();
     private ModWorkspace? workspace;
     private ModSwitches? switches;
     private Agent? agent;

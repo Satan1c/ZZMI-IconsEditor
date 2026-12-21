@@ -23,6 +23,7 @@ internal sealed class CropSession
     private readonly SKBitmap source;
     private readonly SKBitmap? mask;
     private readonly CropStart reset;
+    private readonly CropClipboard clipboard;
     private readonly Func<string, string> label;
     private readonly Action<Exception> onError;
     private readonly CoalescedRender render;
@@ -33,11 +34,12 @@ internal sealed class CropSession
 
     public CropSession(
         SKBitmap source, SKBitmap? mask, Slot slot, CropStart initial, CropStart reset, TextBlock note,
-        Func<string, string> label, Action<Exception> onError)
+        CropClipboard clipboard, Func<string, string> label, Action<Exception> onError)
     {
         this.source = source;
         this.mask = mask;
         this.reset = reset;
+        this.clipboard = clipboard;
         this.label = label;
         this.onError = onError;
         render = new CoalescedRender(RenderPreviewPass, onError);
@@ -123,15 +125,15 @@ internal sealed class CropSession
 
     public void Copy()
     {
-        CropClipboard.Copy(new CropSettings(source.Width, source.Height, Framing, AllowPartial));
+        clipboard.Copy(new CropSettings(source.Width, source.Height, Framing, AllowPartial));
         Note.Text = label("framingCopied");
     }
 
     public void Paste()
     {
-        if (!CropClipboard.TryPaste(source.Width, source.Height, out var pasted))
+        if (!clipboard.TryPaste(source.Width, source.Height, out var pasted))
         {
-            Note.Text = label(CropClipboard.IsEmpty ? "framingPasteEmpty" : "framingSourceMismatch");
+            Note.Text = label(clipboard.IsEmpty ? "framingPasteEmpty" : "framingSourceMismatch");
             return;
         }
 
