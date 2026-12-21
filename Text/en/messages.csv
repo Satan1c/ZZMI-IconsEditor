@@ -259,3 +259,4 @@ zipReleaseInstalled,Installed {count} images from the release pack.
 zipReleaseManifestMismatch,The shared image pack does not match its slot manifest.
 zipReleaseImageInvalid,Invalid release pack image: {path}
 zipMindscapeRemoved,Mindscape packs are no longer supported: {path}
+zipNotArchive,The file is not a valid ZIP archive.

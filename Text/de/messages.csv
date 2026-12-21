@@ -191,3 +191,4 @@ zipReleaseInstalled,{count} Bilder aus dem Release-Paket installiert.
 zipReleaseManifestMismatch,Das gemeinsame Bildpaket stimmt nicht mit seinem Slot-Manifest überein.
 zipReleaseImageInvalid,Ungültiges Bild im Release-Paket: {path}
 zipMindscapeRemoved,Mindscape-Pakete werden nicht mehr unterstützt: {path}
+zipNotArchive,Die Datei ist kein gültiges ZIP-Archiv.

@@ -28,7 +28,7 @@ internal static class ReleasePackImport
             throw text.Invalid("zipTooLarge", ("limit", MaxPackBytes / ByteUnits.Megabyte));
 
         ArchiveFiles.EnsureEntryCount(stream, text);
-        using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
+        using var archive = ArchiveFiles.Open(stream, text);
         var entries = ReadEntries(archive);
         if (IsModZip(archive) || !entries.Any(item => IsArtworkPath(item.Path)))
             return null;

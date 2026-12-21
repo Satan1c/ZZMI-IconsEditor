@@ -65,6 +65,19 @@ internal sealed class ArchiveFiles
             throw text.Invalid("zipTooManyEntries", ("limit", MaxEntries));
     }
 
+    // ZipArchive reports a non-ZIP file with an unlocalized framework message.
+    internal static ZipArchive Open(Stream stream, Localizer text)
+    {
+        try
+        {
+            return new ZipArchive(stream, ZipArchiveMode.Read);
+        }
+        catch (InvalidDataException)
+        {
+            throw text.Invalid("zipNotArchive");
+        }
+    }
+
     internal string Resolve(string iniPath, string filename)
     {
         var path = Normalize(iniPath, filename);

@@ -27,7 +27,7 @@ internal static class ZipIconImport
             throw text.Invalid("zipTooLarge", ("limit", MaxZipMegabytes));
 
         ArchiveFiles.EnsureEntryCount(stream, text);
-        using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
+        using var archive = ArchiveFiles.Open(stream, text);
         var issues = new List<IssueText>();
         var files = new ArchiveFiles(archive, issues, text);
         var documents = ReadIniFiles(files, issues, text, out var disabled);

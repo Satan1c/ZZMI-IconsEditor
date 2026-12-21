@@ -191,3 +191,4 @@ zipReleaseInstalled,{count} images du pack ont été installées.
 zipReleaseManifestMismatch,Le pack d’images partagé ne correspond pas à son manifeste.
 zipReleaseImageInvalid,Image du pack non valide : {path}
 zipMindscapeRemoved,Les packs Mindscape ne sont plus pris en charge : {path}
+zipNotArchive,Le fichier n'est pas une archive ZIP valide.

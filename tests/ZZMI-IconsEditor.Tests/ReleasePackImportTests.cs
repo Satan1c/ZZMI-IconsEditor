@@ -112,6 +112,18 @@ public sealed class ReleasePackImportTests : IDisposable
     }
 
     [Fact]
+    public void A_file_that_is_not_a_zip_is_rejected_with_a_localized_message()
+    {
+        var path = Path.Combine(root, "notes.zip");
+        File.WriteAllText(path, "this is not an archive");
+        var text = new Localizer(root);
+
+        var error = Assert.Throws<InvalidDataException>(() => ReleasePackImport.TryInstall(path, root, text));
+
+        Assert.Equal(text.Format("zipNotArchive"), error.Message);
+    }
+
+    [Fact]
     public void A_pack_with_missing_references_or_manifest_is_rejected()
     {
         var png = TestImages.SolidPng(32, SKColors.Red);

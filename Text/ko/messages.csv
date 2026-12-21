@@ -259,3 +259,4 @@ zipReleaseInstalled,릴리스 팩에서 이미지 {count}개를 설치했습니�
 zipReleaseManifestMismatch,공용 이미지 팩이 슬롯 매니페스트와 일치하지 않습니다.
 zipReleaseImageInvalid,릴리스 팩의 잘못된 이미지: {path}
 zipMindscapeRemoved,Mindscape 팩은 더 이상 지원되지 않습니다: {path}
+zipNotArchive,파일이 올바른 ZIP 아카이브가 아닙니다.

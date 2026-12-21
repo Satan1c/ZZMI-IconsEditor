@@ -259,3 +259,4 @@ zipReleaseInstalled,リリースパックから画像を{count}枚インスト�
 zipReleaseManifestMismatch,共通画像パックがスロットのマニフェストと一致しません。
 zipReleaseImageInvalid,リリースパックの無効な画像: {path}
 zipMindscapeRemoved,Mindscape パックはサポートされなくなりました: {path}
+zipNotArchive,ファイルは有効な ZIP アーカイブではありません。

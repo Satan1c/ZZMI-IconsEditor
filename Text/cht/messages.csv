@@ -259,3 +259,4 @@ zipReleaseInstalled,已從發行套件安裝 {count} 張圖片。
 zipReleaseManifestMismatch,共用圖片套件與欄位清單不符。
 zipReleaseImageInvalid,發行套件中的圖片無效：{path}
 zipMindscapeRemoved,不再支援 Mindscape 套件：{path}
+zipNotArchive,此檔案不是有效的 ZIP 封存檔。
