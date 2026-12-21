@@ -190,3 +190,4 @@ fileTooLarge,{path} kann nicht gelesen werden: die Datei ist größer als {limit
 zipReleaseInstalled,{count} Bilder aus dem Release-Paket installiert.
 zipReleaseManifestMismatch,Das gemeinsame Bildpaket stimmt nicht mit seinem Slot-Manifest überein.
 zipReleaseImageInvalid,Ungültiges Bild im Release-Paket: {path}
+zipMindscapeRemoved,Mindscape-Pakete werden nicht mehr unterstützt: {path}

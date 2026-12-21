@@ -190,3 +190,4 @@ fileTooLarge,No se puede leer {path}: el archivo supera los {limit}
 zipReleaseInstalled,Se instalaron {count} imágenes del paquete.
 zipReleaseManifestMismatch,El paquete compartido de imágenes no coincide con su manifiesto.
 zipReleaseImageInvalid,Imagen no válida en el paquete: {path}
+zipMindscapeRemoved,Los paquetes Mindscape ya no son compatibles: {path}

@@ -258,3 +258,4 @@ fileTooLarge,{path} を読み込めません: ファイルが {limit} を超え�
 zipReleaseInstalled,リリースパックから画像を{count}枚インストールしました。
 zipReleaseManifestMismatch,共通画像パックがスロットのマニフェストと一致しません。
 zipReleaseImageInvalid,リリースパックの無効な画像: {path}
+zipMindscapeRemoved,Mindscape パックはサポートされなくなりました: {path}

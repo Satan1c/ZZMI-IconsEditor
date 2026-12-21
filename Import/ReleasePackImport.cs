@@ -7,14 +7,20 @@ namespace ZZMI.IconsEditor.Import;
 
 internal static class ReleasePackImport
 {
-    private const string AppFolder = "ZZMI-IconsEditor/";
-    private const string Sources = "editor/sources/";
+    private const string Sources = "sources/";
     private const string Manifest = Sources + "slots.json";
     private const string Mindscapes = Sources + "mindscape/";
-    private const string Avatars = "editor/profile-avatars/";
+    private const string Avatars = "profile-avatars/";
+    private const string CustomFolder = "custom";
+    private const string ModIniExtension = ".ini";
     private const long MaxPackBytes = 512L * ByteUnits.Megabyte;
 
-    // Return null for community icon ZIPs so they continue through the existing review flow.
+    // Every accepted layout, longest first: the empty root matches anything, so it must come last.
+    private static readonly string[] Roots = ["ZZMI-IconsEditor/editor/", "editor/", ""];
+
+    private readonly record struct PackEntry(string Path, int Root, ZipArchiveEntry Entry);
+
+    // Return null for mod ZIPs so they continue through the existing review flow.
     internal static int? TryInstall(string zipPath, string root, Localizer text)
     {
         using var stream = File.OpenRead(zipPath);
@@ -23,68 +29,116 @@ internal static class ReleasePackImport
 
         ArchiveFiles.EnsureEntryCount(stream, text);
         using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
-        var entries = archive.Entries.Where(entry => !entry.FullName.EndsWith('/') && !entry.FullName.EndsWith('\\'))
-            .Select(entry => (Path: StripAppFolder(entry.FullName), Entry: entry)).ToArray();
-
-        var shared = entries.Any(item => item.Path == Manifest);
-        var mindscape = entries.Any(item => item.Path.StartsWith(Mindscapes, StringComparison.Ordinal));
-        var avatar = entries.Any(item => item.Path.StartsWith(Avatars, StringComparison.Ordinal));
-        if (!shared && !mindscape && !avatar)
+        var entries = ReadEntries(archive);
+        if (IsModZip(archive) || !entries.Any(item => IsArtworkPath(item.Path)))
             return null;
 
         if (archive.Entries.Count > ArchiveFiles.MaxEntries)
             throw text.Invalid("zipTooManyEntries", ("limit", ArchiveFiles.MaxEntries));
 
+        EnsureSingleRoot(entries, text);
         using var staging = new PackStaging();
         var staged = new ModFiles(staging.Path);
         var files = new ModFiles(root);
+        var copies = StageFiles(entries, staged, files, text);
+        VerifySources(copies, staged, text);
+
+        using var access = files.Acquire();
+        files.Write(new Dictionary<string, byte[]?>(), copies);
+        return copies.Values.Count(path => path != staged.PathInside(ModLayout.PortraitManifest));
+    }
+
+    private static PackEntry[] ReadEntries(ZipArchive archive) =>
+        archive.Entries.Where(entry => !entry.FullName.EndsWith('/') && !entry.FullName.EndsWith('\\'))
+            .Select(entry =>
+            {
+                var rootIndex = Array.FindIndex(Roots, prefix => entry.FullName.StartsWith(prefix, StringComparison.Ordinal));
+                return new PackEntry(entry.FullName[Roots[rootIndex].Length..], rootIndex, entry);
+            })
+            .ToArray();
+
+    // A mod always ships an ini, and a mod may well contain a folder named "sources", so the ini decides.
+    private static bool IsModZip(ZipArchive archive) =>
+        archive.Entries.Any(entry => entry.FullName.EndsWith(ModIniExtension, StringComparison.OrdinalIgnoreCase));
+
+    private static bool IsArtworkPath(string path) =>
+        path.StartsWith(Sources, StringComparison.Ordinal) || path.StartsWith(Avatars, StringComparison.Ordinal);
+
+    private static void EnsureSingleRoot(PackEntry[] entries, Localizer text)
+    {
+        var mixed = entries.FirstOrDefault(item => item.Root != entries[0].Root);
+        if (mixed.Entry is not null)
+            throw text.Invalid("zipInvalidPath", ("path", mixed.Entry.FullName));
+    }
+
+    private static Dictionary<string, string> StageFiles(PackEntry[] entries, ModFiles staged, ModFiles files, Localizer text)
+    {
         var copies = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         long total = 0;
 
-        foreach (var (path, entry) in entries)
+        foreach (var (path, _, entry) in entries)
         {
             var parts = path.Split('/');
-            var png = path.EndsWith(".png", StringComparison.Ordinal);
-            var profile = path.StartsWith(Avatars, StringComparison.Ordinal) && parts.Length == 3 &&
-                path.EndsWith(".webp", StringComparison.Ordinal);
-            var cinema = path.StartsWith(Mindscapes, StringComparison.Ordinal) && parts.Length == 4 && png;
-            var original = path.StartsWith(Sources, StringComparison.Ordinal) && parts.Length >= 3 && png &&
-                !parts[2].Equals("custom", StringComparison.OrdinalIgnoreCase) &&
-                !parts[2].Equals("mindscape", StringComparison.OrdinalIgnoreCase);
-            var allowed = shared ? path == Manifest || original : mindscape ? cinema : profile;
-            if (!allowed || parts.Any(part => !ValidSegment(part)))
-                throw text.Invalid("zipInvalidPath", ("path", entry.FullName));
+            var avatar = RequireAllowed(path, entry.FullName, parts, text);
+            total += CheckedSize(path, entry, total, text);
 
-            var limit = path == Manifest ? BoundedRead.MaxDataFileBytes : Crop.MaxImportBytes;
-            if (entry.Length <= 0 || entry.Length > limit || (total += entry.Length) > MaxPackBytes)
-                throw text.Invalid("zipInvalidSize", ("path", entry.FullName));
-
-            var from = staged.PathInside(parts);
-            if (!copies.TryAdd(files.PathInside(parts), from))
+            var from = staged.PathInside([ModLayout.EditorDirectory, .. parts]);
+            if (!copies.TryAdd(files.PathInside([ModLayout.EditorDirectory, .. parts]), from))
                 throw text.Invalid("zipDuplicatePath", ("path", entry.FullName));
 
             Extract(entry, from, text);
             if (path != Manifest)
-                ValidateImage(from, entry.FullName, profile, text);
+                ValidateImage(from, entry.FullName, avatar, text);
         }
 
-        if (shared)
-        {
-            var referenced = SlotTable.Discover(staged).Slots
-                .Select(slot => PortraitPack.SourcePath(staged, slot.FullSource!))
-                .Append(staged.PathInside(ModLayout.PortraitManifest))
-                .ToHashSet(StringComparer.Ordinal);
-            if (!referenced.SetEquals(copies.Values))
-                throw text.Invalid("zipReleaseManifestMismatch");
-        }
-
-        using var access = files.Acquire();
-        files.Write(new Dictionary<string, byte[]?>(), copies);
-        return copies.Count - (shared ? 1 : 0);
+        return copies;
     }
 
-    private static string StripAppFolder(string path) =>
-        path.StartsWith(AppFolder, StringComparison.Ordinal) ? path[AppFolder.Length..] : path;
+    // Returns whether the file is a profile avatar (WebP); throws for anything outside the allowlist.
+    private static bool RequireAllowed(string path, string name, string[] parts, Localizer text)
+    {
+        if (path.StartsWith(Mindscapes, StringComparison.OrdinalIgnoreCase))
+            throw text.Invalid("zipMindscapeRemoved", ("path", name));
+
+        var png = path.EndsWith(".png", StringComparison.Ordinal);
+        var avatar = path.StartsWith(Avatars, StringComparison.Ordinal) && parts.Length == 2 &&
+            path.EndsWith(".webp", StringComparison.Ordinal);
+        var original = path.StartsWith(Sources, StringComparison.Ordinal) && png &&
+            !(parts.Length > 2 && parts[1].Equals(CustomFolder, StringComparison.OrdinalIgnoreCase));
+        if (!(avatar || original || path == Manifest) || parts.Any(part => !ValidSegment(part)))
+            throw text.Invalid("zipInvalidPath", ("path", name));
+
+        return avatar;
+    }
+
+    private static long CheckedSize(string path, ZipArchiveEntry entry, long total, Localizer text)
+    {
+        var limit = path == Manifest ? BoundedRead.MaxDataFileBytes : Crop.MaxImportBytes;
+        if (entry.Length <= 0 || entry.Length > limit || total + entry.Length > MaxPackBytes)
+            throw text.Invalid("zipInvalidSize", ("path", entry.FullName));
+
+        return entry.Length;
+    }
+
+    // Source images are only meaningful through the manifest, and every one must be referenced by it.
+    private static void VerifySources(Dictionary<string, string> copies, ModFiles staged, Localizer text)
+    {
+        var folder = staged.PathInside(ModLayout.Source()) + Path.DirectorySeparatorChar;
+        var sources = copies.Values.Where(path => path.StartsWith(folder, StringComparison.Ordinal)).ToHashSet(StringComparer.Ordinal);
+        if (sources.Count == 0)
+            return;
+
+        var manifest = staged.PathInside(ModLayout.PortraitManifest);
+        if (!sources.Contains(manifest))
+            throw text.Invalid("zipMissingFile", ("path", Manifest));
+
+        var referenced = SlotTable.Discover(staged).Slots
+            .Select(slot => PortraitPack.SourcePath(staged, slot.FullSource!))
+            .Append(manifest)
+            .ToHashSet(StringComparer.Ordinal);
+        if (!referenced.SetEquals(sources))
+            throw text.Invalid("zipReleaseManifestMismatch");
+    }
 
     private static bool ValidSegment(string part)
     {

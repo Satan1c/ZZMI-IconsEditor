@@ -28,8 +28,6 @@ internal static class ModLayout
 
     internal static string[] ProfileAvatar(Agent agent) => [EditorDirectory, "profile-avatars", $"{agent.Id}.webp"];
 
-    internal static string[] MindscapePortrait(Agent agent) => Source("mindscape", $"{agent.Id}.png");
-
     internal static string[] Texture(Slot slot) => [IconsDirectory, "default", .. SlotFolders(slot), slot.TextureFile];
 
     // 3DMigoto resolves this relative to the ini, which sits in the app folder.
