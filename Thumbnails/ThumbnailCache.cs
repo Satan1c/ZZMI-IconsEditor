@@ -9,7 +9,7 @@ internal sealed class ThumbnailCache
 {
     private const int Capacity = 512;
 
-    private readonly Dictionary<ThumbnailKey, Bitmap> ready = [];
+    private readonly OrderedDictionary<ThumbnailKey, Bitmap> ready = [];
     private readonly Dictionary<ThumbnailKey, Task<Bitmap?>> loading = [];
 
     internal Bitmap? TryGet(string path, int size, bool gameOriented = true) =>
@@ -29,7 +29,8 @@ internal sealed class ThumbnailCache
         return pending;
     }
 
-    // Bitmaps are not disposed here: a control may still show one, and the GC releases it with the last reference.
+    // Bitmaps are never disposed, here or on eviction: a ThumbnailImage may still show one, and the cache cannot see that.
+    // The GC releases a bitmap with its last reference.
     internal void Invalidate(IEnumerable<string> paths)
     {
         var stale = paths.ToHashSet(StringComparer.Ordinal);
@@ -61,7 +62,7 @@ internal sealed class ThumbnailCache
     private void Store(ThumbnailKey key, Bitmap bitmap)
     {
         if (ready.Count >= Capacity)
-            ready.Remove(ready.Keys.First());
+            ready.RemoveAt(0);
 
         ready[key] = bitmap;
     }
