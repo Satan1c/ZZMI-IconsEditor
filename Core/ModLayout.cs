@@ -52,6 +52,8 @@ internal static class ModLayout
 
     internal static string[] Source(params string[] parts) => [EditorDirectory, SourcesDirectory, .. parts];
 
+    internal static string[] AllVariants => [EditorDirectory, VariantsDirectory];
+
     internal static string[] CustomSources(Slot slot) => Source([CustomDirectory, .. SlotFolders(slot)]);
 
     private static string[] SlotFolders(Slot slot) => [slot.Gender!, slot.AgentId, slot.SkinId];

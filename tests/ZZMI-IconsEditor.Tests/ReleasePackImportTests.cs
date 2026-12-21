@@ -277,6 +277,75 @@ public sealed class ReleasePackImportTests : IDisposable
         }
     }
 
+    [Fact]
+    public void A_smaller_pack_removes_only_the_portraits_the_old_manifest_named()
+    {
+        InstallPortraits("alice", "bob");
+        var sources = Path.Combine(root, "editor", "sources");
+        var custom = Path.Combine(sources, "custom", "mine.png");
+        var mindscape = Path.Combine(sources, "mindscape", "bob.png");
+        var unlisted = Path.Combine(sources, "unlisted.png");
+        foreach (var path in new[] { custom, mindscape, unlisted })
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, "mine");
+        }
+
+        InstallPortraits("alice");
+
+        Assert.True(File.Exists(Path.Combine(sources, "alice.png")));
+        Assert.False(File.Exists(Path.Combine(sources, "bob.png")));
+        Assert.All(new[] { custom, mindscape, unlisted }, path => Assert.Equal("mine", File.ReadAllText(path)));
+        AssertNoStaging();
+    }
+
+    [Fact]
+    public void A_portrait_a_custom_icon_was_cropped_from_is_kept()
+    {
+        InstallPortraits("alice", "bob");
+        var catalog = Path.Combine(root, "editor", "variants", "female", "alice", "default", "catalog.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(catalog)!);
+        File.WriteAllText(catalog, """
+            {"active":"mine","variants":[{"id":"mine","name":"Mine",
+            "crop":{"source":"editor/sources/bob.png","zoom":1,"x":0,"y":0,"partial":false}}]}
+            """);
+
+        InstallPortraits("alice");
+
+        Assert.True(File.Exists(Path.Combine(root, "editor", "sources", "bob.png")));
+    }
+
+    [Fact]
+    public void An_avatars_only_pack_removes_no_portraits()
+    {
+        InstallPortraits("alice", "bob");
+
+        Install(("editor/profile-avatars/alice.webp", Webp()));
+
+        Assert.True(File.Exists(Path.Combine(root, "editor", "sources", "bob.png")));
+    }
+
+    [Fact]
+    public void An_unreadable_old_manifest_does_not_stop_the_new_pack_installing()
+    {
+        InstallPortraits("alice", "bob");
+        File.WriteAllText(Path.Combine(root, "editor", "sources", "slots.json"), "{ not json");
+
+        Assert.Equal(1, InstallPortraits("alice"));
+
+        Assert.True(File.Exists(Path.Combine(root, "editor", "sources", "bob.png")));
+        Assert.Single(ModWorkspace.Open(root).Slots);
+    }
+
+    private int? InstallPortraits(params string[] names)
+    {
+        var slots = names.Select((name, index) =>
+            $"\"female/{name}/default/default.menu.{index + 1:X8}.png\":{{\"source\":\"{name}.png\",\"width\":32,\"height\":32}}");
+        var entries = names.Select(name => ($"editor/sources/{name}.png", TestImages.SolidPng(32, SKColors.Red)))
+            .Prepend(("editor/sources/slots.json", TestImages.Text($"{{{string.Join(',', slots)}}}")));
+        return Install([.. entries]);
+    }
+
     private int? InstallAlice() => Install(
         ("editor/sources/slots.json", TestImages.Text(Manifest)), ("editor/sources/alice.png", TestImages.SolidPng(32, SKColors.Red)));
 

@@ -50,7 +50,7 @@ internal static class ReleasePackImport
 
         using var access = files.Acquire();
         PackStaging.Sweep(files);
-        files.Write(new Dictionary<string, byte[]?>(), copies);
+        files.Write(StalePortraits.Removals(files, copies), copies);
         return copies.Values.Count(path => path != staged.PathInside(ModLayout.PortraitManifest));
     }
 
