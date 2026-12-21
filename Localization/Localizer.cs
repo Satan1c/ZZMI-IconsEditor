@@ -86,8 +86,9 @@ internal sealed partial class Localizer
         var language = ParsePack(manifest, messages, skipped);
         var folder = Path.Combine(_packsDirectory, language.Id);
 
-        // The manifest goes last: it marks the pack complete, so a crash between the files leaves either
-        // an unmarked folder that loading skips or the new messages under the old manifest, both valid.
+        // The manifest goes last: it marks the pack complete,
+        // so a crash between the files leaves either an unmarked folder that loading skips
+        // or the new messages under the old manifest, both valid.
         AppPaths.Write(_dataRoot, () =>
         {
             WriteAtomic(Path.Combine(folder, MessagesFile), messages);
